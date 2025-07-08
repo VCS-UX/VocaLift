@@ -1,0 +1,36 @@
+Design “VocaLift,” a next-generation vocal training app for Nick Cooper that fuses synesthetic visuals with his proprietary Elevator Theory. The user journey should include:
+
+1. **Synesthetic Feedback Engine**  
+   - Real-time spectral analysis of any sung or spoken input, mapped to vibrant color gradients, shapes, and particle animations that reflect pitch, tone, timbre, and emotional intensity.  
+   - A configurable “scent” overlay or texture layer (e.g. smooth waves for legato, sharp shards for staccato) that dances in sync with the user’s voice.
+
+2. **Elevator Theory Progression**  
+   - A vertical “vocal elevator” UI metaphor: each floor represents a distinct register or technique (chest voice, head voice, mixed, belting, runs).  
+   - As users improve, their avatar ascends through floors; each floor unlocks new challenges, exercises, and visual themes that reinforce the sensation of “rising” in range and power.
+
+3. **Video-Overlay Comparison Mode**  
+   - Import or record any performance video (YouTube, Instagram, or phone).  
+   - Side-by-side A/V sync with your live mic: real-time pitch-trace overlay on the video’s vocal lines, with color-coded accuracy scoring and playback controls.  
+   - Session history stored in “Memory Vault,” letting users revisit past analyses, track improvement curves, and re-challenge themselves against previous videos.
+
+4. **Course & Curriculum Integration**  
+   - Modular courses authored by Nick Cooper, each with lesson videos, practice tracks, and quizzes.  
+   - Unlock courses automatically as you level up in Elevator Theory floors.  
+   - In-lesson “VocaLift Assist” prompts: live synesthetic cues and elevator floor recommendations mid-exercise.
+
+5. **Analytics Dashboard & Social Sharing**  
+   - Detailed stats: vocal range map, pitch stability heatmap, register transition scores, emotional-intensity timeline.  
+   - Exportable PDF reports and shareable snippets of synesthetic visualizations for Instagram reels and TikTok.  
+   - Community leaderboard: compare your synesthetic scores and elevator-floor progress with peers.
+
+6. **Brand & Feel**  
+   - Sleek, dark-mode interface with neon gradients that pulse to Nick’s signature brand colors.  
+   - Smooth, 2D/3D transitions between floors, with subtle haptic feedback cues (if on mobile).  
+   - Include onboarding that introduces synesthesia theory and Elevator Theory in 60-second animated micro-documentary style.
+
+Use these guidelines to generate high-fidelity wireframes and branded mockups in both mobile (iOS & Android) and desktop (web) views, complete with all interaction states, color palettes, and animations for:  
+• Live analysis screen  
+• Elevator-floor selector  
+• Video-comparison overlay  
+• Course catalog and lesson player  
+• Progress dashboard and social share export  
