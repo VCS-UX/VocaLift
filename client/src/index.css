@@ -1,0 +1,153 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --background: hsl(240, 10%, 3.9%);
+  --foreground: hsl(0, 0%, 98%);
+  --muted: hsl(240, 3.7%, 15.9%);
+  --muted-foreground: hsl(240, 5%, 64.9%);
+  --popover: hsl(240, 10%, 3.9%);
+  --popover-foreground: hsl(0, 0%, 98%);
+  --card: hsl(240, 10%, 3.9%);
+  --card-foreground: hsl(0, 0%, 98%);
+  --border: hsl(240, 3.7%, 15.9%);
+  --input: hsl(240, 3.7%, 15.9%);
+  --primary: hsl(207, 90%, 54%);
+  --primary-foreground: hsl(211, 100%, 99%);
+  --secondary: hsl(240, 3.7%, 15.9%);
+  --secondary-foreground: hsl(0, 0%, 98%);
+  --accent: hsl(240, 3.7%, 15.9%);
+  --accent-foreground: hsl(0, 0%, 98%);
+  --destructive: hsl(0, 62.8%, 30.6%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --ring: hsl(240, 4.9%, 83.9%);
+  --radius: 0.5rem;
+
+  /* VocaLift Brand Colors */
+  --electric-blue: hsl(195, 100%, 50%);
+  --neon-purple: hsl(258, 84%, 68%);
+  --neon-green: hsl(152, 100%, 50%);
+  --hot-pink: hsl(320, 100%, 50%);
+  --dark-gray: hsl(0, 0%, 5.9%);
+  --charcoal: hsl(0, 0%, 10.2%);
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply font-sans antialiased text-foreground;
+    background: linear-gradient(135deg, hsl(0, 0%, 5.9%) 0%, hsl(0, 0%, 10.2%) 100%);
+    font-family: 'Inter', sans-serif;
+  }
+
+  .mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+@layer utilities {
+  .neon-glow {
+    box-shadow: 0 0 20px hsla(195, 100%, 50%, 0.3), 0 0 40px hsla(258, 84%, 68%, 0.2);
+  }
+  
+  .glassmorphism {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .elevator-floor {
+    transition: all 0.3s ease;
+  }
+  
+  .elevator-floor:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px hsla(195, 100%, 50%, 0.2);
+  }
+  
+  .synesthetic-wave {
+    background: linear-gradient(45deg, 
+      hsl(195, 100%, 50%), 
+      hsl(258, 84%, 68%), 
+      hsl(152, 100%, 50%), 
+      hsl(320, 100%, 50%)
+    );
+    background-size: 400% 400%;
+    animation: gradient-wave 3s ease infinite;
+  }
+  
+  .audio-visualizer {
+    height: 200px;
+    background: radial-gradient(circle at center, hsla(195, 100%, 50%, 0.1) 0%, transparent 70%);
+  }
+  
+  .pitch-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(to right, 
+      hsla(195, 100%, 50%, 0.3) 0%, 
+      hsla(258, 84%, 68%, 0.3) 50%, 
+      hsla(152, 100%, 50%, 0.3) 100%);
+    opacity: 0.8;
+  }
+}
+
+@keyframes gradient-wave {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 20px hsla(195, 100%, 50%, 0.3); }
+  to { box-shadow: 0 0 30px hsla(258, 84%, 68%, 0.5); }
+}
+
+@keyframes elevator-rise {
+  0% { transform: translateY(100px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes pulse-slow {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+.animate-glow {
+  animation: glow 2s ease-in-out infinite alternate;
+}
+
+.animate-elevator-rise {
+  animation: elevator-rise 0.8s ease-in-out;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: hsl(240, 3.7%, 15.9%);
+}
+
+::-webkit-scrollbar-thumb {
+  background: hsl(195, 100%, 50%);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: hsl(258, 84%, 68%);
+}

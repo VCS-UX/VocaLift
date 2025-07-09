@@ -1,0 +1,79 @@
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+
+export default function AchievementShare() {
+  const handleShareInstagram = () => {
+    // Mock Instagram sharing
+    console.log('Sharing to Instagram...');
+  };
+
+  const handleShareTikTok = () => {
+    // Mock TikTok sharing
+    console.log('Sharing to TikTok...');
+  };
+
+  const handleGenerateArt = () => {
+    // Mock art generation
+    console.log('Generating synesthetic art...');
+  };
+
+  return (
+    <div className="space-y-6">
+      {/* Achievement Showcase */}
+      <Card className="glassmorphism">
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold">Latest Achievement</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="bg-gradient-to-r from-[hsl(195,100%,50%)]/20 to-[hsl(258,84%,68%)]/20 p-6 rounded-lg text-center">
+            <div className="text-4xl mb-2">🏆</div>
+            <div className="text-lg font-bold text-[hsl(195,100%,50%)]">Mixed Voice Mastery</div>
+            <div className="text-sm text-gray-400 mt-1">Completed Floor 3 with 87% accuracy</div>
+          </div>
+          <div className="mt-4 flex space-x-4">
+            <Button 
+              onClick={handleShareInstagram}
+              className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white py-3 rounded-lg font-semibold transition-all"
+            >
+              📸 Share to Instagram
+            </Button>
+            <Button 
+              onClick={handleShareTikTok}
+              className="flex-1 bg-gradient-to-r from-black to-gray-800 hover:from-gray-900 hover:to-gray-700 text-white py-3 rounded-lg font-semibold transition-all"
+            >
+              🎵 Share to TikTok
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+      
+      {/* Synesthetic Art Export */}
+      <Card className="glassmorphism">
+        <CardHeader>
+          <CardTitle className="text-xl font-semibold">Synesthetic Art</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="bg-[hsl(0,0%,10.2%)] rounded-lg p-4 h-32 flex items-center justify-center">
+            <div className="synesthetic-wave w-full h-full rounded-lg flex items-center justify-center">
+              <span className="text-white/50 text-sm">Your vocal art preview</span>
+            </div>
+          </div>
+          <div className="mt-4 space-y-2">
+            <Button 
+              onClick={handleGenerateArt}
+              className="w-full glassmorphism hover:bg-white/10 py-3 rounded-lg font-semibold transition-all"
+            >
+              🎨 Generate Art from Last Session
+            </Button>
+            <Button 
+              variant="outline"
+              className="w-full glassmorphism hover:bg-white/10 py-3 rounded-lg font-semibold transition-all"
+            >
+              ✨ Create Custom Visualization
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

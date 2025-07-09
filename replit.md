@@ -1,0 +1,112 @@
+# VocaLift - Next-Generation Vocal Training App
+
+## Overview
+
+VocaLift is a revolutionary vocal training application that combines Nick Cooper's proprietary "Elevator Theory" with synesthetic visual feedback to create an immersive vocal learning experience. The app features real-time audio analysis, visual feedback systems, video comparison capabilities, and a comprehensive course structure organized around vocal registers represented as "floors" in an elevator metaphor.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+- **Framework**: React with TypeScript
+- **Build Tool**: Vite with custom configuration for client-side bundling
+- **UI Library**: Radix UI components with shadcn/ui styling system
+- **Styling**: Tailwind CSS with custom theming for dark mode and neon brand colors
+- **Routing**: Wouter for lightweight client-side routing
+- **State Management**: TanStack Query for server state management
+- **Audio Processing**: Web Audio API with custom hooks for real-time analysis
+
+### Backend Architecture
+- **Runtime**: Node.js with Express.js server
+- **Language**: TypeScript with ES modules
+- **API Pattern**: RESTful API with structured route handling
+- **Error Handling**: Centralized error middleware with status code management
+- **Development**: Hot reloading with Vite integration in development mode
+
+## Key Components
+
+### Audio Analysis Engine
+- **Real-time Processing**: Custom `useAudioAnalysis` hook leveraging Web Audio API
+- **Pitch Detection**: Autocorrelation-based fundamental frequency detection
+- **Spectral Analysis**: FFT-based timbre and brightness analysis
+- **Synesthetic Visualization**: Custom `SynestheticEngine` class for real-time visual feedback
+
+### Elevator Theory System
+- **Floor Metaphor**: Five vocal registers represented as elevator floors
+- **Progress Tracking**: Individual floor progress with exercises and completion tracking
+- **Visual Feedback**: Interactive elevator UI with floor selection and progress indicators
+
+### Course Management
+- **Modular Structure**: Courses organized by difficulty level and floor requirements
+- **Content Delivery**: Video lessons with integrated exercise data
+- **Progress Tracking**: Per-course and per-lesson completion tracking
+
+### Social Features
+- **Achievement System**: Unlockable achievements with visual representations
+- **Leaderboards**: Community comparison with scoring and ranking
+- **Social Sharing**: Export capabilities for Instagram and TikTok
+
+## Data Flow
+
+### Audio Processing Pipeline
+1. **Microphone Input**: Real-time audio capture via getUserMedia
+2. **Analysis**: Pitch detection, spectral analysis, and stability calculation
+3. **Visualization**: Synesthetic particle system and color mapping
+4. **Storage**: Session data persisted with performance metrics
+
+### User Progress Flow
+1. **Floor Assessment**: User starts at Floor 1 (Vocal Fry)
+2. **Exercise Completion**: Users complete exercises within each floor
+3. **Progress Tracking**: Completion percentage and accuracy scoring
+4. **Floor Advancement**: Unlock higher floors based on performance
+5. **Achievement Unlocking**: Milestone-based achievement system
+
+### Course Interaction
+1. **Course Discovery**: Browse available courses filtered by floor access
+2. **Lesson Consumption**: Video content with interactive exercises
+3. **Progress Persistence**: Track completion and performance metrics
+4. **Social Sharing**: Export progress and achievements
+
+## External Dependencies
+
+### Core Dependencies
+- **Database**: PostgreSQL via @neondatabase/serverless for cloud deployment
+- **ORM**: Drizzle ORM for type-safe database operations
+- **Audio Processing**: Web Audio API (browser native)
+- **UI Components**: Radix UI primitives for accessible components
+- **State Management**: TanStack Query for server state synchronization
+
+### Development Tools
+- **Build System**: Vite for fast development and optimized production builds
+- **Type Checking**: TypeScript with strict configuration
+- **Styling**: Tailwind CSS with PostCSS processing
+- **Code Quality**: ESLint and Prettier configurations
+
+### Third-Party Integrations
+- **Video Hosting**: Prepared for external video service integration
+- **Social Media**: Instagram and TikTok sharing capabilities
+- **Analytics**: Session tracking and performance metrics
+- **Authentication**: Prepared for user authentication system
+
+## Deployment Strategy
+
+### Build Process
+- **Client Build**: Vite builds optimized React application to `dist/public`
+- **Server Build**: ESBuild compiles TypeScript server to `dist/index.js`
+- **Database**: Drizzle migrations handle schema updates
+
+### Production Configuration
+- **Environment Variables**: DATABASE_URL for PostgreSQL connection
+- **Static Serving**: Express serves built client application
+- **API Routes**: RESTful endpoints under `/api` prefix
+- **Error Handling**: Production-ready error responses
+
+### Development Environment
+- **Hot Reloading**: Vite dev server with Express API proxy
+- **Database**: Local PostgreSQL or cloud instance via connection string
+- **Real-time Features**: WebSocket support prepared for future enhancements
+
+The application architecture supports both development and production environments with a focus on real-time audio processing, visual feedback, and social engagement while maintaining a clean separation between client and server concerns.
