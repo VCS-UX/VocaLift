@@ -94,7 +94,7 @@ export default function Home() {
                 <div className="text-sm text-gray-400">Register</div>
               </div>
               <div className="glassmorphism p-4 rounded-lg text-center">
-                <div className="text-2xl font-bold text-[hsl(152,100%,50%)] mono">{pitchStability}%</div>
+                <div className="text-2xl font-bold text-[hsl(152,100%,50%)] mono">{Math.round(pitchStability)}%</div>
                 <div className="text-sm text-gray-400">Stability</div>
               </div>
               <div className="glassmorphism p-4 rounded-lg text-center">
