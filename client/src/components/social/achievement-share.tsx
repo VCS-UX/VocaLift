@@ -30,18 +30,18 @@ export default function AchievementShare() {
             <div className="text-lg font-bold text-[hsl(195,100%,50%)]">Mixed Voice Mastery</div>
             <div className="text-sm text-gray-400 mt-1">Completed Floor 3 with 87% accuracy</div>
           </div>
-          <div className="mt-4 flex space-x-4">
+          <div className="mt-4 flex space-x-2">
             <Button 
               onClick={handleShareInstagram}
-              className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white py-3 rounded-lg font-semibold transition-all"
+              className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 text-white py-2 px-3 rounded-lg font-medium transition-all text-sm"
             >
-              📸 Share to Instagram
+              📸 Instagram
             </Button>
             <Button 
               onClick={handleShareTikTok}
-              className="flex-1 bg-gradient-to-r from-black to-gray-800 hover:from-gray-900 hover:to-gray-700 text-white py-3 rounded-lg font-semibold transition-all"
+              className="flex-1 bg-gradient-to-r from-black to-gray-800 hover:from-gray-900 hover:to-gray-700 text-white py-2 px-3 rounded-lg font-medium transition-all text-sm"
             >
-              🎵 Share to TikTok
+              🎵 TikTok
             </Button>
           </div>
         </CardContent>
