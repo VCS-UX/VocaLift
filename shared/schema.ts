@@ -1,4 +1,5 @@
 import { pgTable, text, serial, integer, boolean, real, timestamp, jsonb } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -136,6 +137,71 @@ export const insertVideoAnalysisSchema = createInsertSchema(videoAnalysis).omit(
 });
 
 // Types
+// Relations
+export const usersRelations = relations(users, ({ many }) => ({
+  sessions: many(sessions),
+  progress: many(userProgress),
+  floorProgress: many(floorProgress),
+  achievements: many(achievements),
+  videoAnalyses: many(videoAnalysis),
+}));
+
+export const sessionsRelations = relations(sessions, ({ one }) => ({
+  user: one(users, {
+    fields: [sessions.userId],
+    references: [users.id],
+  }),
+}));
+
+export const coursesRelations = relations(courses, ({ many }) => ({
+  lessons: many(lessons),
+  progress: many(userProgress),
+}));
+
+export const lessonsRelations = relations(lessons, ({ one, many }) => ({
+  course: one(courses, {
+    fields: [lessons.courseId],
+    references: [courses.id],
+  }),
+  progress: many(userProgress),
+}));
+
+export const userProgressRelations = relations(userProgress, ({ one }) => ({
+  user: one(users, {
+    fields: [userProgress.userId],
+    references: [users.id],
+  }),
+  course: one(courses, {
+    fields: [userProgress.courseId],
+    references: [courses.id],
+  }),
+  lesson: one(lessons, {
+    fields: [userProgress.lessonId],
+    references: [lessons.id],
+  }),
+}));
+
+export const floorProgressRelations = relations(floorProgress, ({ one }) => ({
+  user: one(users, {
+    fields: [floorProgress.userId],
+    references: [users.id],
+  }),
+}));
+
+export const achievementsRelations = relations(achievements, ({ one }) => ({
+  user: one(users, {
+    fields: [achievements.userId],
+    references: [users.id],
+  }),
+}));
+
+export const videoAnalysisRelations = relations(videoAnalysis, ({ one }) => ({
+  user: one(users, {
+    fields: [videoAnalysis.userId],
+    references: [users.id],
+  }),
+}));
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type Session = typeof sessions.$inferSelect;
