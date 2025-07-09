@@ -48,18 +48,18 @@ export default function StabilityHeatmap() {
         </div>
       </div>
       
-      <div className="grid grid-cols-7 gap-1 h-full">
+      <div className="grid grid-cols-7 gap-1 h-40">
         {heatmapData.map((dayData, dayIndex) => (
-          <div key={dayIndex} className="flex flex-col space-y-1">
-            <div className="text-xs text-gray-400 text-center mb-1">
+          <div key={dayIndex} className="flex flex-col h-full">
+            <div className="text-xs text-gray-400 text-center mb-2">
               {days[dayIndex]}
             </div>
-            <div className="flex-1 space-y-1">
+            <div className="flex-1 grid grid-rows-8 gap-1">
               {dayData.map((slot, slotIndex) => (
                 <div
                   key={slotIndex}
                   className={cn(
-                    "h-full rounded-sm transition-all hover:scale-110 cursor-pointer",
+                    "w-full h-full rounded-sm transition-all hover:scale-110 cursor-pointer",
                     slot.color
                   )}
                   title={`${days[dayIndex]} ${slotIndex + 1}:00 - Stability: ${Math.round(slot.value)}%`}
