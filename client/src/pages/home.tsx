@@ -86,7 +86,7 @@ export default function Home() {
             {/* Real-time Metrics */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-8">
               <div className="glassmorphism p-4 rounded-lg text-center">
-                <div className="text-2xl font-bold text-[hsl(195,100%,50%)] mono">{currentPitch}</div>
+                <div className="text-2xl font-bold text-[hsl(195,100%,50%)] mono">{Math.round(currentPitch)}</div>
                 <div className="text-sm text-gray-400">Pitch (Hz)</div>
               </div>
               <div className="glassmorphism p-4 rounded-lg text-center">
