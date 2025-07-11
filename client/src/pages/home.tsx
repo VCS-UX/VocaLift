@@ -1,16 +1,29 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Play, Pause, Mic, MicOff, BarChart3, TrendingUp, Award, Users, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useQuery } from "@tanstack/react-query";
-import type { User, FloorProgress } from "@shared/schema";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useAudioAnalysis } from "@/hooks/use-audio-analysis";
+import { useLocation } from "wouter";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest } from "@/lib/queryClient";
+import type { User, FloorProgress, Achievement } from "@shared/schema";
 
 export default function Home() {
   const [isRecording, setIsRecording] = useState(false);
-  const [currentPitch, setCurrentPitch] = useState(440);
-  const [currentRegister, setCurrentRegister] = useState("Mixed");
-  const [pitchStability, setPitchStability] = useState(87);
-  const [intensityLevel, setIntensityLevel] = useState("High");
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  // Audio analysis hook
+  const { 
+    audioData, 
+    isAnalyzing, 
+    startAnalysis, 
+    stopAnalysis, 
+    error: audioError 
+  } = useAudioAnalysis();
 
+  // Queries for live data
   const { data: user } = useQuery<User>({
     queryKey: ['/api/user', 1],
   });
@@ -27,12 +40,125 @@ export default function Home() {
     queryKey: ['/api/leaderboard'],
   });
 
-  const handleRecordingToggle = () => {
-    setIsRecording(!isRecording);
+  const { data: achievements } = useQuery<Achievement[]>({
+    queryKey: ['/api/achievements', 1],
+  });
+
+  // Mutations for interactive features
+  const createSessionMutation = useMutation({
+    mutationFn: async (sessionData: any) => {
+      return apiRequest('/api/sessions', {
+        method: 'POST',
+        body: JSON.stringify(sessionData),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/user', 1] });
+      toast({
+        title: "Session Saved!",
+        description: "Your practice session has been recorded.",
+      });
+    },
+  });
+
+  const updateFloorProgressMutation = useMutation({
+    mutationFn: async ({ floor, progress }: { floor: number; progress: number }) => {
+      return apiRequest(`/api/floors/${floor}/progress`, {
+        method: 'PATCH',
+        body: JSON.stringify({ progress }),
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/floors', 1] });
+    },
+  });
+
+  // Audio recording handler
+  const handleRecordingToggle = async () => {
+    if (!isRecording) {
+      try {
+        await startAnalysis();
+        setIsRecording(true);
+        toast({
+          title: "Recording Started",
+          description: "Voice analysis is now active.",
+        });
+      } catch (error) {
+        toast({
+          title: "Microphone Error",
+          description: "Please allow microphone access to use voice analysis.",
+          variant: "destructive",
+        });
+      }
+    } else {
+      stopAnalysis();
+      setIsRecording(false);
+      
+      // Save session data if we have audio analysis
+      if (audioData) {
+        createSessionMutation.mutate({
+          userId: 1,
+          pitch: audioData.pitch,
+          register: audioData.register,
+          stability: audioData.stability,
+          intensity: audioData.intensity,
+          duration: 30, // Approximate duration
+        });
+      }
+    }
   };
+
+  // Navigation handlers
+  const handleCoursesClick = () => {
+    setLocation('/courses');
+  };
+
+  const handleAnalyticsClick = () => {
+    setLocation('/analytics');
+  };
+
+  const handleShareAchievement = async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'VocaLift Achievement',
+          text: 'I just completed Floor 2 on VocaLift! 🎤',
+          url: window.location.href,
+        });
+      } catch (err) {
+        // Fallback to clipboard
+        await navigator.clipboard.writeText('I just completed Floor 2 on VocaLift! 🎤');
+        toast({
+          title: "Copied to Clipboard",
+          description: "Achievement text copied to clipboard.",
+        });
+      }
+    } else {
+      // Fallback to clipboard
+      await navigator.clipboard.writeText('I just completed Floor 2 on VocaLift! 🎤');
+      toast({
+        title: "Copied to Clipboard",
+        description: "Achievement text copied to clipboard.",
+      });
+    }
+  };
+
+  // Floor progress handler
+  const handleFloorClick = (floor: number) => {
+    if (floors?.find(f => f.floor === floor)?.unlocked) {
+      setLocation(`/floor/${floor}`);
+    }
+  };
+
+  // Real-time audio data
+  const currentPitch = audioData?.pitch || 0;
+  const currentRegister = audioData?.register || 'Mixed';
+  const pitchStability = audioData?.stability || 0;
+  const intensityLevel = audioData?.intensity || 'Low';
 
   const floorNames = ['Vocal Fry', 'Chest Voice', 'Mixed Voice', 'Head Voice', 'Whistle'];
   const currentFloor = user?.currentFloor || 3;
+  const latestAchievement = achievements?.[0];
 
   return (
     <div className="mobile-container space-y-6">
@@ -72,7 +198,10 @@ export default function Home() {
         <h2 className="sf-pro-display ios-subtitle text-white mb-4">Live Voice Analysis</h2>
         
         {/* Visualizer Area */}
-        <div className="vocal-visualizer h-48 mb-6 flex items-center justify-center relative overflow-hidden">
+        <div 
+          className="vocal-visualizer h-48 mb-6 flex items-center justify-center relative overflow-hidden cursor-pointer"
+          onClick={handleRecordingToggle}
+        >
           {isRecording ? (
             <div className="w-full h-full flex items-center justify-center">
               <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center animate-pulse">
@@ -80,6 +209,23 @@ export default function Home() {
                   <Mic className="w-8 h-8 text-white" />
                 </div>
               </div>
+              {/* Live waveform visualization */}
+              {audioData && (
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <div className="flex space-x-1">
+                    {Array.from({ length: 20 }, (_, i) => (
+                      <div
+                        key={i}
+                        className="w-1 bg-gradient-to-t from-blue-500 to-purple-600 rounded-full animate-pulse"
+                        style={{
+                          height: `${Math.random() * 60 + 20}px`,
+                          animationDelay: `${i * 0.1}s`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="text-center">
@@ -139,7 +285,15 @@ export default function Home() {
         <h2 className="sf-pro-display ios-subtitle text-white mb-4">Elevator Progress</h2>
         <div className="space-y-3">
           {floors?.slice(0, 5).map((floor, index) => (
-            <div key={floor.id} className="flex items-center space-x-4">
+            <div 
+              key={floor.id} 
+              className={`flex items-center space-x-4 p-3 rounded-lg transition-all cursor-pointer ${
+                floor.unlocked 
+                  ? 'hover:bg-white/5 active:scale-95' 
+                  : 'opacity-50 cursor-not-allowed'
+              }`}
+              onClick={() => floor.unlocked && handleFloorClick(floor.floor)}
+            >
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
                 floor.unlocked 
                   ? 'bg-gradient-to-br from-blue-500 to-purple-600' 
@@ -160,6 +314,9 @@ export default function Home() {
                     style={{ width: `${(floor.exercisesCompleted / floor.totalExercises) * 100}%` }}
                   />
                 </div>
+                {floor.floor === currentFloor && (
+                  <div className="text-xs text-blue-400 mt-1">Current Floor</div>
+                )}
               </div>
             </div>
           ))}
@@ -173,8 +330,13 @@ export default function Home() {
             <BookOpen className="w-6 h-6 text-white" />
           </div>
           <h3 className="sf-pro-display font-semibold text-white mb-2">Courses</h3>
-          <p className="text-sm text-gray-400 mb-4">Explore structured lessons</p>
-          <Button className="ios-button ios-button-secondary w-full">
+          <p className="text-sm text-gray-400 mb-4">
+            {courses?.length || 0} courses available
+          </p>
+          <Button 
+            className="ios-button ios-button-secondary w-full"
+            onClick={handleCoursesClick}
+          >
             Browse Courses
           </Button>
         </div>
@@ -184,29 +346,61 @@ export default function Home() {
             <BarChart3 className="w-6 h-6 text-white" />
           </div>
           <h3 className="sf-pro-display font-semibold text-white mb-2">Analytics</h3>
-          <p className="text-sm text-gray-400 mb-4">Track your progress</p>
-          <Button className="ios-button ios-button-secondary w-full">
+          <p className="text-sm text-gray-400 mb-4">
+            {Math.floor((user?.practiceTimeMinutes || 0) / 60)}h practiced
+          </p>
+          <Button 
+            className="ios-button ios-button-secondary w-full"
+            onClick={handleAnalyticsClick}
+          >
             View Stats
           </Button>
         </div>
       </div>
 
       {/* Recent Achievement */}
-      <div className="ios-card p-6">
-        <h2 className="sf-pro-display ios-subtitle text-white mb-4">Latest Achievement</h2>
-        <div className="flex items-center space-x-4">
-          <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-600 flex items-center justify-center">
-            <Award className="w-8 h-8 text-white" />
+      {latestAchievement ? (
+        <div className="ios-card p-6">
+          <h2 className="sf-pro-display ios-subtitle text-white mb-4">Latest Achievement</h2>
+          <div className="flex items-center space-x-4">
+            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-600 flex items-center justify-center">
+              <Award className="w-8 h-8 text-white" />
+            </div>
+            <div className="flex-1">
+              <h3 className="text-white font-semibold mb-1">{latestAchievement.title}</h3>
+              <p className="text-sm text-gray-400">{latestAchievement.description}</p>
+              <p className="text-xs text-blue-400 mt-1">
+                {new Date(latestAchievement.unlockedAt).toLocaleDateString()}
+              </p>
+            </div>
+            <Button 
+              className="ios-button ios-button-secondary px-4 py-2"
+              onClick={handleShareAchievement}
+            >
+              Share
+            </Button>
           </div>
-          <div className="flex-1">
-            <h3 className="text-white font-semibold mb-1">Floor Master</h3>
-            <p className="text-sm text-gray-400">Completed all exercises on Floor 2</p>
-          </div>
-          <Button className="ios-button ios-button-secondary px-4 py-2">
-            Share
-          </Button>
         </div>
-      </div>
+      ) : (
+        <div className="ios-card p-6">
+          <h2 className="sf-pro-display ios-subtitle text-white mb-4">Your Journey</h2>
+          <div className="text-center py-6">
+            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-gray-700 to-gray-600 flex items-center justify-center mb-4 mx-auto">
+              <TrendingUp className="w-8 h-8 text-gray-300" />
+            </div>
+            <h3 className="text-white font-semibold mb-2">Start Your Vocal Journey</h3>
+            <p className="text-sm text-gray-400 mb-4">
+              Complete your first exercise to earn your first achievement
+            </p>
+            <Button 
+              className="ios-button ios-button-primary px-6 py-2"
+              onClick={() => setLocation('/courses')}
+            >
+              Start Training
+            </Button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
