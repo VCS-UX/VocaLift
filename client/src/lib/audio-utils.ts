@@ -267,3 +267,148 @@ export function frequencyFromNote(note: string): number {
   const h = octave * 12 + noteIndex;
   return c0 * Math.pow(2, h / 12);
 }
+
+// Nick Cooper's Vocal Elevator Method Implementation
+export function getVocalElevatorData(pitch: number, stability: number, spectralData: Float32Array) {
+  let register = 'Mixed';
+  let vocalWeight = 150;
+  let resonanceLocation = 'sinus';
+  let colorHex = '#FFA500';
+  let elevatorFloor = 2;
+
+  // Chest Voice: C3-E4 (130-330 Hz) - 300 lbs - Red
+  if (pitch >= 130 && pitch <= 330) {
+    register = 'Chest';
+    vocalWeight = 300;
+    resonanceLocation = 'mouth';
+    colorHex = '#FF0000';
+    elevatorFloor = 1;
+  }
+  // Mixed Voice: F4-A4 (349-440 Hz) - 150 lbs - Orange-Gold
+  else if (pitch >= 349 && pitch <= 440) {
+    register = 'Mixed';
+    vocalWeight = 150;
+    resonanceLocation = 'sinus';
+    colorHex = '#FFA500';
+    elevatorFloor = 2;
+  }
+  // Head Voice: B4-D5+ (493-700+ Hz) - 75 lbs - Violet-Purple
+  else if (pitch >= 493) {
+    register = 'Head';
+    vocalWeight = 75;
+    resonanceLocation = 'head';
+    colorHex = '#8A2BE2';
+    elevatorFloor = 3;
+  }
+  // Transition zones with blended colors
+  else if (pitch >= 331 && pitch <= 348) {
+    register = 'Chest-Mix';
+    vocalWeight = 225;
+    resonanceLocation = 'mouth-sinus';
+    colorHex = '#FF4500';
+    elevatorFloor = 1.5;
+  }
+  else if (pitch >= 441 && pitch <= 492) {
+    register = 'Mix-Head';
+    vocalWeight = 112;
+    resonanceLocation = 'sinus-head';
+    colorHex = '#DA70D6';
+    elevatorFloor = 2.5;
+  }
+
+  // Determine transition quality
+  const spectralRoughness = calculateRoughness(spectralData);
+  let transitionQuality: 'smooth' | 'strained' | 'break' = 'smooth';
+  
+  if (stability < 60) {
+    transitionQuality = 'break';
+  } else if (stability < 80 || spectralRoughness > 0.7) {
+    transitionQuality = 'strained';
+  }
+
+  // RPM Zone calculation
+  let rpmZone: 'low' | 'optimal' | 'redline' = 'optimal';
+  
+  if (transitionQuality === 'break' || spectralRoughness > 0.8) {
+    rpmZone = 'redline';
+  } else if (stability < 70) {
+    rpmZone = 'low';
+  }
+
+  return {
+    register,
+    vocalWeight,
+    resonanceLocation,
+    colorHex,
+    transitionQuality,
+    elevatorFloor,
+    rpmZone
+  };
+}
+
+// Enhanced vocal strain detection for Nick Cooper's method
+export function detectVocalStrain(spectralData: Float32Array, pitch: number, stability: number): {
+  strainLevel: number;
+  feedback: string;
+  recommendation: string;
+} {
+  const roughness = calculateRoughness(spectralData);
+  const brightness = calculateBrightness(spectralData);
+  
+  let strainLevel = 0;
+  let feedback = "You're in balance";
+  let recommendation = "Keep flowing";
+
+  if (roughness > 0.7) strainLevel += 30;
+  if (stability < 60) strainLevel += 40;
+  if (brightness > 0.8) strainLevel += 20;
+  if (pitch > 600 && roughness > 0.5) strainLevel += 20;
+
+  if (strainLevel > 70) {
+    feedback = "Too much weight upstairs";
+    recommendation = "Let go of the weight";
+  } else if (strainLevel > 40) {
+    feedback = "Finding your balance";
+    recommendation = "Center yourself";
+  } else if (strainLevel < 20) {
+    feedback = "Beautiful flow";
+    recommendation = "Float higher";
+  }
+
+  return {
+    strainLevel: Math.min(strainLevel, 100),
+    feedback,
+    recommendation
+  };
+}
+
+function calculateBrightness(spectralData: Float32Array): number {
+  let totalEnergy = 0;
+  let highFreqEnergy = 0;
+  const cutoffIndex = Math.floor(spectralData.length * 0.7);
+  
+  for (let i = 0; i < spectralData.length; i++) {
+    const magnitude = Math.pow(10, spectralData[i] / 20);
+    totalEnergy += magnitude;
+    
+    if (i > cutoffIndex) {
+      highFreqEnergy += magnitude;
+    }
+  }
+  
+  return totalEnergy > 0 ? highFreqEnergy / totalEnergy : 0;
+}
+
+export function getIntensityLevel(timeData: Float32Array): string {
+  // Calculate RMS (Root Mean Square) for intensity
+  let sum = 0;
+  for (let i = 0; i < timeData.length; i++) {
+    sum += timeData[i] * timeData[i];
+  }
+  const rms = Math.sqrt(sum / timeData.length);
+  
+  // Convert to intensity levels
+  if (rms > 0.1) return 'High';
+  if (rms > 0.05) return 'Medium';
+  return 'Low';
+}

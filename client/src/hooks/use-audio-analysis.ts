@@ -1,5 +1,5 @@
-import { useRef, useCallback, useEffect } from 'react';
-import { detectPitch, analyzeSpectrum, calculateStability } from '@/lib/audio-utils';
+import { useRef, useCallback, useEffect, useState } from 'react';
+import { detectPitch, analyzeSpectrum, calculateStability, getVocalElevatorData, detectVocalStrain, getIntensityLevel } from '@/lib/audio-utils';
 import { SynestheticEngine } from '@/lib/synesthetic-engine';
 
 interface AudioAnalysisData {
@@ -13,6 +13,13 @@ interface AudioAnalysisData {
     roughness: number;
     warmth: number;
   };
+  // Nick Cooper's Vocal Elevator Method properties
+  vocalWeight: number; // 75-300 lbs based on register
+  resonanceLocation: string; // 'mouth', 'sinus', 'head'
+  colorHex: string; // Quantum color mapping
+  transitionQuality: 'smooth' | 'strained' | 'break'; // Vocal transition quality
+  elevatorFloor: number; // 1-3 (Chest, Mix, Head)
+  rpmZone: 'low' | 'optimal' | 'redline'; // Based on strain detection
 }
 
 export function useAudioAnalysis() {
@@ -21,9 +28,23 @@ export function useAudioAnalysis() {
   const microphoneRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const animationFrameRef = useRef<number>();
   const synestheticEngineRef = useRef<SynestheticEngine | null>(null);
+  const [audioData, setAudioData] = useState<AudioAnalysisData | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const analyzeAudio = useCallback(async (stream: MediaStream): Promise<AudioAnalysisData | null> => {
+  const startAnalysis = useCallback(async () => {
     try {
+      setError(null);
+      
+      // Request microphone permission
+      const stream = await navigator.mediaDevices.getUserMedia({ 
+        audio: { 
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false 
+        } 
+      });
+
       // Initialize audio context
       audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
       const audioContext = audioContextRef.current;
@@ -49,7 +70,7 @@ export function useAudioAnalysis() {
       const maxHistoryLength = 30;
 
       const analyze = () => {
-        if (!analyserRef.current) return null;
+        if (!analyserRef.current) return;
 
         // Get frequency and time domain data
         analyserRef.current.getFloatFrequencyData(dataArray);
@@ -59,50 +80,80 @@ export function useAudioAnalysis() {
         const pitch = detectPitch(timeArray, audioContext.sampleRate);
         
         // Add to pitch history for stability calculation
-        pitchHistory.push(pitch);
-        if (pitchHistory.length > maxHistoryLength) {
-          pitchHistory.shift();
+        if (pitch > 0) {
+          pitchHistory.push(pitch);
+          if (pitchHistory.length > maxHistoryLength) {
+            pitchHistory.shift();
+          }
         }
 
         // Calculate stability
         const stability = calculateStability(pitchHistory);
 
-        // Determine vocal register based on pitch
-        const register = getVocalRegister(pitch);
+        // Get Nick Cooper's vocal elevator data
+        const elevatorData = getVocalElevatorData(pitch, stability, dataArray);
 
         // Analyze spectrum for timbre
         const spectralAnalysis = analyzeSpectrum(dataArray);
 
+        // Detect vocal strain using Nick Cooper's method
+        const strainAnalysis = detectVocalStrain(dataArray, pitch, stability);
+
         // Calculate intensity
         const intensity = getIntensityLevel(timeArray);
 
-        // Generate synesthetic data
-        if (synestheticEngineRef.current) {
-          synestheticEngineRef.current.processAudio({
-            pitch,
-            register,
-            stability,
-            intensity,
-            spectralData: dataArray,
-            timbre: spectralAnalysis.timbre
-          });
-        }
-
-        return {
+        // Create complete audio analysis data
+        const analysisData: AudioAnalysisData = {
           pitch,
-          register,
+          register: elevatorData.register,
           stability,
           intensity,
           spectralData: dataArray,
-          timbre: spectralAnalysis.timbre
+          timbre: spectralAnalysis.timbre,
+          // Nick Cooper's Vocal Elevator Method data
+          vocalWeight: elevatorData.vocalWeight,
+          resonanceLocation: elevatorData.resonanceLocation,
+          colorHex: elevatorData.colorHex,
+          transitionQuality: elevatorData.transitionQuality,
+          elevatorFloor: elevatorData.elevatorFloor,
+          rpmZone: elevatorData.rpmZone
         };
+
+        // Update state with new analysis data
+        setAudioData(analysisData);
+
+        // Continue analysis loop
+        animationFrameRef.current = requestAnimationFrame(analyze);
       };
 
-      // Return the analyze function for continuous analysis
-      return analyze();
+      // Start the analysis loop
+      setIsAnalyzing(true);
+      analyze();
+
     } catch (error) {
       console.error('Error initializing audio analysis:', error);
-      return null;
+      setError(error instanceof Error ? error.message : 'Unknown error occurred');
+      setIsAnalyzing(false);
+    }
+  }, []);
+
+  const stopAnalysis = useCallback(() => {
+    setIsAnalyzing(false);
+    
+    if (animationFrameRef.current) {
+      cancelAnimationFrame(animationFrameRef.current);
+    }
+
+    if (microphoneRef.current) {
+      microphoneRef.current.disconnect();
+    }
+
+    if (analyserRef.current) {
+      analyserRef.current.disconnect();
+    }
+
+    if (audioContextRef.current) {
+      audioContextRef.current.close();
     }
   }, []);
 
@@ -133,8 +184,11 @@ export function useAudioAnalysis() {
   }, [cleanup]);
 
   return {
-    analyzeAudio,
-    cleanup,
+    audioData,
+    isAnalyzing,
+    startAnalysis,
+    stopAnalysis,
+    error,
     getSynestheticData: () => synestheticEngineRef.current?.getCurrentVisualization(),
   };
 }
