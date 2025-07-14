@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Play, Pause, Mic, MicOff, BarChart3, TrendingUp, Award, Users, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -13,6 +13,7 @@ export default function Home() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   
   // Audio analysis hook
   const { 
@@ -156,6 +157,90 @@ export default function Home() {
   const pitchStability = audioData?.stability || 0;
   const intensityLevel = audioData?.intensity || 'Low';
 
+  // Canvas animation for color visualization
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !isRecording || !audioData) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationId: number;
+    const particles: Array<{
+      x: number;
+      y: number;
+      vx: number;
+      vy: number;
+      size: number;
+      alpha: number;
+      color: string;
+    }> = [];
+
+    const createParticles = () => {
+      const particleCount = Math.floor(audioData.stability / 20) + 3;
+      for (let i = 0; i < particleCount; i++) {
+        particles.push({
+          x: Math.random() * canvas.width,
+          y: Math.random() * canvas.height,
+          vx: (Math.random() - 0.5) * 2,
+          vy: (Math.random() - 0.5) * 2,
+          size: Math.random() * 8 + 2,
+          alpha: Math.random() * 0.5 + 0.3,
+          color: audioData.colorHex || '#3b82f6',
+        });
+      }
+    };
+
+    const animate = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Create gradient background
+      const gradient = ctx.createRadialGradient(
+        canvas.width / 2, canvas.height / 2, 0,
+        canvas.width / 2, canvas.height / 2, canvas.width / 2
+      );
+      gradient.addColorStop(0, audioData.colorHex + '20');
+      gradient.addColorStop(1, 'transparent');
+      ctx.fillStyle = gradient;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Update and draw particles
+      particles.forEach((particle, index) => {
+        particle.x += particle.vx;
+        particle.y += particle.vy;
+        particle.alpha -= 0.01;
+
+        if (particle.alpha <= 0 || particle.x < 0 || particle.x > canvas.width || 
+            particle.y < 0 || particle.y > canvas.height) {
+          particles.splice(index, 1);
+        } else {
+          ctx.save();
+          ctx.globalAlpha = particle.alpha;
+          ctx.fillStyle = particle.color;
+          ctx.beginPath();
+          ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+
+      // Add new particles occasionally
+      if (Math.random() < 0.3) {
+        createParticles();
+      }
+
+      animationId = requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    return () => {
+      if (animationId) {
+        cancelAnimationFrame(animationId);
+      }
+    };
+  }, [isRecording, audioData]);
+
   const floorNames = ['Vocal Fry', 'Chest Voice', 'Mixed Voice', 'Head Voice', 'Whistle'];
   const currentFloor = user?.currentFloor || 3;
   const latestAchievement = achievements?.[0];
@@ -199,16 +284,39 @@ export default function Home() {
         
         {/* Visualizer Area */}
         <div 
-          className="vocal-visualizer h-48 mb-6 flex items-center justify-center relative overflow-hidden cursor-pointer"
+          className="vocal-visualizer h-48 mb-6 flex items-center justify-center relative overflow-hidden cursor-pointer rounded-xl"
           onClick={handleRecordingToggle}
         >
           {isRecording ? (
-            <div className="w-full h-full flex items-center justify-center">
-              <div className="w-24 h-24 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center animate-pulse">
-                <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
-                  <Mic className="w-8 h-8 text-white" />
+            <div className="w-full h-full relative">
+              {/* Canvas for color visualization */}
+              <canvas
+                ref={canvasRef}
+                className="absolute inset-0 w-full h-full"
+                width={400}
+                height={192}
+                style={{
+                  background: audioData?.colorHex ? 
+                    `radial-gradient(circle at center, ${audioData.colorHex}20, transparent)` : 
+                    'linear-gradient(45deg, #1e293b, #0f172a)'
+                }}
+              />
+              
+              {/* Center microphone with color ring */}
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div 
+                  className="w-24 h-24 rounded-full flex items-center justify-center animate-pulse border-2"
+                  style={{
+                    backgroundColor: audioData?.colorHex || '#3b82f6',
+                    borderColor: audioData?.colorHex || '#3b82f6',
+                  }}
+                >
+                  <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
+                    <Mic className="w-8 h-8 text-white" />
+                  </div>
                 </div>
               </div>
+              
               {/* Live waveform visualization */}
               {audioData && (
                 <div className="absolute inset-0 flex items-center justify-center">
@@ -216,9 +324,10 @@ export default function Home() {
                     {Array.from({ length: 20 }, (_, i) => (
                       <div
                         key={i}
-                        className="w-1 bg-gradient-to-t from-blue-500 to-purple-600 rounded-full animate-pulse"
+                        className="w-1 rounded-full animate-pulse"
                         style={{
                           height: `${Math.random() * 60 + 20}px`,
+                          backgroundColor: audioData.colorHex || '#3b82f6',
                           animationDelay: `${i * 0.1}s`,
                         }}
                       />
@@ -257,7 +366,7 @@ export default function Home() {
 
         {/* Voice Metrics */}
         {isRecording && (
-          <div className="ios-bounce">
+          <div className="ios-bounce space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="ios-glass-dark p-4 rounded-xl">
                 <div className="text-lg font-semibold text-white">{Math.round(currentPitch)} Hz</div>
@@ -276,6 +385,66 @@ export default function Home() {
                 <div className="text-sm text-gray-400">Intensity</div>
               </div>
             </div>
+
+            {/* Color Visualization */}
+            {audioData && (
+              <div className="ios-glass-dark p-4 rounded-xl">
+                <h3 className="sf-pro-display font-semibold text-white mb-3">Vocal Color Visualization</h3>
+                <div className="flex items-center space-x-4 mb-4">
+                  <div 
+                    className="w-16 h-16 rounded-full border-2 border-white/20 flex items-center justify-center relative"
+                    style={{ backgroundColor: audioData.colorHex }}
+                  >
+                    <div className="absolute inset-0 rounded-full animate-pulse" style={{ backgroundColor: audioData.colorHex, opacity: 0.3 }} />
+                    <span className="text-white font-bold text-xs relative z-10">{audioData.vocalWeight}lbs</span>
+                  </div>
+                  <div className="flex-1">
+                    <div className="text-white font-semibold">{audioData.register} Voice</div>
+                    <div className="text-sm text-gray-400">
+                      Resonance: {audioData.resonanceLocation}
+                    </div>
+                    <div className="text-sm text-gray-400">
+                      Floor {audioData.elevatorFloor} • {audioData.rpmZone} zone
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Real-time color gradient bar */}
+                <div className="relative">
+                  <div className="h-6 rounded-lg overflow-hidden bg-gray-800">
+                    <div 
+                      className="h-full transition-all duration-300"
+                      style={{ 
+                        background: `linear-gradient(90deg, ${audioData.colorHex}40, ${audioData.colorHex})`,
+                        width: `${Math.min(100, audioData.stability)}%`
+                      }}
+                    />
+                  </div>
+                  <div className="flex justify-between text-xs text-gray-400 mt-1">
+                    <span>Unstable</span>
+                    <span>Stable</span>
+                  </div>
+                </div>
+
+                {/* Transition Quality Feedback */}
+                <div className="flex items-center justify-between mt-4">
+                  <div>
+                    <div className="text-white font-medium">Transition Quality</div>
+                    <div className="text-sm text-gray-400">
+                      {audioData.transitionQuality === 'smooth' ? 'Smooth flow' : 
+                       audioData.transitionQuality === 'strained' ? 'Some tension' : 'Vocal break'}
+                    </div>
+                  </div>
+                  <div className={`px-3 py-1 rounded-full text-xs font-medium ${
+                    audioData.transitionQuality === 'smooth' ? 'bg-green-500/20 text-green-400' :
+                    audioData.transitionQuality === 'strained' ? 'bg-yellow-500/20 text-yellow-400' :
+                    'bg-red-500/20 text-red-400'
+                  }`}>
+                    {audioData.transitionQuality}
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
