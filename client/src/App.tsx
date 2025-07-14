@@ -8,6 +8,7 @@ import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
 import Courses from "@/pages/courses";
 import Analytics from "@/pages/analytics";
+import VocalAnatomyGuide from "@/pages/vocal-anatomy-guide";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/courses" component={Courses} />
           <Route path="/analytics" component={Analytics} />
+          <Route path="/vocal-anatomy" component={VocalAnatomyGuide} />
           <Route component={NotFound} />
         </Switch>
       </main>

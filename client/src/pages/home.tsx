@@ -6,6 +6,7 @@ import { useAudioAnalysis } from "@/hooks/use-audio-analysis";
 import { useLocation } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { VocalAnatomy } from "@/components/vocal-anatomy";
 import type { User, FloorProgress, Achievement } from "@shared/schema";
 
 export default function Home() {
@@ -385,6 +386,26 @@ export default function Home() {
                 <div className="text-sm text-gray-400">Intensity</div>
               </div>
             </div>
+
+            {/* Anatomical Visualization */}
+            {audioData && (
+              <div className="ios-glass-dark p-4 rounded-xl mb-4">
+                <div className="flex items-center justify-between mb-3">
+                  <h3 className="sf-pro-display font-semibold text-white">Anatomical Resonance Map</h3>
+                  <Button
+                    onClick={() => setLocation('/vocal-anatomy')}
+                    className="ios-button ios-button-secondary text-xs py-1 px-3"
+                  >
+                    Full Guide
+                  </Button>
+                </div>
+                <VocalAnatomy 
+                  currentRegister={audioData.register}
+                  pitch={audioData.pitch}
+                  isActive={isRecording}
+                />
+              </div>
+            )}
 
             {/* Color Visualization */}
             {audioData && (
