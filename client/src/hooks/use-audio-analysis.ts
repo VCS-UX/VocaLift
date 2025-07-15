@@ -36,6 +36,11 @@ export function useAudioAnalysis() {
     try {
       setError(null);
       
+      // Prevent starting if already analyzing
+      if (isAnalyzing || audioContextRef.current) {
+        return;
+      }
+      
       // Request microphone permission
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: { 
@@ -142,40 +147,49 @@ export function useAudioAnalysis() {
     
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = undefined;
     }
 
     if (microphoneRef.current) {
       microphoneRef.current.disconnect();
+      microphoneRef.current = null;
     }
 
     if (analyserRef.current) {
       analyserRef.current.disconnect();
+      analyserRef.current = null;
     }
 
-    if (audioContextRef.current) {
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
       audioContextRef.current.close();
+      audioContextRef.current = null;
     }
   }, []);
 
   const cleanup = useCallback(() => {
     if (animationFrameRef.current) {
       cancelAnimationFrame(animationFrameRef.current);
+      animationFrameRef.current = undefined;
     }
 
     if (microphoneRef.current) {
       microphoneRef.current.disconnect();
+      microphoneRef.current = null;
     }
 
     if (analyserRef.current) {
       analyserRef.current.disconnect();
+      analyserRef.current = null;
     }
 
-    if (audioContextRef.current) {
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
       audioContextRef.current.close();
+      audioContextRef.current = null;
     }
 
     if (synestheticEngineRef.current) {
       synestheticEngineRef.current.cleanup();
+      synestheticEngineRef.current = null;
     }
   }, []);
 
