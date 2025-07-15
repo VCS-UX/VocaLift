@@ -187,35 +187,65 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
   };
 
   return (
-    <div className="relative">
-      <canvas
-        ref={canvasRef}
-        width={400}
-        height={450}
-        className="w-full h-full"
-        style={{ maxWidth: '400px', maxHeight: '450px' }}
-      />
+    <div className="w-full">
+      <div className="relative mb-4">
+        <canvas
+          ref={canvasRef}
+          width={400}
+          height={450}
+          className="w-full h-full"
+          style={{ maxWidth: '400px', maxHeight: '450px' }}
+        />
+      </div>
       
-      {/* Legend */}
-      <div className="absolute bottom-4 right-4 bg-black/60 rounded-lg p-3 text-xs">
-        <div className="space-y-1">
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-red-500" />
-            <span className="text-white">Chest (Chest cavity)</span>
+      {/* Redesigned Legend at Bottom */}
+      <div className="ios-glass-dark rounded-xl p-4">
+        <h4 className="sf-pro-display font-semibold text-white mb-3 text-center">Vocal Registers</h4>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
+            <div className="w-4 h-4 rounded-full bg-red-500 flex-shrink-0" />
+            <div>
+              <div className="text-white font-medium text-sm">Chest</div>
+              <div className="text-gray-400 text-xs">Chest cavity</div>
+            </div>
           </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-orange-500" />
-            <span className="text-white">Mixed (Nostrils → Pineal)</span>
+          
+          <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
+            <div className="w-4 h-4 rounded-full bg-orange-500 flex-shrink-0" />
+            <div>
+              <div className="text-white font-medium text-sm">Mixed</div>
+              <div className="text-gray-400 text-xs">Nostrils → Pineal</div>
+            </div>
           </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-purple-500" />
-            <span className="text-white">Head (Pineal → Back)</span>
+          
+          <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
+            <div className="w-4 h-4 rounded-full bg-purple-500 flex-shrink-0" />
+            <div>
+              <div className="text-white font-medium text-sm">Head</div>
+              <div className="text-gray-400 text-xs">Pineal → Back</div>
+            </div>
           </div>
-          <div className="flex items-center space-x-2">
-            <div className="w-3 h-3 rounded-full bg-gradient-to-r from-red-500 to-orange-500" />
-            <span className="text-white">Passaggio zones</span>
+          
+          <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
+            <div className="w-4 h-4 rounded-full bg-gradient-to-r from-red-500 to-orange-500 flex-shrink-0" />
+            <div>
+              <div className="text-white font-medium text-sm">Passaggio</div>
+              <div className="text-gray-400 text-xs">Transition zones</div>
+            </div>
           </div>
         </div>
+        
+        {/* Active Register Indicator */}
+        {isActive && (
+          <div className="mt-3 pt-3 border-t border-white/10">
+            <div className="flex items-center justify-center space-x-2">
+              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+              <span className="text-green-400 text-sm font-medium">
+                Currently detecting: {currentRegister}
+              </span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
