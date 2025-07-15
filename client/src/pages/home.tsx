@@ -364,6 +364,24 @@ export default function Home() {
               </div>
             </div>
 
+            {/* Live Anatomical Map */}
+            <div className="ios-glass-dark p-4 rounded-xl">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="sf-pro-display font-semibold text-white text-sm">Live Resonance Map</h3>
+                <Button
+                  onClick={() => setLocation('/vocal-anatomy')}
+                  className="ios-button ios-button-secondary text-xs py-1 px-3"
+                >
+                  Full Guide
+                </Button>
+              </div>
+              <VocalAnatomy 
+                currentRegister={audioData.register}
+                pitch={audioData.pitch}
+                isActive={isRecording}
+              />
+            </div>
+
             {/* Visual Feedback */}
             <div className="ios-glass-dark p-4 rounded-xl">
               <div className="flex items-center justify-between mb-3">
@@ -398,21 +416,15 @@ export default function Home() {
                 />
               </div>
               
-              {/* Quick Access to Anatomy */}
-              <div className="flex justify-between items-center mt-3">
-                <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+              {/* Transition Quality */}
+              <div className="flex justify-center mt-3">
+                <div className={`px-3 py-1 rounded-full text-xs font-medium ${
                   audioData.transitionQuality === 'smooth' ? 'bg-green-500/20 text-green-400' :
                   audioData.transitionQuality === 'strained' ? 'bg-yellow-500/20 text-yellow-400' :
                   'bg-red-500/20 text-red-400'
                 }`}>
                   {audioData.transitionQuality}
                 </div>
-                <Button
-                  onClick={() => setLocation('/vocal-anatomy')}
-                  className="ios-button ios-button-secondary text-xs py-1 px-3"
-                >
-                  View Anatomy
-                </Button>
               </div>
             </div>
           </div>
