@@ -1,38 +1,98 @@
 export function detectPitch(timeData: Float32Array, sampleRate: number): number {
+  // Pre-filter for human voice characteristics
+  const voiceStrength = calculateVoiceStrength(timeData);
+  if (voiceStrength < 0.3) {
+    return 0; // Not enough voice-like characteristics
+  }
+  
+  // Apply high-pass filter to remove low-frequency noise
+  const filteredData = applyHighPassFilter(timeData, sampleRate, 85);
+  
   // Autocorrelation-based pitch detection
-  const bufferSize = timeData.length;
+  const bufferSize = filteredData.length;
   const autocorrelation = new Float32Array(bufferSize);
   
-  // Calculate autocorrelation
+  // Calculate autocorrelation with window function
   for (let lag = 0; lag < bufferSize; lag++) {
     let sum = 0;
     for (let i = 0; i < bufferSize - lag; i++) {
-      sum += timeData[i] * timeData[i + lag];
+      sum += filteredData[i] * filteredData[i + lag];
     }
     autocorrelation[lag] = sum;
   }
   
-  // Find the first peak after the initial peak
+  // Find the first peak after the initial peak (human vocal range)
   let maxValue = 0;
   let maxIndex = 0;
   
-  // Skip the first few samples to avoid the DC component
-  for (let i = Math.floor(sampleRate / 800); i < Math.floor(sampleRate / 80); i++) {
+  // Focus on human vocal frequency range (85Hz - 1000Hz fundamental)
+  const minLag = Math.floor(sampleRate / 1000);
+  const maxLag = Math.floor(sampleRate / 85);
+  
+  for (let i = minLag; i < maxLag && i < bufferSize; i++) {
     if (autocorrelation[i] > maxValue) {
       maxValue = autocorrelation[i];
       maxIndex = i;
     }
   }
   
+  // Validate peak strength
+  if (maxValue < autocorrelation[0] * 0.3) {
+    return 0; // Peak not strong enough
+  }
+  
   // Convert lag to frequency
   const fundamentalFrequency = sampleRate / maxIndex;
   
-  // Validate the frequency range (human vocal range approximately 50-4000 Hz)
-  if (fundamentalFrequency < 50 || fundamentalFrequency > 4000) {
-    return 0; // No valid pitch detected
+  // Strict human vocal range validation
+  if (fundamentalFrequency < 85 || fundamentalFrequency > 1000) {
+    return 0; // Outside human vocal fundamental range
   }
   
   return fundamentalFrequency;
+}
+
+function calculateVoiceStrength(timeData: Float32Array): number {
+  // Calculate zero-crossing rate (voice has moderate ZCR)
+  let zeroCrossings = 0;
+  for (let i = 1; i < timeData.length; i++) {
+    if ((timeData[i] >= 0) !== (timeData[i - 1] >= 0)) {
+      zeroCrossings++;
+    }
+  }
+  const zcr = zeroCrossings / timeData.length;
+  
+  // Voice typically has ZCR between 0.01 and 0.3
+  if (zcr < 0.01 || zcr > 0.3) {
+    return 0;
+  }
+  
+  // Calculate energy in voice-like frequency bands
+  const rms = Math.sqrt(timeData.reduce((sum, x) => sum + x * x, 0) / timeData.length);
+  
+  // Minimum energy threshold for voice
+  if (rms < 0.01) {
+    return 0;
+  }
+  
+  // Combine indicators for voice strength
+  const voiceScore = Math.min(1, (1 - Math.abs(zcr - 0.1) / 0.2) * Math.min(1, rms * 50));
+  return voiceScore;
+}
+
+function applyHighPassFilter(data: Float32Array, sampleRate: number, cutoff: number): Float32Array {
+  // Simple high-pass filter to remove low-frequency noise
+  const filtered = new Float32Array(data.length);
+  const rc = 1 / (2 * Math.PI * cutoff);
+  const dt = 1 / sampleRate;
+  const alpha = rc / (rc + dt);
+  
+  filtered[0] = data[0];
+  for (let i = 1; i < data.length; i++) {
+    filtered[i] = alpha * (filtered[i - 1] + data[i] - data[i - 1]);
+  }
+  
+  return filtered;
 }
 
 export function analyzeSpectrum(frequencyData: Float32Array): {

@@ -41,12 +41,14 @@ export function useAudioAnalysis() {
         return;
       }
       
-      // Request microphone permission
+      // Request microphone permission with voice-optimized settings
       const stream = await navigator.mediaDevices.getUserMedia({ 
         audio: { 
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false 
+          echoCancellation: true,  // Enable to reduce echo
+          noiseSuppression: true,  // Enable to reduce background noise
+          autoGainControl: true,   // Enable to normalize voice levels
+          sampleRate: 44100,       // High quality sample rate
+          channelCount: 1          // Mono for voice analysis
         } 
       });
 
@@ -81,35 +83,47 @@ export function useAudioAnalysis() {
         analyserRef.current.getFloatFrequencyData(dataArray);
         analyserRef.current.getFloatTimeDomainData(timeArray);
 
-        // Detect pitch with noise threshold
+        // Detect pitch with voice filtering
         const pitch = detectPitch(timeArray, audioContext.sampleRate);
         
-        // Add to pitch history for stability calculation (only significant pitches)
-        if (pitch > 80 && pitch < 2000) { // More restrictive range
+        // Only process if we have a valid human voice pitch
+        if (pitch > 0) {
           pitchHistory.push(pitch);
           if (pitchHistory.length > maxHistoryLength) {
             pitchHistory.shift();
           }
+        } else {
+          // If no voice detected, gradually reduce pitch history
+          if (pitchHistory.length > 0) {
+            pitchHistory.shift();
+          }
         }
 
-        // Calculate stability
+        // Only proceed with analysis if we have enough voice samples
+        if (pitchHistory.length < 3) {
+          animationFrameRef.current = requestAnimationFrame(analyze);
+          return;
+        }
+
+        // Calculate stability from recent voice samples
         const stability = calculateStability(pitchHistory);
+        const currentPitch = pitchHistory[pitchHistory.length - 1] || 0;
 
         // Get Nick Cooper's vocal elevator data
-        const elevatorData = getVocalElevatorData(pitch, stability, dataArray);
+        const elevatorData = getVocalElevatorData(currentPitch, stability, dataArray);
 
         // Analyze spectrum for timbre
         const spectralAnalysis = analyzeSpectrum(dataArray);
 
         // Detect vocal strain using Nick Cooper's method
-        const strainAnalysis = detectVocalStrain(dataArray, pitch, stability);
+        const strainAnalysis = detectVocalStrain(dataArray, currentPitch, stability);
 
         // Calculate intensity
         const intensity = getIntensityLevel(timeArray);
 
         // Create complete audio analysis data
         const analysisData: AudioAnalysisData = {
-          pitch,
+          pitch: currentPitch,
           register: elevatorData.register,
           stability,
           intensity,
