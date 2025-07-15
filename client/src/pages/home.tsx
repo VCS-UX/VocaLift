@@ -275,191 +275,146 @@ export default function Home() {
 
       {/* Vocal Visualizer */}
       <div className="ios-card p-6">
-        <h2 className="sf-pro-display ios-subtitle text-white mb-4">Live Voice Analysis</h2>
+        <div className="flex items-center justify-between mb-6">
+          <h2 className="sf-pro-display ios-subtitle text-white">Voice Analysis</h2>
+          {isRecording && (
+            <div className="flex items-center space-x-2">
+              <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
+              <span className="text-red-400 text-sm font-medium">Recording</span>
+            </div>
+          )}
+        </div>
         
-        {/* Visualizer Area */}
-        <div 
-          className="vocal-visualizer h-48 mb-6 flex items-center justify-center relative overflow-hidden cursor-pointer rounded-xl"
-          onClick={handleRecordingToggle}
-        >
-          {isRecording ? (
-            <div className="w-full h-full relative">
-              {/* Canvas for color visualization */}
-              <canvas
-                ref={canvasRef}
-                className="absolute inset-0 w-full h-full"
-                width={400}
-                height={192}
-                style={{
-                  background: audioData?.colorHex ? 
-                    `radial-gradient(circle at center, ${audioData.colorHex}20, transparent)` : 
-                    'linear-gradient(45deg, #1e293b, #0f172a)'
-                }}
-              />
-              
-              {/* Center microphone with color ring */}
-              <div className="absolute inset-0 flex items-center justify-center">
-                <div 
-                  className="w-24 h-24 rounded-full flex items-center justify-center animate-pulse border-2"
-                  style={{
-                    backgroundColor: audioData?.colorHex || '#3b82f6',
-                    borderColor: audioData?.colorHex || '#3b82f6',
-                  }}
-                >
-                  <div className="w-16 h-16 rounded-full bg-white/20 flex items-center justify-center">
-                    <Mic className="w-8 h-8 text-white" />
-                  </div>
-                </div>
-              </div>
-              
-              {/* Live waveform visualization */}
-              {audioData && (
+        {/* Simplified Visualizer Area */}
+        <div className="mb-6">
+          <div 
+            className="vocal-visualizer h-32 mb-4 flex items-center justify-center relative overflow-hidden cursor-pointer rounded-xl border-2 border-dashed border-gray-600 hover:border-gray-500 transition-colors"
+            onClick={handleRecordingToggle}
+          >
+            {isRecording ? (
+              <div className="w-full h-full relative bg-gradient-to-br from-gray-900 to-gray-800">
+                {/* Simplified waveform */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="flex space-x-1">
-                    {Array.from({ length: 20 }, (_, i) => (
+                    {Array.from({ length: 12 }, (_, i) => (
                       <div
                         key={i}
-                        className="w-1 rounded-full animate-pulse"
+                        className="w-2 rounded-full transition-all duration-300"
                         style={{
-                          height: `${Math.random() * 60 + 20}px`,
-                          backgroundColor: audioData.colorHex || '#3b82f6',
+                          height: `${(audioData?.stability || 0) * 0.8 + 20}px`,
+                          backgroundColor: audioData?.colorHex || '#3b82f6',
+                          opacity: 0.8,
                           animationDelay: `${i * 0.1}s`,
                         }}
                       />
                     ))}
                   </div>
                 </div>
-              )}
-            </div>
-          ) : (
-            <div className="text-center">
-              <div className="w-16 h-16 rounded-full bg-gray-800 flex items-center justify-center mb-4 mx-auto">
-                <MicOff className="w-8 h-8 text-gray-400" />
-              </div>
-              <p className="text-gray-400 ios-body">Tap to start recording</p>
-            </div>
-          )}
-        </div>
-
-        {/* Recording Controls */}
-        <div className="flex justify-center space-x-4 mb-6">
-          <Button
-            onClick={handleRecordingToggle}
-            className={`ios-button w-16 h-16 rounded-full flex items-center justify-center ${
-              isRecording 
-                ? 'bg-red-500 hover:bg-red-600' 
-                : 'ios-button-primary'
-            }`}
-          >
-            {isRecording ? (
-              <Pause className="w-8 h-8 text-white" />
-            ) : (
-              <Play className="w-8 h-8 text-white ml-1" />
-            )}
-          </Button>
-        </div>
-
-        {/* Voice Metrics */}
-        {isRecording && (
-          <div className="ios-bounce space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="ios-glass-dark p-4 rounded-xl">
-                <div className="text-lg font-semibold text-white">{Math.round(currentPitch)} Hz</div>
-                <div className="text-sm text-gray-400">Pitch</div>
-              </div>
-              <div className="ios-glass-dark p-4 rounded-xl">
-                <div className="text-lg font-semibold text-white">{Math.round(pitchStability)}%</div>
-                <div className="text-sm text-gray-400">Stability</div>
-              </div>
-              <div className="ios-glass-dark p-4 rounded-xl">
-                <div className="text-lg font-semibold text-white">{currentRegister}</div>
-                <div className="text-sm text-gray-400">Register</div>
-              </div>
-              <div className="ios-glass-dark p-4 rounded-xl">
-                <div className="text-lg font-semibold text-white">{intensityLevel}</div>
-                <div className="text-sm text-gray-400">Intensity</div>
-              </div>
-            </div>
-
-            {/* Anatomical Visualization */}
-            {audioData && (
-              <div className="ios-glass-dark p-4 rounded-xl mb-4">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="sf-pro-display font-semibold text-white">Anatomical Resonance Map</h3>
-                  <Button
-                    onClick={() => setLocation('/vocal-anatomy')}
-                    className="ios-button ios-button-secondary text-xs py-1 px-3"
-                  >
-                    Full Guide
-                  </Button>
+                
+                {/* Center microphone icon */}
+                <div className="absolute top-2 right-2">
+                  <Mic className="w-4 h-4 text-green-400" />
                 </div>
-                <VocalAnatomy 
-                  currentRegister={audioData.register}
-                  pitch={audioData.pitch}
-                  isActive={isRecording}
+              </div>
+            ) : (
+              <div className="text-center">
+                <div className="w-12 h-12 rounded-full bg-gray-800 flex items-center justify-center mb-2 mx-auto">
+                  <MicOff className="w-6 h-6 text-gray-400" />
+                </div>
+                <p className="text-gray-400 text-sm">Tap to start voice analysis</p>
+              </div>
+            )}
+          </div>
+
+          {/* Recording Control */}
+          <div className="flex justify-center">
+            <Button
+              onClick={handleRecordingToggle}
+              className={`ios-button w-14 h-14 rounded-full flex items-center justify-center transition-all ${
+                isRecording 
+                  ? 'bg-red-500 hover:bg-red-600 scale-105' 
+                  : 'ios-button-primary hover:scale-105'
+              }`}
+            >
+              {isRecording ? (
+                <Pause className="w-6 h-6 text-white" />
+              ) : (
+                <Play className="w-6 h-6 text-white ml-0.5" />
+              )}
+            </Button>
+          </div>
+        </div>
+
+        {/* Compact Voice Metrics */}
+        {isRecording && audioData && (
+          <div className="ios-bounce space-y-4">
+            {/* Essential Metrics */}
+            <div className="grid grid-cols-3 gap-3">
+              <div className="ios-glass-dark p-3 rounded-lg text-center">
+                <div className="text-lg font-bold text-white">{Math.round(currentPitch)}Hz</div>
+                <div className="text-xs text-gray-400">Pitch</div>
+              </div>
+              <div className="ios-glass-dark p-3 rounded-lg text-center">
+                <div className="text-lg font-bold text-white">{currentRegister}</div>
+                <div className="text-xs text-gray-400">Register</div>
+              </div>
+              <div className="ios-glass-dark p-3 rounded-lg text-center">
+                <div className="text-lg font-bold text-white">{Math.round(pitchStability)}%</div>
+                <div className="text-xs text-gray-400">Stability</div>
+              </div>
+            </div>
+
+            {/* Visual Feedback */}
+            <div className="ios-glass-dark p-4 rounded-xl">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="sf-pro-display font-semibold text-white text-sm">Vocal Resonance</h3>
+                <div 
+                  className="w-6 h-6 rounded-full border border-white/20"
+                  style={{ backgroundColor: audioData.colorHex }}
                 />
               </div>
-            )}
-
-            {/* Color Visualization */}
-            {audioData && (
-              <div className="ios-glass-dark p-4 rounded-xl">
-                <h3 className="sf-pro-display font-semibold text-white mb-3">Vocal Color Visualization</h3>
-                <div className="flex items-center space-x-4 mb-4">
-                  <div 
-                    className="w-16 h-16 rounded-full border-2 border-white/20 flex items-center justify-center relative"
-                    style={{ backgroundColor: audioData.colorHex }}
-                  >
-                    <div className="absolute inset-0 rounded-full animate-pulse" style={{ backgroundColor: audioData.colorHex, opacity: 0.3 }} />
-                    <span className="text-white font-bold text-xs relative z-10">{audioData.vocalWeight}lbs</span>
-                  </div>
-                  <div className="flex-1">
-                    <div className="text-white font-semibold">{audioData.register} Voice</div>
-                    <div className="text-sm text-gray-400">
-                      Resonance: {audioData.resonanceLocation}
-                    </div>
-                    <div className="text-sm text-gray-400">
-                      Floor {audioData.elevatorFloor} • {audioData.rpmZone} zone
-                    </div>
+              
+              <div className="flex items-center space-x-3 mb-3">
+                <div className="flex-1">
+                  <div className="text-white font-medium text-sm">{audioData.register} Voice</div>
+                  <div className="text-xs text-gray-400">
+                    {audioData.resonanceLocation} • Floor {audioData.elevatorFloor}
                   </div>
                 </div>
-                
-                {/* Real-time color gradient bar */}
-                <div className="relative">
-                  <div className="h-6 rounded-lg overflow-hidden bg-gray-800">
-                    <div 
-                      className="h-full transition-all duration-300"
-                      style={{ 
-                        background: `linear-gradient(90deg, ${audioData.colorHex}40, ${audioData.colorHex})`,
-                        width: `${Math.min(100, audioData.stability)}%`
-                      }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-xs text-gray-400 mt-1">
-                    <span>Unstable</span>
-                    <span>Stable</span>
-                  </div>
-                </div>
-
-                {/* Transition Quality Feedback */}
-                <div className="flex items-center justify-between mt-4">
-                  <div>
-                    <div className="text-white font-medium">Transition Quality</div>
-                    <div className="text-sm text-gray-400">
-                      {audioData.transitionQuality === 'smooth' ? 'Smooth flow' : 
-                       audioData.transitionQuality === 'strained' ? 'Some tension' : 'Vocal break'}
-                    </div>
-                  </div>
-                  <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                    audioData.transitionQuality === 'smooth' ? 'bg-green-500/20 text-green-400' :
-                    audioData.transitionQuality === 'strained' ? 'bg-yellow-500/20 text-yellow-400' :
-                    'bg-red-500/20 text-red-400'
-                  }`}>
-                    {audioData.transitionQuality}
-                  </div>
+                <div className="text-right">
+                  <div className="text-white font-medium text-sm">{audioData.vocalWeight}lbs</div>
+                  <div className="text-xs text-gray-400">Weight</div>
                 </div>
               </div>
-            )}
+              
+              {/* Stability Bar */}
+              <div className="relative h-2 bg-gray-800 rounded-full overflow-hidden">
+                <div 
+                  className="h-full transition-all duration-500 rounded-full"
+                  style={{ 
+                    background: `linear-gradient(90deg, ${audioData.colorHex}60, ${audioData.colorHex})`,
+                    width: `${Math.min(100, audioData.stability)}%`
+                  }}
+                />
+              </div>
+              
+              {/* Quick Access to Anatomy */}
+              <div className="flex justify-between items-center mt-3">
+                <div className={`px-2 py-1 rounded-full text-xs font-medium ${
+                  audioData.transitionQuality === 'smooth' ? 'bg-green-500/20 text-green-400' :
+                  audioData.transitionQuality === 'strained' ? 'bg-yellow-500/20 text-yellow-400' :
+                  'bg-red-500/20 text-red-400'
+                }`}>
+                  {audioData.transitionQuality}
+                </div>
+                <Button
+                  onClick={() => setLocation('/vocal-anatomy')}
+                  className="ios-button ios-button-secondary text-xs py-1 px-3"
+                >
+                  View Anatomy
+                </Button>
+              </div>
+            </div>
           </div>
         )}
       </div>

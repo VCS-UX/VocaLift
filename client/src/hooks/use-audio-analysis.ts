@@ -54,10 +54,10 @@ export function useAudioAnalysis() {
       audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
       const audioContext = audioContextRef.current;
 
-      // Create analyser node
+      // Create analyser node with less sensitivity
       analyserRef.current = audioContext.createAnalyser();
-      analyserRef.current.fftSize = 4096;
-      analyserRef.current.smoothingTimeConstant = 0.8;
+      analyserRef.current.fftSize = 2048;
+      analyserRef.current.smoothingTimeConstant = 0.9;
 
       // Connect microphone
       microphoneRef.current = audioContext.createMediaStreamSource(stream);
@@ -81,11 +81,11 @@ export function useAudioAnalysis() {
         analyserRef.current.getFloatFrequencyData(dataArray);
         analyserRef.current.getFloatTimeDomainData(timeArray);
 
-        // Detect pitch
+        // Detect pitch with noise threshold
         const pitch = detectPitch(timeArray, audioContext.sampleRate);
         
-        // Add to pitch history for stability calculation
-        if (pitch > 0) {
+        // Add to pitch history for stability calculation (only significant pitches)
+        if (pitch > 80 && pitch < 2000) { // More restrictive range
           pitchHistory.push(pitch);
           if (pitchHistory.length > maxHistoryLength) {
             pitchHistory.shift();
