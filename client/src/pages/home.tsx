@@ -49,10 +49,7 @@ export default function Home() {
   // Mutations for interactive features
   const createSessionMutation = useMutation({
     mutationFn: async (sessionData: any) => {
-      return apiRequest('/api/sessions', {
-        method: 'POST',
-        body: JSON.stringify(sessionData),
-      });
+      return apiRequest('POST', '/api/sessions', sessionData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/user', 1] });
@@ -65,10 +62,7 @@ export default function Home() {
 
   const updateFloorProgressMutation = useMutation({
     mutationFn: async ({ floor, progress }: { floor: number; progress: number }) => {
-      return apiRequest(`/api/floors/${floor}/progress`, {
-        method: 'PATCH',
-        body: JSON.stringify({ progress }),
-      });
+      return apiRequest('PATCH', `/api/floors/${floor}/progress`, { progress });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/floors', 1] });
