@@ -1,16 +1,25 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import type { Course, User } from "@shared/schema";
+import { ChevronDown, ChevronUp, Play, Video } from "lucide-react";
+import type { Course, User, Lesson } from "@shared/schema";
 
 export default function Courses() {
+  const [expandedCourse, setExpandedCourse] = useState<number | null>(null);
+
   const { data: courses } = useQuery<Course[]>({
     queryKey: ['/api/courses'],
   });
 
   const { data: user } = useQuery<User>({
     queryKey: ['/api/user', 1],
+  });
+
+  const { data: lessons } = useQuery<Lesson[]>({
+    queryKey: ['/api/lessons', expandedCourse],
+    enabled: !!expandedCourse,
   });
 
   const getLevelColor = (level: string) => {
@@ -30,6 +39,14 @@ export default function Courses() {
     return (user?.currentFloor || 1) >= course.floorRequired;
   };
 
+  const toggleCourseExpansion = (courseId: number) => {
+    if (expandedCourse === courseId) {
+      setExpandedCourse(null);
+    } else {
+      setExpandedCourse(courseId);
+    }
+  };
+
   return (
     <main className="container mx-auto px-4 py-8">
       <Card className="glassmorphism mb-8">
@@ -44,10 +61,10 @@ export default function Courses() {
         <CardContent>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             {courses?.map((course) => (
-              <Card key={course.id} className="glassmorphism overflow-hidden hover:neon-glow transition-all cursor-pointer">
+              <Card key={course.id} className="glassmorphism overflow-hidden hover:neon-glow transition-all">
                 <div className="aspect-video bg-gradient-to-br from-[hsl(195,100%,50%)]/10 to-[hsl(258,84%,68%)]/10 flex items-center justify-center">
                   <div className="synesthetic-wave w-16 h-16 rounded-full flex items-center justify-center">
-                    <span className="text-white/70 text-2xl">🎵</span>
+                    <Video className="w-8 h-8 text-white/70" />
                   </div>
                 </div>
                 <CardContent className="p-6">
@@ -59,22 +76,60 @@ export default function Courses() {
                   </div>
                   <h3 className="font-semibold text-lg mb-2">{course.title}</h3>
                   <p className="text-gray-400 text-sm mb-4">{course.description}</p>
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-2">
                       <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)]"></div>
                       <span className="text-sm text-gray-300">Nick Cooper</span>
                     </div>
                     {canAccessCourse(course) ? (
-                      <Button 
-                        size="sm" 
-                        className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-white"
-                      >
-                        Start Course
-                      </Button>
+                      <div className="flex space-x-2">
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          onClick={() => toggleCourseExpansion(course.id)}
+                        >
+                          {expandedCourse === course.id ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-white"
+                        >
+                          Start Course
+                        </Button>
+                      </div>
                     ) : (
                       <span className="text-gray-500 text-sm">🔒 Floor {course.floorRequired} Required</span>
                     )}
                   </div>
+                  
+                  {/* Expanded lessons */}
+                  {expandedCourse === course.id && canAccessCourse(course) && (
+                    <div className="border-t border-gray-700 pt-4">
+                      <h4 className="font-semibold mb-3">Course Content</h4>
+                      <div className="space-y-2">
+                        {lessons?.map((lesson) => (
+                          <div key={lesson.id} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg hover:bg-gray-700/50 transition-colors">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] flex items-center justify-center">
+                                <span className="text-xs font-bold text-white">{lesson.orderIndex}</span>
+                              </div>
+                              <div>
+                                <p className="font-medium text-sm">{lesson.title}</p>
+                                <p className="text-xs text-gray-400">{lesson.description}</p>
+                              </div>
+                            </div>
+                            <Button 
+                              size="sm" 
+                              variant="ghost"
+                              onClick={() => window.location.href = `/lesson/${lesson.id}`}
+                            >
+                              <Play className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))}

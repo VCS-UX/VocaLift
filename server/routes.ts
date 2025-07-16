@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { storage } from "./storage";
-import { insertSessionSchema, insertVideoAnalysisSchema } from "@shared/schema";
+import { insertSessionSchema, insertVideoAnalysisSchema, insertCourseSchema, insertLessonSchema } from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // User routes
@@ -70,11 +70,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(courses);
   });
 
+  app.post("/api/courses", async (req, res) => {
+    try {
+      const courseData = insertCourseSchema.parse(req.body);
+      const course = await storage.createCourse(courseData);
+      res.json(course);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid course data" });
+    }
+  });
+
   // Lesson routes
   app.get("/api/lessons/:courseId", async (req, res) => {
     const courseId = parseInt(req.params.courseId);
     const lessons = await storage.getLessons(courseId);
     res.json(lessons);
+  });
+
+  app.get("/api/lesson/:id", async (req, res) => {
+    const id = parseInt(req.params.id);
+    const lesson = await storage.getLesson(id);
+    if (!lesson) {
+      return res.status(404).json({ message: "Lesson not found" });
+    }
+    res.json(lesson);
+  });
+
+  app.post("/api/lessons", async (req, res) => {
+    try {
+      const lessonData = insertLessonSchema.parse(req.body);
+      const lesson = await storage.createLesson(lessonData);
+      res.json(lesson);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid lesson data" });
+    }
   });
 
   // Progress routes

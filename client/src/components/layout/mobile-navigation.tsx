@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, BarChart3, BookOpen, User, Mic } from "lucide-react";
+import { Home, BarChart3, BookOpen, User, Mic, Settings } from "lucide-react";
 
 interface NavigationItem {
   id: string;
@@ -68,6 +68,9 @@ export default function MobileNavigation() {
               </h1>
             </div>
             <div className="flex items-center space-x-2">
+              <Link href="/admin" className="w-8 h-8 rounded-full bg-gradient-to-br from-gray-600 to-gray-700 flex items-center justify-center hover:from-gray-500 hover:to-gray-600 transition-all">
+                <Settings className="w-4 h-4 text-white" />
+              </Link>
               <div className="w-8 h-8 rounded-full bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center">
                 <span className="text-xs font-bold text-white">3</span>
               </div>

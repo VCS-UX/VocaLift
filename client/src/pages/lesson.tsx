@@ -1,0 +1,251 @@
+import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { useRoute } from 'wouter';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { VimeoPlayer, extractVimeoId } from '@/components/vimeo-player';
+import { Play, Pause, CheckCircle, ArrowLeft, Clock, BookOpen } from 'lucide-react';
+import type { Lesson, Course } from '@shared/schema';
+
+export default function LessonPage() {
+  const [match, params] = useRoute('/lesson/:lessonId');
+  const lessonId = params?.lessonId ? parseInt(params.lessonId) : null;
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [watchTime, setWatchTime] = useState(0);
+
+  const { data: lesson, isLoading: lessonLoading } = useQuery<Lesson>({
+    queryKey: ['/api/lesson', lessonId],
+    enabled: !!lessonId,
+  });
+
+  const { data: course } = useQuery<Course>({
+    queryKey: ['/api/courses', lesson?.courseId],
+    enabled: !!lesson?.courseId,
+  });
+
+  const { data: lessons } = useQuery<Lesson[]>({
+    queryKey: ['/api/lessons', lesson?.courseId],
+    enabled: !!lesson?.courseId,
+  });
+
+  if (!match || lessonLoading) {
+    return (
+      <main className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center h-64">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+        </div>
+      </main>
+    );
+  }
+
+  if (!lesson) {
+    return (
+      <main className="container mx-auto px-4 py-8">
+        <Card className="glassmorphism">
+          <CardContent className="p-8 text-center">
+            <h2 className="text-2xl font-bold mb-4">Lesson Not Found</h2>
+            <p className="text-gray-400">The lesson you're looking for doesn't exist.</p>
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
+
+  const vimeoId = lesson.videoUrl ? extractVimeoId(lesson.videoUrl) : null;
+
+  const handleVideoPlay = () => {
+    console.log('Video started playing');
+  };
+
+  const handleVideoPause = () => {
+    console.log('Video paused');
+  };
+
+  const handleVideoEnd = () => {
+    setIsCompleted(true);
+    console.log('Video completed');
+  };
+
+  const markAsCompleted = () => {
+    setIsCompleted(true);
+    // TODO: Update progress in backend
+  };
+
+  const currentLessonIndex = lessons?.findIndex(l => l.id === lesson.id) ?? -1;
+  const nextLesson = lessons && currentLessonIndex < lessons.length - 1 ? lessons[currentLessonIndex + 1] : null;
+  const prevLesson = lessons && currentLessonIndex > 0 ? lessons[currentLessonIndex - 1] : null;
+
+  return (
+    <main className="container mx-auto px-4 py-8">
+      {/* Header */}
+      <Card className="glassmorphism mb-6">
+        <CardHeader>
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-4">
+              <Button variant="ghost" size="sm" onClick={() => window.history.back()}>
+                <ArrowLeft className="w-4 h-4 mr-2" />
+                Back
+              </Button>
+              <div>
+                <h1 className="text-2xl font-bold">{lesson.title}</h1>
+                <p className="text-gray-400 text-sm">
+                  {course?.title} • Lesson {lesson.orderIndex}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center space-x-2">
+              {isCompleted && (
+                <Badge className="bg-green-500/20 text-green-500">
+                  <CheckCircle className="w-3 h-3 mr-1" />
+                  Completed
+                </Badge>
+              )}
+            </div>
+          </div>
+        </CardHeader>
+      </Card>
+
+      <div className="grid lg:grid-cols-3 gap-6">
+        {/* Video Player */}
+        <div className="lg:col-span-2">
+          <Card className="glassmorphism">
+            <CardContent className="p-6">
+              {vimeoId ? (
+                <VimeoPlayer
+                  videoId={vimeoId}
+                  title={lesson.title}
+                  onPlay={handleVideoPlay}
+                  onPause={handleVideoPause}
+                  onEnd={handleVideoEnd}
+                  className="mb-6"
+                />
+              ) : (
+                <div className="aspect-video bg-gray-800 rounded-lg flex items-center justify-center">
+                  <div className="text-center">
+                    <Play className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                    <p className="text-gray-400">No video available</p>
+                  </div>
+                </div>
+              )}
+
+              {/* Lesson Description */}
+              <div className="mb-6">
+                <h3 className="text-lg font-semibold mb-3">About This Lesson</h3>
+                <p className="text-gray-300 leading-relaxed">{lesson.description}</p>
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex space-x-4">
+                {!isCompleted && (
+                  <Button
+                    onClick={markAsCompleted}
+                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
+                  >
+                    <CheckCircle className="w-4 h-4 mr-2" />
+                    Mark as Complete
+                  </Button>
+                )}
+                {nextLesson && (
+                  <Button
+                    variant="outline"
+                    onClick={() => window.location.href = `/lesson/${nextLesson.id}`}
+                  >
+                    Next Lesson
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Sidebar */}
+        <div className="space-y-6">
+          {/* Course Info */}
+          <Card className="glassmorphism">
+            <CardHeader>
+              <CardTitle className="text-lg">Course Progress</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-400">Course</span>
+                  <span className="text-sm font-medium">{course?.title}</span>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-sm text-gray-400">Lesson</span>
+                  <span className="text-sm font-medium">{lesson.orderIndex} of {lessons?.length}</span>
+                </div>
+                <div className="w-full bg-gray-700 rounded-full h-2">
+                  <div 
+                    className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] h-2 rounded-full"
+                    style={{ width: `${((lesson.orderIndex - 1) / (lessons?.length || 1)) * 100}%` }}
+                  />
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Lesson List */}
+          <Card className="glassmorphism">
+            <CardHeader>
+              <CardTitle className="text-lg">All Lessons</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-2">
+                {lessons?.map((l) => (
+                  <button
+                    key={l.id}
+                    onClick={() => window.location.href = `/lesson/${l.id}`}
+                    className={`w-full p-3 rounded-lg text-left transition-all ${
+                      l.id === lesson.id
+                        ? 'bg-blue-500/20 border border-blue-500/50'
+                        : 'bg-gray-800/50 hover:bg-gray-700/50'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-medium text-sm">{l.title}</p>
+                        <p className="text-xs text-gray-400">Lesson {l.orderIndex}</p>
+                      </div>
+                      {l.id === lesson.id && (
+                        <div className="w-2 h-2 bg-blue-500 rounded-full" />
+                      )}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Navigation */}
+          <Card className="glassmorphism">
+            <CardContent className="p-4">
+              <div className="flex space-x-2">
+                {prevLesson && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => window.location.href = `/lesson/${prevLesson.id}`}
+                    className="flex-1"
+                  >
+                    Previous
+                  </Button>
+                )}
+                {nextLesson && (
+                  <Button
+                    size="sm"
+                    onClick={() => window.location.href = `/lesson/${nextLesson.id}`}
+                    className="flex-1 bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)]"
+                  >
+                    Next
+                  </Button>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </main>
+  );
+}
