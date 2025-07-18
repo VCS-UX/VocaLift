@@ -126,7 +126,7 @@ export default function AudioVisualizer({ isRecording, pitch }: AudioVisualizerP
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="text-center">
               <div className="synesthetic-wave w-32 h-32 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <div className="w-16 h-16 bg-[#EEEFF5]/20 rounded-full animate-pulse"></div>
+                <div className="w-16 h-16 bg-[#F3F6F6]/20 rounded-full animate-pulse"></div>
               </div>
               <p className="text-gray-400 mono text-sm">
                 Waiting for audio input...

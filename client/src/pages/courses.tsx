@@ -64,7 +64,7 @@ export default function Courses() {
               <Card key={course.id} className="glassmorphism overflow-hidden hover:neon-glow transition-all">
                 <div className="aspect-video bg-gradient-to-br from-[hsl(195,100%,50%)]/10 to-[hsl(258,84%,68%)]/10 flex items-center justify-center">
                   <div className="synesthetic-wave w-16 h-16 rounded-full flex items-center justify-center">
-                    <Video className="w-8 h-8 text-[#EEEFF5]/70" />
+                    <Video className="w-8 h-8 text-[#F3F6F6]/70" />
                   </div>
                 </div>
                 <CardContent className="p-6">
@@ -92,7 +92,7 @@ export default function Courses() {
                         </Button>
                         <Button 
                           size="sm" 
-                          className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-[#EEEFF5]"
+                          className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-[#F3F6F6]"
                         >
                           Start Course
                         </Button>
@@ -111,7 +111,7 @@ export default function Courses() {
                           <div key={lesson.id} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg hover:bg-gray-700/50 transition-colors">
                             <div className="flex items-center space-x-3">
                               <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] flex items-center justify-center">
-                                <span className="text-xs font-bold text-[#EEEFF5]">{lesson.orderIndex}</span>
+                                <span className="text-xs font-bold text-[#F3F6F6]">{lesson.orderIndex}</span>
                               </div>
                               <div>
                                 <p className="font-medium text-sm">{lesson.title}</p>

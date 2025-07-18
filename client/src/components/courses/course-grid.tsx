@@ -43,7 +43,7 @@ export default function CourseGrid({ courses, userFloor }: CourseGridProps) {
         <Card key={course.id} className="glassmorphism overflow-hidden hover:neon-glow transition-all cursor-pointer">
           <div className="aspect-video bg-gradient-to-br from-[hsl(195,100%,50%)]/10 to-[hsl(258,84%,68%)]/10 flex items-center justify-center">
             <div className="synesthetic-wave w-16 h-16 rounded-full flex items-center justify-center">
-              <span className="text-[#EEEFF5]/70 text-2xl">🎵</span>
+              <span className="text-[#F3F6F6]/70 text-2xl">🎵</span>
             </div>
           </div>
           <CardContent className="p-6">
@@ -63,7 +63,7 @@ export default function CourseGrid({ courses, userFloor }: CourseGridProps) {
               {canAccessCourse(course) ? (
                 <Button 
                   size="sm" 
-                  className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-[#EEEFF5]"
+                  className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-[#F3F6F6]"
                 >
                   {course.floorRequired <= 2 ? 'Review' : 'Start Course'}
                 </Button>

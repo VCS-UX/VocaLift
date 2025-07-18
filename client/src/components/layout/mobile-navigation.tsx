@@ -55,24 +55,24 @@ export default function MobileNavigation() {
       <div className="status-bar-height bg-transparent" />
       
       {/* Top Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#272525]/80 backdrop-blur-xl border-b border-[#EEEFF5]/10">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-[#3A3A3A]/80 backdrop-blur-xl border-b border-[#F3F6F6]/10">
         <div className="status-bar-height" />
         <div className="mobile-container py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center">
-                <Mic className="w-4 h-4 text-[#EEEFF5]" />
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#8BF9F5] to-[#EF476F] flex items-center justify-center">
+                <Mic className="w-4 h-4 text-[#F3F6F6]" />
               </div>
-              <h1 className="sf-pro-display text-xl font-bold text-[#EEEFF5]">
+              <h1 className="sf-pro-display text-xl font-bold text-[#F3F6F6]">
                 VocaLift
               </h1>
             </div>
             <div className="flex items-center space-x-2">
-              <Link href="/admin" className="w-8 h-8 rounded-full bg-gradient-to-br from-[#272525] to-[#272525]/80 flex items-center justify-center hover:from-[#272525]/80 hover:to-[#272525]/60 transition-all">
-                <Settings className="w-4 h-4 text-[#EEEFF5]" />
+              <Link href="/admin" className="w-8 h-8 rounded-full bg-gradient-to-br from-[#3A3A3A] to-[#3A3A3A]/80 flex items-center justify-center hover:from-[#3A3A3A]/80 hover:to-[#3A3A3A]/60 transition-all">
+                <Settings className="w-4 h-4 text-[#F3F6F6]" />
               </Link>
-              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center">
-                <span className="text-xs font-bold text-[#EEEFF5]">3</span>
+              <div className="w-8 h-8 rounded-full bg-gradient-to-br from-[#8BF9F5] to-[#EF476F] flex items-center justify-center">
+                <span className="text-xs font-bold text-[#F3F6F6]">3</span>
               </div>
             </div>
           </div>
@@ -80,7 +80,7 @@ export default function MobileNavigation() {
       </header>
 
       {/* Bottom Tab Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[#272525]/90 backdrop-blur-xl border-t border-[#EEEFF5]/10">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[#3A3A3A]/90 backdrop-blur-xl border-t border-[#F3F6F6]/10">
         <div className="mobile-container py-2">
           <div className="flex justify-around">
             {navigationItems.map((item) => {
@@ -90,7 +90,7 @@ export default function MobileNavigation() {
                   key={item.id}
                   href={item.path}
                   className={`flex flex-col items-center justify-center py-2 px-3 min-w-0 flex-1 relative transition-all duration-200 ${
-                    isActive ? "text-[#396AF1]" : "text-gray-400"
+                    isActive ? "text-[#8BF9F5]" : "text-gray-400"
                   }`}
                   onClick={() => setActiveTab(item.id)}
                 >
@@ -114,8 +114,8 @@ export default function MobileNavigation() {
                   
                   {/* Badge */}
                   {item.badge && (
-                    <div className="absolute -top-1 -right-1 w-5 h-5 bg-[#A665F6] rounded-full flex items-center justify-center">
-                      <span className="text-xs font-bold text-[#EEEFF5]">
+                    <div className="absolute -top-1 -right-1 w-5 h-5 bg-[#EF476F] rounded-full flex items-center justify-center">
+                      <span className="text-xs font-bold text-[#F3F6F6]">
                         {item.badge}
                       </span>
                     </div>
@@ -123,14 +123,14 @@ export default function MobileNavigation() {
                   
                   {/* Active Indicator */}
                   {isActive && (
-                    <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-[#396AF1] rounded-full" />
+                    <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-1 h-1 bg-[#8BF9F5] rounded-full" />
                   )}
                 </Link>
               );
             })}
           </div>
         </div>
-        <div className="bottom-safe-area bg-[#272525]/90" />
+        <div className="bottom-safe-area bg-[#3A3A3A]/90" />
       </nav>
     </>
   );

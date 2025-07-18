@@ -33,7 +33,7 @@ export default function LessonPage() {
     return (
       <main className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#396AF1]"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#8BF9F5]"></div>
         </div>
       </main>
     );
@@ -96,7 +96,7 @@ export default function LessonPage() {
             </div>
             <div className="flex items-center space-x-2">
               {isCompleted && (
-                <Badge className="bg-[#396AF1]/20 text-[#396AF1]">
+                <Badge className="bg-[#8BF9F5]/20 text-[#8BF9F5]">
                   <CheckCircle className="w-3 h-3 mr-1" />
                   Completed
                 </Badge>
@@ -140,7 +140,7 @@ export default function LessonPage() {
                 {!isCompleted && (
                   <Button
                     onClick={markAsCompleted}
-                    className="bg-gradient-to-r from-[#396AF1] to-[#A665F6] hover:from-[#396AF1]/90 hover:to-[#A665F6]/90"
+                    className="bg-gradient-to-r from-[#8BF9F5] to-[#EF476F] hover:from-[#8BF9F5]/90 hover:to-[#EF476F]/90"
                   >
                     <CheckCircle className="w-4 h-4 mr-2" />
                     Mark as Complete
@@ -199,7 +199,7 @@ export default function LessonPage() {
                     onClick={() => window.location.href = `/lesson/${l.id}`}
                     className={`w-full p-3 rounded-lg text-left transition-all ${
                       l.id === lesson.id
-                        ? 'bg-[#396AF1]/20 border border-[#396AF1]/50'
+                        ? 'bg-[#8BF9F5]/20 border border-[#8BF9F5]/50'
                         : 'bg-gray-800/50 hover:bg-gray-700/50'
                     }`}
                   >
@@ -209,7 +209,7 @@ export default function LessonPage() {
                         <p className="text-xs text-gray-400">Lesson {l.orderIndex}</p>
                       </div>
                       {l.id === lesson.id && (
-                        <div className="w-2 h-2 bg-[#396AF1] rounded-full" />
+                        <div className="w-2 h-2 bg-[#8BF9F5] rounded-full" />
                       )}
                     </div>
                   </button>

@@ -79,7 +79,7 @@ export default function VocalAnatomyGuide() {
             <ArrowLeft className="w-4 h-4 mr-2" />
             Back
           </Button>
-          <h1 className="sf-pro-display ios-title text-[#EEEFF5]">
+          <h1 className="sf-pro-display ios-title text-[#F3F6F6]">
             Anatomical Voice Map
           </h1>
         </div>
@@ -100,7 +100,7 @@ export default function VocalAnatomyGuide() {
 
         {/* Register Selector */}
         <div className="space-y-2 mb-4">
-          <h3 className="sf-pro-display font-semibold text-[#EEEFF5]">Select Register:</h3>
+          <h3 className="sf-pro-display font-semibold text-[#F3F6F6]">Select Register:</h3>
           <div className="grid grid-cols-5 gap-2">
             {registers.map((register) => (
               <button
@@ -108,8 +108,8 @@ export default function VocalAnatomyGuide() {
                 onClick={() => setSelectedRegister(register.name)}
                 className={`p-2 rounded-lg text-xs font-medium transition-all ${
                   selectedRegister === register.name
-                    ? 'bg-[#EEEFF5]/20 text-[#EEEFF5]'
-                    : 'bg-[#EEEFF5]/5 text-gray-400 hover:bg-[#EEEFF5]/10'
+                    ? 'bg-[#F3F6F6]/20 text-[#F3F6F6]'
+                    : 'bg-[#F3F6F6]/5 text-gray-400 hover:bg-[#F3F6F6]/10'
                 }`}
                 style={{
                   borderColor: selectedRegister === register.name ? register.color : 'transparent',
@@ -142,29 +142,29 @@ export default function VocalAnatomyGuide() {
                 style={{ backgroundColor: register.color }}
               />
               <div>
-                <h2 className="sf-pro-display ios-subtitle text-[#EEEFF5]">{register.name} Voice</h2>
+                <h2 className="sf-pro-display ios-subtitle text-[#F3F6F6]">{register.name} Voice</h2>
                 <p className="text-sm text-gray-400">{register.range}</p>
               </div>
             </div>
 
             <div className="space-y-3">
               <div className="ios-glass-dark p-4 rounded-xl">
-                <h3 className="font-semibold text-[#EEEFF5] mb-1">Placement</h3>
+                <h3 className="font-semibold text-[#F3F6F6] mb-1">Placement</h3>
                 <p className="text-gray-400">{register.placement}</p>
               </div>
 
               <div className="ios-glass-dark p-4 rounded-xl">
-                <h3 className="font-semibold text-[#EEEFF5] mb-1">Description</h3>
+                <h3 className="font-semibold text-[#F3F6F6] mb-1">Description</h3>
                 <p className="text-gray-400">{register.description}</p>
               </div>
 
               <div className="ios-glass-dark p-4 rounded-xl">
-                <h3 className="font-semibold text-[#EEEFF5] mb-1">Technique</h3>
+                <h3 className="font-semibold text-[#F3F6F6] mb-1">Technique</h3>
                 <p className="text-gray-400">{register.technique}</p>
               </div>
 
               <div className="ios-glass-dark p-4 rounded-xl">
-                <h3 className="font-semibold text-[#EEEFF5] mb-1">Passaggio</h3>
+                <h3 className="font-semibold text-[#F3F6F6] mb-1">Passaggio</h3>
                 <p className="text-gray-400">{register.passaggio}</p>
               </div>
             </div>
@@ -175,22 +175,22 @@ export default function VocalAnatomyGuide() {
       {/* Passaggio Information */}
       {showPassaggio && (
         <div className="ios-card p-6">
-          <h2 className="sf-pro-display ios-subtitle text-[#EEEFF5] mb-4">
+          <h2 className="sf-pro-display ios-subtitle text-[#F3F6F6] mb-4">
             Understanding Passaggio
           </h2>
           <div className="space-y-3">
             {passaggioTips.map((tip, index) => (
               <div key={index} className="flex items-start space-x-3">
-                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center flex-shrink-0 mt-0.5">
-                  <span className="text-[#EEEFF5] text-xs font-bold">{index + 1}</span>
+                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#8BF9F5] to-[#EF476F] flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <span className="text-[#F3F6F6] text-xs font-bold">{index + 1}</span>
                 </div>
                 <p className="text-gray-400 text-sm">{tip}</p>
               </div>
             ))}
           </div>
 
-          <div className="mt-6 p-4 bg-gradient-to-r from-[#396AF1]/20 to-[#A665F6]/20 rounded-xl">
-            <h3 className="font-semibold text-[#EEEFF5] mb-2">Pro Tip</h3>
+          <div className="mt-6 p-4 bg-gradient-to-r from-[#8BF9F5]/20 to-[#EF476F]/20 rounded-xl">
+            <h3 className="font-semibold text-[#F3F6F6] mb-2">Pro Tip</h3>
             <p className="text-gray-300 text-sm">
               The color gradients in the visualization show where passaggio zones occur. 
               Notice how the colors blend between registers - this represents the smooth 
@@ -202,12 +202,12 @@ export default function VocalAnatomyGuide() {
 
       {/* Practice Guide */}
       <div className="ios-card p-6">
-        <h2 className="sf-pro-display ios-subtitle text-[#EEEFF5] mb-4">
+        <h2 className="sf-pro-display ios-subtitle text-[#F3F6F6] mb-4">
           Practice Guide
         </h2>
         <div className="space-y-3">
           <Card className="ios-glass-dark p-4">
-            <h3 className="font-semibold text-[#EEEFF5] mb-2">Daily Placement Exercise</h3>
+            <h3 className="font-semibold text-[#F3F6F6] mb-2">Daily Placement Exercise</h3>
             <ol className="text-gray-400 text-sm space-y-2">
               <li>1. Start in chest voice (hand on chest)</li>
               <li>2. Slowly glide up to mixed voice (feel nasal buzz)</li>
@@ -218,7 +218,7 @@ export default function VocalAnatomyGuide() {
           </Card>
 
           <Card className="ios-glass-dark p-4">
-            <h3 className="font-semibold text-[#EEEFF5] mb-2">Passaggio Smoothing</h3>
+            <h3 className="font-semibold text-[#F3F6F6] mb-2">Passaggio Smoothing</h3>
             <ol className="text-gray-400 text-sm space-y-2">
               <li>1. Identify your personal passaggio points</li>
               <li>2. Practice 5-note scales crossing these zones</li>

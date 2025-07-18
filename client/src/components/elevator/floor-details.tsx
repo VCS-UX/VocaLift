@@ -68,7 +68,7 @@ export default function FloorDetails({ floor, floors }: FloorDetailsProps) {
             <p className="text-sm text-gray-300 mt-1">{info.description}</p>
           </div>
           <Button 
-            className="w-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-[#EEEFF5] py-3 rounded-full font-semibold transition-all transform hover:scale-105"
+            className="w-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-[#F3F6F6] py-3 rounded-full font-semibold transition-all transform hover:scale-105"
             disabled={!floorProgress?.unlocked}
           >
             {floorProgress?.unlocked ? 'Start Exercise' : 'Unlock Required'}

@@ -33,13 +33,13 @@ export default function AchievementShare() {
           <div className="mt-4 flex space-x-2">
             <Button 
               onClick={handleShareInstagram}
-              className="flex-1 bg-gradient-to-r from-[#A665F6] to-[#A665F6] hover:from-[#A665F6]/80 hover:to-[#A665F6]/80 text-[#EEEFF5] py-2 px-3 rounded-lg font-medium transition-all text-sm"
+              className="flex-1 bg-gradient-to-r from-[#EF476F] to-[#EF476F] hover:from-[#EF476F]/80 hover:to-[#EF476F]/80 text-[#F3F6F6] py-2 px-3 rounded-lg font-medium transition-all text-sm"
             >
               📸 Instagram
             </Button>
             <Button 
               onClick={handleShareTikTok}
-              className="flex-1 bg-gradient-to-r from-[#272525] to-[#272525] hover:from-[#272525]/80 hover:to-[#272525]/80 text-[#EEEFF5] py-2 px-3 rounded-lg font-medium transition-all text-sm"
+              className="flex-1 bg-gradient-to-r from-[#3A3A3A] to-[#3A3A3A] hover:from-[#3A3A3A]/80 hover:to-[#3A3A3A]/80 text-[#F3F6F6] py-2 px-3 rounded-lg font-medium transition-all text-sm"
             >
               🎵 TikTok
             </Button>
@@ -55,19 +55,19 @@ export default function AchievementShare() {
         <CardContent>
           <div className="bg-[hsl(0,0%,10.2%)] rounded-lg p-4 h-32 flex items-center justify-center">
             <div className="synesthetic-wave w-full h-full rounded-lg flex items-center justify-center">
-              <span className="text-[#EEEFF5]/50 text-sm">Your vocal art preview</span>
+              <span className="text-[#F3F6F6]/50 text-sm">Your vocal art preview</span>
             </div>
           </div>
           <div className="mt-4 space-y-2">
             <Button 
               onClick={handleGenerateArt}
-              className="w-full glassmorphism hover:bg-[#EEEFF5]/10 py-3 rounded-lg font-semibold transition-all"
+              className="w-full glassmorphism hover:bg-[#F3F6F6]/10 py-3 rounded-lg font-semibold transition-all"
             >
               🎨 Generate Art from Last Session
             </Button>
             <Button 
               variant="outline"
-              className="w-full glassmorphism hover:bg-[#EEEFF5]/10 py-3 rounded-lg font-semibold transition-all"
+              className="w-full glassmorphism hover:bg-[#F3F6F6]/10 py-3 rounded-lg font-semibold transition-all"
             >
               ✨ Create Custom Visualization
             </Button>

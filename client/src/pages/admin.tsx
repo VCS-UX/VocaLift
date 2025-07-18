@@ -173,7 +173,7 @@ export default function Admin() {
             <CardTitle className="text-xl">Course Management</CardTitle>
             <Button 
               onClick={() => setShowAddCourse(true)}
-              className="bg-gradient-to-r from-[#396AF1] to-[#A665F6] hover:opacity-90"
+              className="bg-gradient-to-r from-[#8BF9F5] to-[#EF476F] hover:opacity-90"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Course
@@ -266,7 +266,7 @@ export default function Admin() {
                         size="sm"
                         variant={selectedCourse === course.id ? "default" : "outline"}
                         onClick={() => setSelectedCourse(selectedCourse === course.id ? null : course.id)}
-                        className={selectedCourse === course.id ? "bg-gradient-to-r from-[#396AF1] to-[#A665F6]" : ""}
+                        className={selectedCourse === course.id ? "bg-gradient-to-r from-[#8BF9F5] to-[#EF476F]" : ""}
                       >
                         <Video className="w-4 h-4 mr-2" />
                         {selectedCourse === course.id ? "Hide Lessons" : "Manage Lessons"}
@@ -290,7 +290,7 @@ export default function Admin() {
               </CardTitle>
               <Button 
                 onClick={() => setShowAddLesson(true)}
-                className="bg-gradient-to-r from-[#396AF1] to-[#A665F6] hover:opacity-90"
+                className="bg-gradient-to-r from-[#8BF9F5] to-[#EF476F] hover:opacity-90"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add Lesson
@@ -299,7 +299,7 @@ export default function Admin() {
           </CardHeader>
           <CardContent>
             {showAddLesson && (
-              <Card className="mb-6 border border-[#396AF1]/20 bg-[#272525]/50">
+              <Card className="mb-6 border border-[#8BF9F5]/20 bg-[#3A3A3A]/50">
                 <CardHeader>
                   <CardTitle className="text-lg">Add New Lesson</CardTitle>
                 </CardHeader>
@@ -407,7 +407,7 @@ export default function Admin() {
                                 deleteLessonMutation.mutate(lesson.id);
                               }
                             }}
-                            className="hover:bg-[#A665F6]/10 hover:text-[#A665F6] hover:border-[#A665F6]"
+                            className="hover:bg-[#EF476F]/10 hover:text-[#EF476F] hover:border-[#EF476F]"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -424,7 +424,7 @@ export default function Admin() {
 
       {/* Video Preview Modal */}
       {previewVideoId && (
-        <div className="fixed inset-0 bg-[#272525]/80 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-[#3A3A3A]/80 flex items-center justify-center z-50 p-4">
           <Card className="max-w-4xl w-full max-h-[90vh] overflow-auto">
             <CardHeader>
               <div className="flex justify-between items-center">

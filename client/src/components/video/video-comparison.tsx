@@ -37,7 +37,7 @@ export default function VideoComparison() {
           <h3 className="text-xl font-semibold">Reference Performance</h3>
           <Button 
             variant="outline" 
-            className="glassmorphism hover:bg-[#EEEFF5]/10 px-4 py-2 rounded-lg text-sm transition-all"
+            className="glassmorphism hover:bg-[#F3F6F6]/10 px-4 py-2 rounded-lg text-sm transition-all"
             onClick={handleImportVideo}
           >
             <Upload className="w-4 h-4 mr-2" />
@@ -48,8 +48,8 @@ export default function VideoComparison() {
           <div className="absolute inset-0 bg-gradient-to-br from-[hsl(195,100%,50%)]/10 to-[hsl(258,84%,68%)]/10 flex items-center justify-center">
             <div className="text-center">
               <div className="synesthetic-wave w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <div className="w-12 h-12 bg-[#EEEFF5]/20 rounded-full flex items-center justify-center">
-                  <Play className="w-6 h-6 text-[#EEEFF5]" />
+                <div className="w-12 h-12 bg-[#F3F6F6]/20 rounded-full flex items-center justify-center">
+                  <Play className="w-6 h-6 text-[#F3F6F6]" />
                 </div>
               </div>
               <p className="text-gray-400">Professional Performance</p>
@@ -64,7 +64,7 @@ export default function VideoComparison() {
               <Button 
                 size="icon" 
                 variant="ghost" 
-                className="text-[#EEEFF5] hover:text-[hsl(195,100%,50%)]"
+                className="text-[#F3F6F6] hover:text-[hsl(195,100%,50%)]"
                 onClick={handlePlayPause}
               >
                 {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5" />}
@@ -88,7 +88,7 @@ export default function VideoComparison() {
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-semibold">Your Performance</h3>
           <div className="flex items-center space-x-2">
-            <div className={`w-2 h-2 rounded-full ${isRecording ? 'bg-[#A665F6] animate-pulse' : 'bg-[#272525]'}`}></div>
+            <div className={`w-2 h-2 rounded-full ${isRecording ? 'bg-[#EF476F] animate-pulse' : 'bg-[#3A3A3A]'}`}></div>
             <span className="text-sm text-gray-400">{isRecording ? 'Recording' : 'Stopped'}</span>
           </div>
         </div>
@@ -96,7 +96,7 @@ export default function VideoComparison() {
           <div className="w-full h-full flex items-center justify-center">
             <div className="text-center">
               <div className="synesthetic-wave w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center">
-                <div className="w-12 h-12 bg-[#EEEFF5]/20 rounded-full animate-pulse"></div>
+                <div className="w-12 h-12 bg-[#F3F6F6]/20 rounded-full animate-pulse"></div>
               </div>
               <p className="text-gray-400">
                 {isRecording ? 'Listening to your voice...' : 'Click to start recording'}

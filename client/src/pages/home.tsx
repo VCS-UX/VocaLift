@@ -245,11 +245,11 @@ export default function Home() {
       {/* Welcome Section */}
       <div className="ios-card p-6 text-center">
         <div className="flex items-center justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center">
-            <Mic className="w-8 h-8 text-[#EEEFF5]" />
+          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#8BF9F5] to-[#EF476F] flex items-center justify-center">
+            <Mic className="w-8 h-8 text-[#F3F6F6]" />
           </div>
         </div>
-        <h1 className="sf-pro-display ios-title text-[#EEEFF5] mb-2">
+        <h1 className="sf-pro-display ios-title text-[#F3F6F6] mb-2">
           Welcome back, {user?.username || 'Vocalist'}!
         </h1>
         <p className="ios-body text-gray-400 mb-6">
@@ -259,15 +259,15 @@ export default function Home() {
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="ios-glass-dark p-4 rounded-xl">
-            <div className="text-2xl font-bold text-[#396AF1]">{user?.totalScore || 0}</div>
+            <div className="text-2xl font-bold text-[#8BF9F5]">{user?.totalScore || 0}</div>
             <div className="text-sm text-gray-400">Total Score</div>
           </div>
           <div className="ios-glass-dark p-4 rounded-xl">
-            <div className="text-2xl font-bold text-[#A665F6]">{user?.currentFloor || 3}</div>
+            <div className="text-2xl font-bold text-[#EF476F]">{user?.currentFloor || 3}</div>
             <div className="text-sm text-gray-400">Current Floor</div>
           </div>
           <div className="ios-glass-dark p-4 rounded-xl">
-            <div className="text-2xl font-bold text-[#396AF1]">{Math.floor((user?.practiceTimeMinutes || 0) / 60)}h</div>
+            <div className="text-2xl font-bold text-[#8BF9F5]">{Math.floor((user?.practiceTimeMinutes || 0) / 60)}h</div>
             <div className="text-sm text-gray-400">Practice Time</div>
           </div>
         </div>
@@ -276,11 +276,11 @@ export default function Home() {
       {/* Vocal Visualizer */}
       <div className="ios-card p-6">
         <div className="flex items-center justify-between mb-6">
-          <h2 className="sf-pro-display ios-subtitle text-[#EEEFF5]">Voice Analysis</h2>
+          <h2 className="sf-pro-display ios-subtitle text-[#F3F6F6]">Voice Analysis</h2>
           {isRecording && (
             <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-[#A665F6] rounded-full animate-pulse" />
-              <span className="text-[#A665F6] text-sm font-medium">Recording</span>
+              <div className="w-2 h-2 bg-[#EF476F] rounded-full animate-pulse" />
+              <span className="text-[#EF476F] text-sm font-medium">Recording</span>
             </div>
           )}
         </div>
@@ -292,7 +292,7 @@ export default function Home() {
             onClick={handleRecordingToggle}
           >
             {isRecording ? (
-              <div className="w-full h-full relative bg-gradient-to-br from-gray-900 to-[#272525]">
+              <div className="w-full h-full relative bg-gradient-to-br from-gray-900 to-[#3A3A3A]">
                 {/* Simplified waveform */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="flex space-x-1">
@@ -302,7 +302,7 @@ export default function Home() {
                         className="w-2 rounded-full transition-all duration-300"
                         style={{
                           height: `${(audioData?.stability || 0) * 0.8 + 20}px`,
-                          backgroundColor: audioData?.colorHex || '#396AF1',
+                          backgroundColor: audioData?.colorHex || '#8BF9F5',
                           opacity: 0.8,
                           animationDelay: `${i * 0.1}s`,
                         }}
@@ -313,7 +313,7 @@ export default function Home() {
                 
                 {/* Center microphone icon */}
                 <div className="absolute top-2 right-2">
-                  <Mic className="w-4 h-4 text-[#396AF1]" />
+                  <Mic className="w-4 h-4 text-[#8BF9F5]" />
                 </div>
               </div>
             ) : (
@@ -332,14 +332,14 @@ export default function Home() {
               onClick={handleRecordingToggle}
               className={`ios-button w-14 h-14 rounded-full flex items-center justify-center transition-all ${
                 isRecording 
-                  ? 'bg-[#A665F6] hover:bg-[#A665F6]/80 scale-105' 
+                  ? 'bg-[#EF476F] hover:bg-[#EF476F]/80 scale-105' 
                   : 'ios-button-primary hover:scale-105'
               }`}
             >
               {isRecording ? (
-                <Pause className="w-6 h-6 text-[#EEEFF5]" />
+                <Pause className="w-6 h-6 text-[#F3F6F6]" />
               ) : (
-                <Play className="w-6 h-6 text-[#EEEFF5] ml-0.5" />
+                <Play className="w-6 h-6 text-[#F3F6F6] ml-0.5" />
               )}
             </Button>
           </div>
@@ -351,15 +351,15 @@ export default function Home() {
             {/* Essential Metrics */}
             <div className="grid grid-cols-3 gap-3">
               <div className="ios-glass-dark p-3 rounded-lg text-center">
-                <div className="text-lg font-bold text-[#EEEFF5]">{Math.round(currentPitch)}Hz</div>
+                <div className="text-lg font-bold text-[#F3F6F6]">{Math.round(currentPitch)}Hz</div>
                 <div className="text-xs text-gray-400">Pitch</div>
               </div>
               <div className="ios-glass-dark p-3 rounded-lg text-center">
-                <div className="text-lg font-bold text-[#EEEFF5]">{currentRegister}</div>
+                <div className="text-lg font-bold text-[#F3F6F6]">{currentRegister}</div>
                 <div className="text-xs text-gray-400">Register</div>
               </div>
               <div className="ios-glass-dark p-3 rounded-lg text-center">
-                <div className="text-lg font-bold text-[#EEEFF5]">{Math.round(pitchStability)}%</div>
+                <div className="text-lg font-bold text-[#F3F6F6]">{Math.round(pitchStability)}%</div>
                 <div className="text-xs text-gray-400">Stability</div>
               </div>
             </div>
@@ -367,7 +367,7 @@ export default function Home() {
             {/* Live Anatomical Map */}
             <div className="ios-glass-dark p-4 rounded-xl">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="sf-pro-display font-semibold text-[#EEEFF5] text-sm">Live Resonance Map</h3>
+                <h3 className="sf-pro-display font-semibold text-[#F3F6F6] text-sm">Live Resonance Map</h3>
                 <Button
                   onClick={() => setLocation('/vocal-anatomy')}
                   className="ios-button ios-button-secondary text-xs py-1 px-3"
@@ -385,22 +385,22 @@ export default function Home() {
             {/* Visual Feedback */}
             <div className="ios-glass-dark p-4 rounded-xl">
               <div className="flex items-center justify-between mb-3">
-                <h3 className="sf-pro-display font-semibold text-[#EEEFF5] text-sm">Vocal Resonance</h3>
+                <h3 className="sf-pro-display font-semibold text-[#F3F6F6] text-sm">Vocal Resonance</h3>
                 <div 
-                  className="w-6 h-6 rounded-full border border-[#EEEFF5]/20"
+                  className="w-6 h-6 rounded-full border border-[#F3F6F6]/20"
                   style={{ backgroundColor: audioData.colorHex }}
                 />
               </div>
               
               <div className="flex items-center space-x-3 mb-3">
                 <div className="flex-1">
-                  <div className="text-[#EEEFF5] font-medium text-sm">{audioData.register} Voice</div>
+                  <div className="text-[#F3F6F6] font-medium text-sm">{audioData.register} Voice</div>
                   <div className="text-xs text-gray-400">
                     {audioData.resonanceLocation} • Floor {audioData.elevatorFloor}
                   </div>
                 </div>
                 <div className="text-right">
-                  <div className="text-[#EEEFF5] font-medium text-sm">{audioData.vocalWeight}lbs</div>
+                  <div className="text-[#F3F6F6] font-medium text-sm">{audioData.vocalWeight}lbs</div>
                   <div className="text-xs text-gray-400">Weight</div>
                 </div>
               </div>
@@ -419,9 +419,9 @@ export default function Home() {
               {/* Transition Quality */}
               <div className="flex justify-center mt-3">
                 <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  audioData.transitionQuality === 'smooth' ? 'bg-[#396AF1]/20 text-[#396AF1]' :
-                  audioData.transitionQuality === 'strained' ? 'bg-[#A665F6]/20 text-[#A665F6]' :
-                  'bg-[#A665F6]/20 text-[#A665F6]'
+                  audioData.transitionQuality === 'smooth' ? 'bg-[#8BF9F5]/20 text-[#8BF9F5]' :
+                  audioData.transitionQuality === 'strained' ? 'bg-[#EF476F]/20 text-[#EF476F]' :
+                  'bg-[#EF476F]/20 text-[#EF476F]'
                 }`}>
                   {audioData.transitionQuality}
                 </div>
@@ -433,28 +433,28 @@ export default function Home() {
 
       {/* Floor Progress */}
       <div className="ios-card p-6">
-        <h2 className="sf-pro-display ios-subtitle text-[#EEEFF5] mb-4">Elevator Progress</h2>
+        <h2 className="sf-pro-display ios-subtitle text-[#F3F6F6] mb-4">Elevator Progress</h2>
         <div className="space-y-3">
           {floors?.slice(0, 5).map((floor, index) => (
             <div 
               key={floor.id} 
               className={`flex items-center space-x-4 p-3 rounded-lg transition-all cursor-pointer ${
                 floor.unlocked 
-                  ? 'hover:bg-[#EEEFF5]/5 active:scale-95' 
+                  ? 'hover:bg-[#F3F6F6]/5 active:scale-95' 
                   : 'opacity-50 cursor-not-allowed'
               }`}
               onClick={() => floor.unlocked && handleFloorClick(floor.floor)}
             >
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
                 floor.unlocked 
-                  ? 'bg-gradient-to-br from-[#396AF1] to-[#A665F6]' 
+                  ? 'bg-gradient-to-br from-[#8BF9F5] to-[#EF476F]' 
                   : 'bg-gray-800'
               }`}>
-                <span className="text-[#EEEFF5] font-bold">{floor.floor}</span>
+                <span className="text-[#F3F6F6] font-bold">{floor.floor}</span>
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-[#EEEFF5] font-medium">{floorNames[floor.floor - 1]}</span>
+                  <span className="text-[#F3F6F6] font-medium">{floorNames[floor.floor - 1]}</span>
                   <span className="text-sm text-gray-400">
                     {floor.exercisesCompleted}/{floor.totalExercises}
                   </span>
@@ -466,7 +466,7 @@ export default function Home() {
                   />
                 </div>
                 {floor.floor === currentFloor && (
-                  <div className="text-xs text-[#396AF1] mt-1">Current Floor</div>
+                  <div className="text-xs text-[#8BF9F5] mt-1">Current Floor</div>
                 )}
               </div>
             </div>
@@ -477,10 +477,10 @@ export default function Home() {
       {/* Quick Actions */}
       <div className="mobile-grid">
         <div className="ios-card p-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center mb-4 mx-auto">
-            <BookOpen className="w-6 h-6 text-[#EEEFF5]" />
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#8BF9F5] to-[#EF476F] flex items-center justify-center mb-4 mx-auto">
+            <BookOpen className="w-6 h-6 text-[#F3F6F6]" />
           </div>
-          <h3 className="sf-pro-display font-semibold text-[#EEEFF5] mb-2">Courses</h3>
+          <h3 className="sf-pro-display font-semibold text-[#F3F6F6] mb-2">Courses</h3>
           <p className="text-sm text-gray-400 mb-4">
             {courses?.length || 0} courses available
           </p>
@@ -493,10 +493,10 @@ export default function Home() {
         </div>
 
         <div className="ios-card p-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#A665F6] to-[#396AF1] flex items-center justify-center mb-4 mx-auto">
-            <BarChart3 className="w-6 h-6 text-[#EEEFF5]" />
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#EF476F] to-[#8BF9F5] flex items-center justify-center mb-4 mx-auto">
+            <BarChart3 className="w-6 h-6 text-[#F3F6F6]" />
           </div>
-          <h3 className="sf-pro-display font-semibold text-[#EEEFF5] mb-2">Analytics</h3>
+          <h3 className="sf-pro-display font-semibold text-[#F3F6F6] mb-2">Analytics</h3>
           <p className="text-sm text-gray-400 mb-4">
             {Math.floor((user?.practiceTimeMinutes || 0) / 60)}h practiced
           </p>
@@ -512,15 +512,15 @@ export default function Home() {
       {/* Recent Achievement */}
       {latestAchievement ? (
         <div className="ios-card p-6">
-          <h2 className="sf-pro-display ios-subtitle text-[#EEEFF5] mb-4">Latest Achievement</h2>
+          <h2 className="sf-pro-display ios-subtitle text-[#F3F6F6] mb-4">Latest Achievement</h2>
           <div className="flex items-center space-x-4">
-            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center">
-              <Award className="w-8 h-8 text-[#EEEFF5]" />
+            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#8BF9F5] to-[#EF476F] flex items-center justify-center">
+              <Award className="w-8 h-8 text-[#F3F6F6]" />
             </div>
             <div className="flex-1">
-              <h3 className="text-[#EEEFF5] font-semibold mb-1">{latestAchievement.title}</h3>
+              <h3 className="text-[#F3F6F6] font-semibold mb-1">{latestAchievement.title}</h3>
               <p className="text-sm text-gray-400">{latestAchievement.description}</p>
-              <p className="text-xs text-[#396AF1] mt-1">
+              <p className="text-xs text-[#8BF9F5] mt-1">
                 {new Date(latestAchievement.unlockedAt).toLocaleDateString()}
               </p>
             </div>
@@ -534,12 +534,12 @@ export default function Home() {
         </div>
       ) : (
         <div className="ios-card p-6">
-          <h2 className="sf-pro-display ios-subtitle text-[#EEEFF5] mb-4">Your Journey</h2>
+          <h2 className="sf-pro-display ios-subtitle text-[#F3F6F6] mb-4">Your Journey</h2>
           <div className="text-center py-6">
-            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#272525]/70 to-[#272525]/60 flex items-center justify-center mb-4 mx-auto">
+            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#3A3A3A]/70 to-[#3A3A3A]/60 flex items-center justify-center mb-4 mx-auto">
               <TrendingUp className="w-8 h-8 text-gray-300" />
             </div>
-            <h3 className="text-[#EEEFF5] font-semibold mb-2">Start Your Vocal Journey</h3>
+            <h3 className="text-[#F3F6F6] font-semibold mb-2">Start Your Vocal Journey</h3>
             <p className="text-sm text-gray-400 mb-4">
               Complete your first exercise to earn your first achievement
             </p>
