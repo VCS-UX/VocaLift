@@ -96,6 +96,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(lesson);
   });
 
+  app.patch("/api/lessons/:id", async (req, res) => {
+    const id = parseInt(req.params.id);
+    const updates = req.body;
+    
+    try {
+      const updatedLesson = await storage.updateLesson(id, updates);
+      res.json(updatedLesson);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update lesson" });
+    }
+  });
+
+  app.delete("/api/lessons/:id", async (req, res) => {
+    const id = parseInt(req.params.id);
+    
+    try {
+      await storage.deleteLesson(id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete lesson" });
+    }
+  });
+
   app.post("/api/lessons", async (req, res) => {
     try {
       const lessonData = insertLessonSchema.parse(req.body);

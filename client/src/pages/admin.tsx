@@ -18,6 +18,7 @@ export default function Admin() {
   const [showAddLesson, setShowAddLesson] = useState(false);
   const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
   const [previewVideoId, setPreviewVideoId] = useState<string | null>(null);
+  const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -57,6 +58,35 @@ export default function Admin() {
     },
     onError: (error) => {
       toast({ title: "Error adding lesson", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const updateLessonMutation = useMutation({
+    mutationFn: async ({ id, ...lessonData }: Partial<Lesson> & { id: number }) => {
+      const response = await apiRequest('PATCH', `/api/lessons/${id}`, lessonData);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/lessons', selectedCourse] });
+      setEditingLesson(null);
+      toast({ title: "Lesson updated successfully!" });
+    },
+    onError: (error) => {
+      toast({ title: "Error updating lesson", description: error.message, variant: "destructive" });
+    },
+  });
+
+  const deleteLessonMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const response = await apiRequest('DELETE', `/api/lessons/${id}`);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/lessons', selectedCourse] });
+      toast({ title: "Lesson deleted successfully!" });
+    },
+    onError: (error) => {
+      toast({ title: "Error deleting lesson", description: error.message, variant: "destructive" });
     },
   });
 
@@ -105,6 +135,24 @@ export default function Admin() {
     if (vimeoId) {
       setPreviewVideoId(vimeoId);
     }
+  };
+
+  const handleUpdateLesson = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingLesson) return;
+    
+    const formData = new FormData(e.currentTarget);
+    const vimeoUrl = formData.get('videoUrl') as string;
+    
+    const lessonData = {
+      id: editingLesson.id,
+      title: formData.get('title') as string,
+      description: formData.get('description') as string,
+      videoUrl: vimeoUrl,
+      orderIndex: parseInt(formData.get('orderIndex') as string),
+    };
+
+    updateLessonMutation.mutate(lessonData);
   };
 
   return (
@@ -298,25 +346,74 @@ export default function Admin() {
               {lessons?.map((lesson) => (
                 <Card key={lesson.id} className="border-gray-700">
                   <CardContent className="pt-6">
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <h4 className="font-semibold">{lesson.title}</h4>
-                        <p className="text-gray-400 text-sm mb-2">{lesson.description}</p>
-                        <Badge variant="outline">Order: {lesson.orderIndex}</Badge>
-                      </div>
-                      <div className="flex gap-2">
-                        {lesson.videoUrl && (
+                    {editingLesson?.id === lesson.id ? (
+                      <form onSubmit={handleUpdateLesson} className="space-y-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div>
+                            <Label htmlFor={`editTitle-${lesson.id}`}>Title</Label>
+                            <Input id={`editTitle-${lesson.id}`} name="title" defaultValue={lesson.title} required />
+                          </div>
+                          <div>
+                            <Label htmlFor={`editOrder-${lesson.id}`}>Order Index</Label>
+                            <Input id={`editOrder-${lesson.id}`} name="orderIndex" type="number" defaultValue={lesson.orderIndex} required />
+                          </div>
+                        </div>
+                        <div>
+                          <Label htmlFor={`editVideoUrl-${lesson.id}`}>Vimeo Video URL</Label>
+                          <Input id={`editVideoUrl-${lesson.id}`} name="videoUrl" type="url" defaultValue={lesson.videoUrl || ''} required />
+                        </div>
+                        <div>
+                          <Label htmlFor={`editDescription-${lesson.id}`}>Description</Label>
+                          <Textarea id={`editDescription-${lesson.id}`} name="description" rows={3} defaultValue={lesson.description || ''} required />
+                        </div>
+                        <div className="flex gap-2">
+                          <Button type="submit" size="sm" disabled={updateLessonMutation.isPending}>
+                            {updateLessonMutation.isPending ? 'Saving...' : 'Save'}
+                          </Button>
+                          <Button type="button" size="sm" variant="outline" onClick={() => setEditingLesson(null)}>
+                            Cancel
+                          </Button>
+                        </div>
+                      </form>
+                    ) : (
+                      <div className="flex justify-between items-start">
+                        <div>
+                          <h4 className="font-semibold">{lesson.title}</h4>
+                          <p className="text-gray-400 text-sm mb-2">{lesson.description}</p>
+                          <Badge variant="outline">Order: {lesson.orderIndex}</Badge>
+                        </div>
+                        <div className="flex gap-2">
+                          {lesson.videoUrl && (
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => handlePreviewVideo(lesson.videoUrl)}
+                            >
+                              <Video className="w-4 h-4" />
+                            </Button>
+                          )}
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => handlePreviewVideo(lesson.videoUrl)}
+                            onClick={() => setEditingLesson(lesson)}
                           >
-                            <Video className="w-4 h-4 mr-2" />
-                            Preview
+                            <Edit2 className="w-4 h-4" />
                           </Button>
-                        )}
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => {
+                              if (confirm('Are you sure you want to delete this lesson?')) {
+                                deleteLessonMutation.mutate(lesson.id);
+                              }
+                            }}
+                            className="hover:bg-red-500/10 hover:text-red-500 hover:border-red-500"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
                       </div>
-                    </div>
+                    )}
                   </CardContent>
                 </Card>
               ))}

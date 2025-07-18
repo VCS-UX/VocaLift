@@ -35,6 +35,8 @@ export interface IStorage {
   getLessons(courseId: number): Promise<Lesson[]>;
   getLesson(id: number): Promise<Lesson | undefined>;
   createLesson(lesson: InsertLesson): Promise<Lesson>;
+  updateLesson(id: number, updates: Partial<InsertLesson>): Promise<Lesson>;
+  deleteLesson(id: number): Promise<void>;
 
   // Progress operations
   getUserProgress(userId: number): Promise<UserProgress[]>;
@@ -271,6 +273,20 @@ export class MemStorage implements IStorage {
     };
     this.lessons.set(lesson.id, lesson);
     return lesson;
+  }
+
+  async updateLesson(id: number, updates: Partial<InsertLesson>): Promise<Lesson> {
+    const existing = this.lessons.get(id);
+    if (!existing) throw new Error('Lesson not found');
+    
+    const updated = { ...existing, ...updates };
+    this.lessons.set(id, updated);
+    return updated;
+  }
+
+  async deleteLesson(id: number): Promise<void> {
+    if (!this.lessons.has(id)) throw new Error('Lesson not found');
+    this.lessons.delete(id);
   }
 
   // Progress operations
