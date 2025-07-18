@@ -267,7 +267,7 @@ export default function Home() {
             <div className="text-sm text-gray-400">Current Floor</div>
           </div>
           <div className="ios-glass-dark p-4 rounded-xl">
-            <div className="text-2xl font-bold text-green-500">{Math.floor((user?.practiceTimeMinutes || 0) / 60)}h</div>
+            <div className="text-2xl font-bold text-[#396AF1]">{Math.floor((user?.practiceTimeMinutes || 0) / 60)}h</div>
             <div className="text-sm text-gray-400">Practice Time</div>
           </div>
         </div>
@@ -279,8 +279,8 @@ export default function Home() {
           <h2 className="sf-pro-display ios-subtitle text-white">Voice Analysis</h2>
           {isRecording && (
             <div className="flex items-center space-x-2">
-              <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse" />
-              <span className="text-red-400 text-sm font-medium">Recording</span>
+              <div className="w-2 h-2 bg-[#A665F6] rounded-full animate-pulse" />
+              <span className="text-[#A665F6] text-sm font-medium">Recording</span>
             </div>
           )}
         </div>
@@ -313,7 +313,7 @@ export default function Home() {
                 
                 {/* Center microphone icon */}
                 <div className="absolute top-2 right-2">
-                  <Mic className="w-4 h-4 text-green-400" />
+                  <Mic className="w-4 h-4 text-[#396AF1]" />
                 </div>
               </div>
             ) : (
@@ -332,7 +332,7 @@ export default function Home() {
               onClick={handleRecordingToggle}
               className={`ios-button w-14 h-14 rounded-full flex items-center justify-center transition-all ${
                 isRecording 
-                  ? 'bg-red-500 hover:bg-red-600 scale-105' 
+                  ? 'bg-[#A665F6] hover:bg-[#A665F6]/80 scale-105' 
                   : 'ios-button-primary hover:scale-105'
               }`}
             >
@@ -419,9 +419,9 @@ export default function Home() {
               {/* Transition Quality */}
               <div className="flex justify-center mt-3">
                 <div className={`px-3 py-1 rounded-full text-xs font-medium ${
-                  audioData.transitionQuality === 'smooth' ? 'bg-green-500/20 text-green-400' :
-                  audioData.transitionQuality === 'strained' ? 'bg-yellow-500/20 text-yellow-400' :
-                  'bg-red-500/20 text-red-400'
+                  audioData.transitionQuality === 'smooth' ? 'bg-[#396AF1]/20 text-[#396AF1]' :
+                  audioData.transitionQuality === 'strained' ? 'bg-[#A665F6]/20 text-[#A665F6]' :
+                  'bg-[#A665F6]/20 text-[#A665F6]'
                 }`}>
                   {audioData.transitionQuality}
                 </div>
@@ -477,8 +477,8 @@ export default function Home() {
       {/* Quick Actions */}
       <div className="mobile-grid">
         <div className="ios-card p-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-600 flex items-center justify-center mb-4 mx-auto">
-            <BookOpen className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center mb-4 mx-auto">
+            <BookOpen className="w-6 h-6 text-[#EEEFF5]" />
           </div>
           <h3 className="sf-pro-display font-semibold text-white mb-2">Courses</h3>
           <p className="text-sm text-gray-400 mb-4">
@@ -493,8 +493,8 @@ export default function Home() {
         </div>
 
         <div className="ios-card p-6 text-center">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center mb-4 mx-auto">
-            <BarChart3 className="w-6 h-6 text-white" />
+          <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[#A665F6] to-[#396AF1] flex items-center justify-center mb-4 mx-auto">
+            <BarChart3 className="w-6 h-6 text-[#EEEFF5]" />
           </div>
           <h3 className="sf-pro-display font-semibold text-white mb-2">Analytics</h3>
           <p className="text-sm text-gray-400 mb-4">
@@ -514,8 +514,8 @@ export default function Home() {
         <div className="ios-card p-6">
           <h2 className="sf-pro-display ios-subtitle text-white mb-4">Latest Achievement</h2>
           <div className="flex items-center space-x-4">
-            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-yellow-500 to-orange-600 flex items-center justify-center">
-              <Award className="w-8 h-8 text-white" />
+            <div className="w-16 h-16 rounded-xl bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center">
+              <Award className="w-8 h-8 text-[#EEEFF5]" />
             </div>
             <div className="flex-1">
               <h3 className="text-white font-semibold mb-1">{latestAchievement.title}</h3>

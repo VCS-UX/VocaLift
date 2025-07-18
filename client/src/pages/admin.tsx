@@ -407,7 +407,7 @@ export default function Admin() {
                                 deleteLessonMutation.mutate(lesson.id);
                               }
                             }}
-                            className="hover:bg-red-500/10 hover:text-red-500 hover:border-red-500"
+                            className="hover:bg-[#A665F6]/10 hover:text-[#A665F6] hover:border-[#A665F6]"
                           >
                             <Trash2 className="w-4 h-4" />
                           </Button>
@@ -424,7 +424,7 @@ export default function Admin() {
 
       {/* Video Preview Modal */}
       {previewVideoId && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+        <div className="fixed inset-0 bg-[#272525]/80 flex items-center justify-center z-50 p-4">
           <Card className="max-w-4xl w-full max-h-[90vh] overflow-auto">
             <CardHeader>
               <div className="flex justify-between items-center">

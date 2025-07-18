@@ -91,7 +91,7 @@ export default function AudioRecorder({ isRecording, onRecordingChange, onAudioD
       onClick={isRecording ? stopRecording : startRecording}
       className={`px-8 py-3 rounded-full font-semibold transition-all transform hover:scale-105 ${
         isRecording 
-          ? 'bg-red-600 hover:bg-red-700 text-white neon-glow' 
+          ? 'bg-[#A665F6] hover:bg-[#A665F6]/80 text-white neon-glow' 
           : 'bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-white neon-glow'
       }`}
     >

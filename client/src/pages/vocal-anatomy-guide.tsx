@@ -108,8 +108,8 @@ export default function VocalAnatomyGuide() {
                 onClick={() => setSelectedRegister(register.name)}
                 className={`p-2 rounded-lg text-xs font-medium transition-all ${
                   selectedRegister === register.name
-                    ? 'bg-white/20 text-white'
-                    : 'bg-white/5 text-gray-400 hover:bg-white/10'
+                    ? 'bg-[#EEEFF5]/20 text-[#EEEFF5]'
+                    : 'bg-[#EEEFF5]/5 text-gray-400 hover:bg-[#EEEFF5]/10'
                 }`}
                 style={{
                   borderColor: selectedRegister === register.name ? register.color : 'transparent',
@@ -181,7 +181,7 @@ export default function VocalAnatomyGuide() {
           <div className="space-y-3">
             {passaggioTips.map((tip, index) => (
               <div key={index} className="flex items-start space-x-3">
-                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-orange-500 to-purple-600 flex items-center justify-center flex-shrink-0 mt-0.5">
+                <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center flex-shrink-0 mt-0.5">
                   <span className="text-white text-xs font-bold">{index + 1}</span>
                 </div>
                 <p className="text-gray-400 text-sm">{tip}</p>
@@ -189,7 +189,7 @@ export default function VocalAnatomyGuide() {
             ))}
           </div>
 
-          <div className="mt-6 p-4 bg-gradient-to-r from-orange-500/20 to-purple-600/20 rounded-xl">
+          <div className="mt-6 p-4 bg-gradient-to-r from-[#396AF1]/20 to-[#A665F6]/20 rounded-xl">
             <h3 className="font-semibold text-white mb-2">Pro Tip</h3>
             <p className="text-gray-300 text-sm">
               The color gradients in the visualization show where passaggio zones occur. 

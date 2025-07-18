@@ -96,7 +96,7 @@ export default function LessonPage() {
             </div>
             <div className="flex items-center space-x-2">
               {isCompleted && (
-                <Badge className="bg-green-500/20 text-green-500">
+                <Badge className="bg-[#396AF1]/20 text-[#396AF1]">
                   <CheckCircle className="w-3 h-3 mr-1" />
                   Completed
                 </Badge>
@@ -140,7 +140,7 @@ export default function LessonPage() {
                 {!isCompleted && (
                   <Button
                     onClick={markAsCompleted}
-                    className="bg-gradient-to-r from-green-500 to-emerald-600 hover:from-green-600 hover:to-emerald-700"
+                    className="bg-gradient-to-r from-[#396AF1] to-[#A665F6] hover:from-[#396AF1]/90 hover:to-[#A665F6]/90"
                   >
                     <CheckCircle className="w-4 h-4 mr-2" />
                     Mark as Complete

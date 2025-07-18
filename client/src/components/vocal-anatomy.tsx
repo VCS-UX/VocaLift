@@ -26,7 +26,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
     const headWidth = 120;
 
     // Head silhouette
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    ctx.strokeStyle = 'rgba(238, 239, 245, 0.3)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     
@@ -62,35 +62,35 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
       chest: {
         y: headBottom + 50,
         height: 80,
-        color: '#FF0000',
+        color: '#396AF1',
         label: 'Chest Voice',
         description: 'Chest cavity resonance'
       },
       chestMix: {
         y: headBottom - 30,
         height: 60,
-        color: '#FF4500',
+        color: '#A665F6',
         label: 'Chest-Mix Passaggio',
         description: 'Transition zone'
       },
       mix: {
         y: headTop + 140,
         height: 60,
-        color: '#FFA500',
+        color: '#396AF1',
         label: 'Mixed Voice',
         description: 'Nostrils to pineal gland'
       },
       mixHead: {
         y: headTop + 80,
         height: 60,
-        color: '#DA70D6',
+        color: '#A665F6',
         label: 'Mix-Head Passaggio',
         description: 'Transition zone'
       },
       head: {
         y: headTop,
         height: 80,
-        color: '#8A2BE2',
+        color: '#396AF1',
         label: 'Head Voice',
         description: 'Pineal gland to back of head'
       }
@@ -127,7 +127,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
       }
 
       // Zone indicators
-      ctx.fillStyle = isActiveZone && isActive ? zone.color : 'rgba(255, 255, 255, 0.3)';
+      ctx.fillStyle = isActiveZone && isActive ? zone.color : 'rgba(238, 239, 245, 0.3)';
       ctx.font = '12px SF Pro Display';
       ctx.textAlign = 'right';
       ctx.fillText(zone.label, centerX - headWidth/2 - 10, zone.y + zone.height/2);
@@ -146,11 +146,11 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
         // Draw indicator dot
         ctx.beginPath();
         ctx.arc(centerX, landmark.y, 4, 0, Math.PI * 2);
-        ctx.fillStyle = '#00ff00';
+        ctx.fillStyle = '#396AF1';
         ctx.fill();
         
         // Label
-        ctx.fillStyle = '#00ff00';
+        ctx.fillStyle = '#396AF1';
         ctx.font = '10px SF Pro Display';
         ctx.textAlign = 'center';
         ctx.fillText(landmark.name, centerX, landmark.y - 10);
@@ -203,7 +203,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
         <h4 className="sf-pro-display font-semibold text-white mb-3 text-center">Vocal Registers</h4>
         <div className="grid grid-cols-2 gap-3">
           <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
-            <div className="w-4 h-4 rounded-full bg-red-500 flex-shrink-0" />
+            <div className="w-4 h-4 rounded-full bg-[#396AF1] flex-shrink-0" />
             <div>
               <div className="text-white font-medium text-sm">Chest</div>
               <div className="text-gray-400 text-xs">Chest cavity</div>
@@ -211,7 +211,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
           </div>
           
           <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
-            <div className="w-4 h-4 rounded-full bg-orange-500 flex-shrink-0" />
+            <div className="w-4 h-4 rounded-full bg-[#A665F6] flex-shrink-0" />
             <div>
               <div className="text-white font-medium text-sm">Mixed</div>
               <div className="text-gray-400 text-xs">Nostrils → Pineal</div>
@@ -219,7 +219,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
           </div>
           
           <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
-            <div className="w-4 h-4 rounded-full bg-purple-500 flex-shrink-0" />
+            <div className="w-4 h-4 rounded-full bg-[#A665F6] flex-shrink-0" />
             <div>
               <div className="text-white font-medium text-sm">Head</div>
               <div className="text-gray-400 text-xs">Pineal → Back</div>
@@ -227,7 +227,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
           </div>
           
           <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
-            <div className="w-4 h-4 rounded-full bg-gradient-to-r from-red-500 to-orange-500 flex-shrink-0" />
+            <div className="w-4 h-4 rounded-full bg-gradient-to-r from-[#396AF1] to-[#A665F6] flex-shrink-0" />
             <div>
               <div className="text-white font-medium text-sm">Passaggio</div>
               <div className="text-gray-400 text-xs">Transition zones</div>
@@ -239,8 +239,8 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
         {isActive && (
           <div className="mt-3 pt-3 border-t border-white/10">
             <div className="flex items-center justify-center space-x-2">
-              <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-              <span className="text-green-400 text-sm font-medium">
+              <div className="w-2 h-2 rounded-full bg-[#396AF1] animate-pulse" />
+              <span className="text-[#396AF1] text-sm font-medium">
                 Currently detecting: {currentRegister}
               </span>
             </div>

@@ -88,7 +88,7 @@ export default function VideoComparison() {
         <div className="flex items-center justify-between">
           <h3 className="text-xl font-semibold">Your Performance</h3>
           <div className="flex items-center space-x-2">
-            <div className={`w-2 h-2 rounded-full ${isRecording ? 'bg-red-500 animate-pulse' : 'bg-gray-500'}`}></div>
+            <div className={`w-2 h-2 rounded-full ${isRecording ? 'bg-[#A665F6] animate-pulse' : 'bg-[#272525]'}`}></div>
             <span className="text-sm text-gray-400">{isRecording ? 'Recording' : 'Stopped'}</span>
           </div>
         </div>
