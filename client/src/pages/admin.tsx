@@ -31,8 +31,10 @@ export default function Admin() {
   });
 
   const addCourseMutation = useMutation({
-    mutationFn: (courseData: InsertCourse) => 
-      apiRequest('/api/courses', { method: 'POST', body: courseData }),
+    mutationFn: async (courseData: InsertCourse) => {
+      const response = await apiRequest('POST', '/api/courses', courseData);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/courses'] });
       setShowAddCourse(false);
@@ -44,8 +46,10 @@ export default function Admin() {
   });
 
   const addLessonMutation = useMutation({
-    mutationFn: (lessonData: InsertLesson) => 
-      apiRequest('/api/lessons', { method: 'POST', body: lessonData }),
+    mutationFn: async (lessonData: InsertLesson) => {
+      const response = await apiRequest('POST', '/api/lessons', lessonData);
+      return response.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/lessons', selectedCourse] });
       setShowAddLesson(false);
