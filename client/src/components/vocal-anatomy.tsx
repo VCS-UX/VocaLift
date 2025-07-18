@@ -200,36 +200,36 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
       
       {/* Redesigned Legend at Bottom */}
       <div className="ios-glass-dark rounded-xl p-4">
-        <h4 className="sf-pro-display font-semibold text-white mb-3 text-center">Vocal Registers</h4>
+        <h4 className="sf-pro-display font-semibold text-[#EEEFF5] mb-3 text-center">Vocal Registers</h4>
         <div className="grid grid-cols-2 gap-3">
-          <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
+          <div className="flex items-center space-x-3 p-2 rounded-lg bg-[#EEEFF5]/5">
             <div className="w-4 h-4 rounded-full bg-[#396AF1] flex-shrink-0" />
             <div>
-              <div className="text-white font-medium text-sm">Chest</div>
+              <div className="text-[#EEEFF5] font-medium text-sm">Chest</div>
               <div className="text-gray-400 text-xs">Chest cavity</div>
             </div>
           </div>
           
-          <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
+          <div className="flex items-center space-x-3 p-2 rounded-lg bg-[#EEEFF5]/5">
             <div className="w-4 h-4 rounded-full bg-[#A665F6] flex-shrink-0" />
             <div>
-              <div className="text-white font-medium text-sm">Mixed</div>
+              <div className="text-[#EEEFF5] font-medium text-sm">Mixed</div>
               <div className="text-gray-400 text-xs">Nostrils → Pineal</div>
             </div>
           </div>
           
-          <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
+          <div className="flex items-center space-x-3 p-2 rounded-lg bg-[#EEEFF5]/5">
             <div className="w-4 h-4 rounded-full bg-[#A665F6] flex-shrink-0" />
             <div>
-              <div className="text-white font-medium text-sm">Head</div>
+              <div className="text-[#EEEFF5] font-medium text-sm">Head</div>
               <div className="text-gray-400 text-xs">Pineal → Back</div>
             </div>
           </div>
           
-          <div className="flex items-center space-x-3 p-2 rounded-lg bg-white/5">
+          <div className="flex items-center space-x-3 p-2 rounded-lg bg-[#EEEFF5]/5">
             <div className="w-4 h-4 rounded-full bg-gradient-to-r from-[#396AF1] to-[#A665F6] flex-shrink-0" />
             <div>
-              <div className="text-white font-medium text-sm">Passaggio</div>
+              <div className="text-[#EEEFF5] font-medium text-sm">Passaggio</div>
               <div className="text-gray-400 text-xs">Transition zones</div>
             </div>
           </div>
@@ -237,7 +237,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
         
         {/* Active Register Indicator */}
         {isActive && (
-          <div className="mt-3 pt-3 border-t border-white/10">
+          <div className="mt-3 pt-3 border-t border-[#EEEFF5]/10">
             <div className="flex items-center justify-center space-x-2">
               <div className="w-2 h-2 rounded-full bg-[#396AF1] animate-pulse" />
               <span className="text-[#396AF1] text-sm font-medium">

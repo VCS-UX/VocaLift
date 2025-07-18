@@ -31,13 +31,13 @@ export default function Analytics() {
             <div className="flex space-x-4">
               <Button 
                 variant="outline" 
-                className="glassmorphism hover:bg-white/10 px-4 py-2 rounded-lg text-sm transition-all"
+                className="glassmorphism hover:bg-[#EEEFF5]/10 px-4 py-2 rounded-lg text-sm transition-all"
               >
                 Export PDF
               </Button>
               <Button 
                 variant="outline" 
-                className="glassmorphism hover:bg-white/10 px-4 py-2 rounded-lg text-sm transition-all"
+                className="glassmorphism hover:bg-[#EEEFF5]/10 px-4 py-2 rounded-lg text-sm transition-all"
               >
                 Share Progress
               </Button>

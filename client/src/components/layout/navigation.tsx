@@ -23,7 +23,7 @@ export default function Navigation() {
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-3">
             <div className="w-8 h-8 bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-sm">VL</span>
+              <span className="text-[#EEEFF5] font-bold text-sm">VL</span>
             </div>
             <h1 className="text-2xl font-bold bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] bg-clip-text text-transparent">
               VocaLift
@@ -38,7 +38,7 @@ export default function Navigation() {
                 href={item.href}
                 className={cn(
                   "text-gray-300 hover:text-[hsl(195,100%,50%)] transition-colors px-3 py-2 rounded-lg",
-                  location === item.href && "text-[hsl(195,100%,50%)] bg-white/5"
+                  location === item.href && "text-[hsl(195,100%,50%)] bg-[#EEEFF5]/5"
                 )}
               >
                 <span className="mr-2">{item.icon}</span>
@@ -72,7 +72,7 @@ export default function Navigation() {
                   href={item.href}
                   className={cn(
                     "text-gray-300 hover:text-[hsl(195,100%,50%)] transition-colors px-3 py-2 rounded-lg flex items-center",
-                    location === item.href && "text-[hsl(195,100%,50%)] bg-white/5"
+                    location === item.href && "text-[hsl(195,100%,50%)] bg-[#EEEFF5]/5"
                   )}
                   onClick={() => setIsMobileMenuOpen(false)}
                 >

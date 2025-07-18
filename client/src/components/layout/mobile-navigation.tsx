@@ -55,7 +55,7 @@ export default function MobileNavigation() {
       <div className="status-bar-height bg-transparent" />
       
       {/* Top Header */}
-      <header className="fixed top-0 left-0 right-0 z-50 bg-[#272525]/80 backdrop-blur-xl border-b border-white/10">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-[#272525]/80 backdrop-blur-xl border-b border-[#EEEFF5]/10">
         <div className="status-bar-height" />
         <div className="mobile-container py-4">
           <div className="flex items-center justify-between">
@@ -80,7 +80,7 @@ export default function MobileNavigation() {
       </header>
 
       {/* Bottom Tab Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[#272525]/90 backdrop-blur-xl border-t border-white/10">
+      <nav className="fixed bottom-0 left-0 right-0 z-50 bg-[#272525]/90 backdrop-blur-xl border-t border-[#EEEFF5]/10">
         <div className="mobile-container py-2">
           <div className="flex justify-around">
             {navigationItems.map((item) => {

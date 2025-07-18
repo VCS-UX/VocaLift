@@ -33,7 +33,7 @@ export default function LessonPage() {
     return (
       <main className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-center h-64">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500"></div>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#396AF1]"></div>
         </div>
       </main>
     );
@@ -199,7 +199,7 @@ export default function LessonPage() {
                     onClick={() => window.location.href = `/lesson/${l.id}`}
                     className={`w-full p-3 rounded-lg text-left transition-all ${
                       l.id === lesson.id
-                        ? 'bg-blue-500/20 border border-blue-500/50'
+                        ? 'bg-[#396AF1]/20 border border-[#396AF1]/50'
                         : 'bg-gray-800/50 hover:bg-gray-700/50'
                     }`}
                   >
@@ -209,7 +209,7 @@ export default function LessonPage() {
                         <p className="text-xs text-gray-400">Lesson {l.orderIndex}</p>
                       </div>
                       {l.id === lesson.id && (
-                        <div className="w-2 h-2 bg-blue-500 rounded-full" />
+                        <div className="w-2 h-2 bg-[#396AF1] rounded-full" />
                       )}
                     </div>
                   </button>
