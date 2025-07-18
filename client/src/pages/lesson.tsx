@@ -45,7 +45,7 @@ export default function LessonPage() {
         <Card className="glassmorphism">
           <CardContent className="p-8 text-center">
             <h2 className="text-2xl font-bold mb-4">Lesson Not Found</h2>
-            <p className="text-gray-400">The lesson you're looking for doesn't exist.</p>
+            <p className="text-[#718F94]">The lesson you're looking for doesn't exist.</p>
           </CardContent>
         </Card>
       </main>
@@ -89,7 +89,7 @@ export default function LessonPage() {
               </Button>
               <div>
                 <h1 className="text-2xl font-bold">{lesson.title}</h1>
-                <p className="text-gray-400 text-sm">
+                <p className="text-[#718F94] text-sm">
                   {course?.title} • Lesson {lesson.orderIndex}
                 </p>
               </div>
@@ -121,10 +121,10 @@ export default function LessonPage() {
                   className="mb-6"
                 />
               ) : (
-                <div className="aspect-video bg-gray-800 rounded-lg flex items-center justify-center">
+                <div className="aspect-video bg-[#3A3A3A] rounded-lg flex items-center justify-center">
                   <div className="text-center">
-                    <Play className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-400">No video available</p>
+                    <Play className="w-16 h-16 text-[#718F94] mx-auto mb-4" />
+                    <p className="text-[#718F94]">No video available</p>
                   </div>
                 </div>
               )}
@@ -169,11 +169,11 @@ export default function LessonPage() {
             <CardContent>
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-400">Course</span>
+                  <span className="text-sm text-[#718F94]">Course</span>
                   <span className="text-sm font-medium">{course?.title}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-sm text-gray-400">Lesson</span>
+                  <span className="text-sm text-[#718F94]">Lesson</span>
                   <span className="text-sm font-medium">{lesson.orderIndex} of {lessons?.length}</span>
                 </div>
                 <div className="w-full bg-gray-700 rounded-full h-2">
@@ -200,13 +200,13 @@ export default function LessonPage() {
                     className={`w-full p-3 rounded-lg text-left transition-all ${
                       l.id === lesson.id
                         ? 'bg-[#8BF9F5]/20 border border-[#8BF9F5]/50'
-                        : 'bg-gray-800/50 hover:bg-gray-700/50'
+                        : 'bg-[#3A3A3A]/50 hover:bg-gray-700/50'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <div>
                         <p className="font-medium text-sm">{l.title}</p>
-                        <p className="text-xs text-gray-400">Lesson {l.orderIndex}</p>
+                        <p className="text-xs text-[#718F94]">Lesson {l.orderIndex}</p>
                       </div>
                       {l.id === lesson.id && (
                         <div className="w-2 h-2 bg-[#8BF9F5] rounded-full" />

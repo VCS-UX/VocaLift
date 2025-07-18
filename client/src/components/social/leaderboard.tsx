@@ -65,7 +65,7 @@ export default function Leaderboard({ leaderboard }: LeaderboardProps) {
                     )}>
                       {isCurrentUser ? 'You' : entry.user.username}
                     </div>
-                    <div className="text-sm text-gray-400">
+                    <div className="text-sm text-[#718F94]">
                       Floor {entry.floor} • {entry.accuracyScore}% accuracy
                     </div>
                   </div>
@@ -77,7 +77,7 @@ export default function Leaderboard({ leaderboard }: LeaderboardProps) {
                   )}>
                     {entry.score.toLocaleString()}
                   </div>
-                  <div className="text-sm text-gray-400">points</div>
+                  <div className="text-sm text-[#718F94]">points</div>
                 </div>
               </div>
             );

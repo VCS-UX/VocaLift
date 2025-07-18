@@ -52,7 +52,7 @@ export default function VideoComparison() {
                   <Play className="w-6 h-6 text-[#F3F6F6]" />
                 </div>
               </div>
-              <p className="text-gray-400">Professional Performance</p>
+              <p className="text-[#718F94]">Professional Performance</p>
             </div>
           </div>
           
@@ -89,7 +89,7 @@ export default function VideoComparison() {
           <h3 className="text-xl font-semibold">Your Performance</h3>
           <div className="flex items-center space-x-2">
             <div className={`w-2 h-2 rounded-full ${isRecording ? 'bg-[#EF476F] animate-pulse' : 'bg-[#3A3A3A]'}`}></div>
-            <span className="text-sm text-gray-400">{isRecording ? 'Recording' : 'Stopped'}</span>
+            <span className="text-sm text-[#718F94]">{isRecording ? 'Recording' : 'Stopped'}</span>
           </div>
         </div>
         <Card className="relative bg-[hsl(0,0%,10.2%)] rounded-xl overflow-hidden aspect-video">
@@ -98,7 +98,7 @@ export default function VideoComparison() {
               <div className="synesthetic-wave w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center">
                 <div className="w-12 h-12 bg-[#F3F6F6]/20 rounded-full animate-pulse"></div>
               </div>
-              <p className="text-gray-400">
+              <p className="text-[#718F94]">
                 {isRecording ? 'Listening to your voice...' : 'Click to start recording'}
               </p>
               <Button 
@@ -124,19 +124,19 @@ export default function VideoComparison() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="text-center">
                 <div className="text-2xl font-bold text-[hsl(152,100%,50%)] mono">92%</div>
-                <div className="text-sm text-gray-400">Pitch Accuracy</div>
+                <div className="text-sm text-[#718F94]">Pitch Accuracy</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-[hsl(195,100%,50%)] mono">87%</div>
-                <div className="text-sm text-gray-400">Timing Sync</div>
+                <div className="text-sm text-[#718F94]">Timing Sync</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-[hsl(258,84%,68%)] mono">78%</div>
-                <div className="text-sm text-gray-400">Tone Match</div>
+                <div className="text-sm text-[#718F94]">Tone Match</div>
               </div>
               <div className="text-center">
                 <div className="text-2xl font-bold text-[hsl(320,100%,50%)] mono">85%</div>
-                <div className="text-sm text-gray-400">Overall Score</div>
+                <div className="text-sm text-[#718F94]">Overall Score</div>
               </div>
             </div>
           </CardContent>

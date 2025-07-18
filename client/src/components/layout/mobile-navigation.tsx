@@ -90,7 +90,7 @@ export default function MobileNavigation() {
                   key={item.id}
                   href={item.path}
                   className={`flex flex-col items-center justify-center py-2 px-3 min-w-0 flex-1 relative transition-all duration-200 ${
-                    isActive ? "text-[#8BF9F5]" : "text-gray-400"
+                    isActive ? "text-[#8BF9F5]" : "text-[#718F94]"
                   }`}
                   onClick={() => setActiveTab(item.id)}
                 >

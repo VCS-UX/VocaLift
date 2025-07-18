@@ -58,19 +58,19 @@ export default function Analytics() {
                     <div className="text-lg font-bold text-[hsl(195,100%,50%)] mono">
                       {rangeData?.lowestNote || 'C2'}
                     </div>
-                    <div className="text-sm text-gray-400">Lowest Note</div>
+                    <div className="text-sm text-[#718F94]">Lowest Note</div>
                   </div>
                   <div>
                     <div className="text-lg font-bold text-[hsl(258,84%,68%)] mono">
                       {rangeData?.highestNote || 'E5'}
                     </div>
-                    <div className="text-sm text-gray-400">Highest Note</div>
+                    <div className="text-sm text-[#718F94]">Highest Note</div>
                   </div>
                   <div>
                     <div className="text-lg font-bold text-[hsl(152,100%,50%)] mono">
                       {rangeData?.octaveSpan || 3.3}
                     </div>
-                    <div className="text-sm text-gray-400">Octave Span</div>
+                    <div className="text-sm text-[#718F94]">Octave Span</div>
                   </div>
                 </div>
               </CardContent>
@@ -84,10 +84,10 @@ export default function Analytics() {
               <CardContent>
                 <StabilityHeatmap />
                 <div className="mt-4 flex items-center justify-between text-sm">
-                  <span className="text-gray-400">Last 30 days</span>
+                  <span className="text-[#718F94]">Last 30 days</span>
                   <div className="flex items-center space-x-2">
                     <div className="w-3 h-3 bg-[hsl(152,100%,50%)] rounded-sm"></div>
-                    <span className="text-gray-400">Excellent</span>
+                    <span className="text-[#718F94]">Excellent</span>
                   </div>
                 </div>
               </CardContent>
@@ -101,7 +101,7 @@ export default function Analytics() {
                 <div className="text-3xl font-bold text-[hsl(195,100%,50%)] mono mb-2">
                   {stats?.totalSessions || 247}
                 </div>
-                <div className="text-sm text-gray-400">Total Sessions</div>
+                <div className="text-sm text-[#718F94]">Total Sessions</div>
                 <div className="text-xs text-[hsl(152,100%,50%)] mt-1">+12 this week</div>
               </CardContent>
             </Card>
@@ -110,7 +110,7 @@ export default function Analytics() {
                 <div className="text-3xl font-bold text-[hsl(258,84%,68%)] mono mb-2">
                   {Math.floor((stats?.totalPracticeTime || 5340) / 60)}h
                 </div>
-                <div className="text-sm text-gray-400">Practice Time</div>
+                <div className="text-sm text-[#718F94]">Practice Time</div>
                 <div className="text-xs text-[hsl(152,100%,50%)] mt-1">+4.5h this week</div>
               </CardContent>
             </Card>
@@ -119,7 +119,7 @@ export default function Analytics() {
                 <div className="text-3xl font-bold text-[hsl(152,100%,50%)] mono mb-2">
                   {stats?.avgAccuracy || 85}%
                 </div>
-                <div className="text-sm text-gray-400">Avg Accuracy</div>
+                <div className="text-sm text-[#718F94]">Avg Accuracy</div>
                 <div className="text-xs text-[hsl(152,100%,50%)] mt-1">+3% this month</div>
               </CardContent>
             </Card>
@@ -128,7 +128,7 @@ export default function Analytics() {
                 <div className="text-3xl font-bold text-[hsl(320,100%,50%)] mono mb-2">
                   {stats?.streak || 14}
                 </div>
-                <div className="text-sm text-gray-400">Day Streak</div>
+                <div className="text-sm text-[#718F94]">Day Streak</div>
                 <div className="text-xs text-[hsl(152,100%,50%)] mt-1">Personal best!</div>
               </CardContent>
             </Card>

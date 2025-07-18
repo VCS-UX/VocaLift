@@ -206,7 +206,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
             <div className="w-4 h-4 rounded-full bg-[#8BF9F5] flex-shrink-0" />
             <div>
               <div className="text-[#F3F6F6] font-medium text-sm">Chest</div>
-              <div className="text-gray-400 text-xs">Chest cavity</div>
+              <div className="text-[#718F94] text-xs">Chest cavity</div>
             </div>
           </div>
           
@@ -214,7 +214,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
             <div className="w-4 h-4 rounded-full bg-[#EF476F] flex-shrink-0" />
             <div>
               <div className="text-[#F3F6F6] font-medium text-sm">Mixed</div>
-              <div className="text-gray-400 text-xs">Nostrils → Pineal</div>
+              <div className="text-[#718F94] text-xs">Nostrils → Pineal</div>
             </div>
           </div>
           
@@ -222,7 +222,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
             <div className="w-4 h-4 rounded-full bg-[#EF476F] flex-shrink-0" />
             <div>
               <div className="text-[#F3F6F6] font-medium text-sm">Head</div>
-              <div className="text-gray-400 text-xs">Pineal → Back</div>
+              <div className="text-[#718F94] text-xs">Pineal → Back</div>
             </div>
           </div>
           
@@ -230,7 +230,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
             <div className="w-4 h-4 rounded-full bg-gradient-to-r from-[#8BF9F5] to-[#EF476F] flex-shrink-0" />
             <div>
               <div className="text-[#F3F6F6] font-medium text-sm">Passaggio</div>
-              <div className="text-gray-400 text-xs">Transition zones</div>
+              <div className="text-[#718F94] text-xs">Transition zones</div>
             </div>
           </div>
         </div>

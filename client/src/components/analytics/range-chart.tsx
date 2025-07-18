@@ -93,7 +93,7 @@ export default function RangeChart({ data }: RangeChartProps) {
       <Card className="bg-[hsl(0,0%,10.2%)] rounded-lg p-4 h-64 flex items-center justify-center">
         <div className="text-center">
           <div className="synesthetic-wave w-16 h-16 rounded-full mx-auto mb-4"></div>
-          <p className="text-gray-400 text-sm">Loading range data...</p>
+          <p className="text-[#718F94] text-sm">Loading range data...</p>
         </div>
       </Card>
     );

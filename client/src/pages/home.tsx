@@ -245,14 +245,14 @@ export default function Home() {
       {/* Welcome Section */}
       <div className="ios-card p-6 text-center">
         <div className="flex items-center justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#8BF9F5] to-[#EF476F] flex items-center justify-center">
+          <div className="w-16 h-16 rounded-full gradient-secondary flex items-center justify-center shadow-lg">
             <Mic className="w-8 h-8 text-[#F3F6F6]" />
           </div>
         </div>
-        <h1 className="sf-pro-display ios-title text-[#F3F6F6] mb-2">
+        <h1 className="sf-pro-display ios-title text-gradient mb-2">
           Welcome back, {user?.username || 'Vocalist'}!
         </h1>
-        <p className="ios-body text-gray-400 mb-6">
+        <p className="ios-body text-[#718F94] mb-6">
           Ready to elevate your voice? You're currently on Floor {currentFloor} - {floorNames[currentFloor - 1]}
         </p>
         
@@ -260,15 +260,15 @@ export default function Home() {
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="ios-glass-dark p-4 rounded-xl">
             <div className="text-2xl font-bold text-[#8BF9F5]">{user?.totalScore || 0}</div>
-            <div className="text-sm text-gray-400">Total Score</div>
+            <div className="text-sm text-[#718F94]">Total Score</div>
           </div>
           <div className="ios-glass-dark p-4 rounded-xl">
-            <div className="text-2xl font-bold text-[#EF476F]">{user?.currentFloor || 3}</div>
-            <div className="text-sm text-gray-400">Current Floor</div>
+            <div className="text-2xl font-bold text-[#FFA266]">{user?.currentFloor || 3}</div>
+            <div className="text-sm text-[#718F94]">Current Floor</div>
           </div>
           <div className="ios-glass-dark p-4 rounded-xl">
-            <div className="text-2xl font-bold text-[#8BF9F5]">{Math.floor((user?.practiceTimeMinutes || 0) / 60)}h</div>
-            <div className="text-sm text-gray-400">Practice Time</div>
+            <div className="text-2xl font-bold text-[#EF476F]">{Math.floor((user?.practiceTimeMinutes || 0) / 60)}h</div>
+            <div className="text-sm text-[#718F94]">Practice Time</div>
           </div>
         </div>
       </div>
@@ -288,11 +288,11 @@ export default function Home() {
         {/* Simplified Visualizer Area */}
         <div className="mb-6">
           <div 
-            className="vocal-visualizer h-32 mb-4 flex items-center justify-center relative overflow-hidden cursor-pointer rounded-xl border-2 border-dashed border-gray-600 hover:border-gray-500 transition-colors"
+            className="vocal-visualizer h-32 mb-4 flex items-center justify-center relative overflow-hidden cursor-pointer rounded-xl border-2 border-dashed border-[#718F94] border-opacity-30 hover:border-opacity-50 transition-all"
             onClick={handleRecordingToggle}
           >
             {isRecording ? (
-              <div className="w-full h-full relative bg-gradient-to-br from-gray-900 to-[#3A3A3A]">
+              <div className="w-full h-full relative gradient-mesh">
                 {/* Simplified waveform */}
                 <div className="absolute inset-0 flex items-center justify-center">
                   <div className="flex space-x-1">
@@ -318,10 +318,10 @@ export default function Home() {
               </div>
             ) : (
               <div className="text-center">
-                <div className="w-12 h-12 rounded-full bg-gray-800 flex items-center justify-center mb-2 mx-auto">
-                  <MicOff className="w-6 h-6 text-gray-400" />
+                <div className="w-12 h-12 rounded-full bg-[#718F94] bg-opacity-20 flex items-center justify-center mb-2 mx-auto">
+                  <MicOff className="w-6 h-6 text-[#718F94]" />
                 </div>
-                <p className="text-gray-400 text-sm">Tap to start voice analysis</p>
+                <p className="text-[#718F94] text-sm">Tap to start voice analysis</p>
               </div>
             )}
           </div>
@@ -352,15 +352,15 @@ export default function Home() {
             <div className="grid grid-cols-3 gap-3">
               <div className="ios-glass-dark p-3 rounded-lg text-center">
                 <div className="text-lg font-bold text-[#F3F6F6]">{Math.round(currentPitch)}Hz</div>
-                <div className="text-xs text-gray-400">Pitch</div>
+                <div className="text-xs text-[#718F94]">Pitch</div>
               </div>
               <div className="ios-glass-dark p-3 rounded-lg text-center">
                 <div className="text-lg font-bold text-[#F3F6F6]">{currentRegister}</div>
-                <div className="text-xs text-gray-400">Register</div>
+                <div className="text-xs text-[#718F94]">Register</div>
               </div>
               <div className="ios-glass-dark p-3 rounded-lg text-center">
                 <div className="text-lg font-bold text-[#F3F6F6]">{Math.round(pitchStability)}%</div>
-                <div className="text-xs text-gray-400">Stability</div>
+                <div className="text-xs text-[#718F94]">Stability</div>
               </div>
             </div>
 
@@ -395,18 +395,18 @@ export default function Home() {
               <div className="flex items-center space-x-3 mb-3">
                 <div className="flex-1">
                   <div className="text-[#F3F6F6] font-medium text-sm">{audioData.register} Voice</div>
-                  <div className="text-xs text-gray-400">
+                  <div className="text-xs text-[#718F94]">
                     {audioData.resonanceLocation} • Floor {audioData.elevatorFloor}
                   </div>
                 </div>
                 <div className="text-right">
                   <div className="text-[#F3F6F6] font-medium text-sm">{audioData.vocalWeight}lbs</div>
-                  <div className="text-xs text-gray-400">Weight</div>
+                  <div className="text-xs text-[#718F94]">Weight</div>
                 </div>
               </div>
               
               {/* Stability Bar */}
-              <div className="relative h-2 bg-gray-800 rounded-full overflow-hidden">
+              <div className="relative h-2 bg-[#3A3A3A] rounded-full overflow-hidden">
                 <div 
                   className="h-full transition-all duration-500 rounded-full"
                   style={{ 
@@ -448,14 +448,14 @@ export default function Home() {
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center ${
                 floor.unlocked 
                   ? 'bg-gradient-to-br from-[#8BF9F5] to-[#EF476F]' 
-                  : 'bg-gray-800'
+                  : 'bg-[#3A3A3A]'
               }`}>
                 <span className="text-[#F3F6F6] font-bold">{floor.floor}</span>
               </div>
               <div className="flex-1">
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[#F3F6F6] font-medium">{floorNames[floor.floor - 1]}</span>
-                  <span className="text-sm text-gray-400">
+                  <span className="text-sm text-[#718F94]">
                     {floor.exercisesCompleted}/{floor.totalExercises}
                   </span>
                 </div>
@@ -481,7 +481,7 @@ export default function Home() {
             <BookOpen className="w-6 h-6 text-[#F3F6F6]" />
           </div>
           <h3 className="sf-pro-display font-semibold text-[#F3F6F6] mb-2">Courses</h3>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-[#718F94] mb-4">
             {courses?.length || 0} courses available
           </p>
           <Button 
@@ -497,7 +497,7 @@ export default function Home() {
             <BarChart3 className="w-6 h-6 text-[#F3F6F6]" />
           </div>
           <h3 className="sf-pro-display font-semibold text-[#F3F6F6] mb-2">Analytics</h3>
-          <p className="text-sm text-gray-400 mb-4">
+          <p className="text-sm text-[#718F94] mb-4">
             {Math.floor((user?.practiceTimeMinutes || 0) / 60)}h practiced
           </p>
           <Button 
@@ -519,7 +519,7 @@ export default function Home() {
             </div>
             <div className="flex-1">
               <h3 className="text-[#F3F6F6] font-semibold mb-1">{latestAchievement.title}</h3>
-              <p className="text-sm text-gray-400">{latestAchievement.description}</p>
+              <p className="text-sm text-[#718F94]">{latestAchievement.description}</p>
               <p className="text-xs text-[#8BF9F5] mt-1">
                 {new Date(latestAchievement.unlockedAt).toLocaleDateString()}
               </p>
@@ -540,7 +540,7 @@ export default function Home() {
               <TrendingUp className="w-8 h-8 text-gray-300" />
             </div>
             <h3 className="text-[#F3F6F6] font-semibold mb-2">Start Your Vocal Journey</h3>
-            <p className="text-sm text-gray-400 mb-4">
+            <p className="text-sm text-[#718F94] mb-4">
               Complete your first exercise to earn your first achievement
             </p>
             <Button 

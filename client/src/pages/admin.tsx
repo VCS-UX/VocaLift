@@ -254,7 +254,7 @@ export default function Admin() {
                   <div className="flex justify-between items-start">
                     <div>
                       <h3 className="font-semibold text-lg">{course.title}</h3>
-                      <p className="text-gray-400 text-sm mb-2">{course.description}</p>
+                      <p className="text-[#718F94] text-sm mb-2">{course.description}</p>
                       <div className="flex gap-2">
                         <Badge variant="secondary">{course.level}</Badge>
                         <Badge variant="outline">Floor {course.floorRequired}</Badge>
@@ -379,7 +379,7 @@ export default function Admin() {
                       <div className="flex justify-between items-start">
                         <div>
                           <h4 className="font-semibold">{lesson.title}</h4>
-                          <p className="text-gray-400 text-sm mb-2">{lesson.description}</p>
+                          <p className="text-[#718F94] text-sm mb-2">{lesson.description}</p>
                           <Badge variant="outline">Order: {lesson.orderIndex}</Badge>
                         </div>
                         <div className="flex gap-2">

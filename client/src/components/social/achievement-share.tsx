@@ -28,7 +28,7 @@ export default function AchievementShare() {
           <div className="bg-gradient-to-r from-[hsl(195,100%,50%)]/20 to-[hsl(258,84%,68%)]/20 p-6 rounded-lg text-center">
             <div className="text-4xl mb-2">🏆</div>
             <div className="text-lg font-bold text-[hsl(195,100%,50%)]">Mixed Voice Mastery</div>
-            <div className="text-sm text-gray-400 mt-1">Completed Floor 3 with 87% accuracy</div>
+            <div className="text-sm text-[#718F94] mt-1">Completed Floor 3 with 87% accuracy</div>
           </div>
           <div className="mt-4 flex space-x-2">
             <Button 

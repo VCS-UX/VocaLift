@@ -51,10 +51,10 @@ export default function CourseGrid({ courses, userFloor }: CourseGridProps) {
               <Badge className={`text-xs px-2 py-1 rounded-full ${getLevelColor(course.level)}`}>
                 {course.level}
               </Badge>
-              <span className="text-xs text-gray-400 mono">{course.lessonCount} lessons</span>
+              <span className="text-xs text-[#718F94] mono">{course.lessonCount} lessons</span>
             </div>
             <h3 className="font-semibold text-lg mb-2">{course.title}</h3>
-            <p className="text-gray-400 text-sm mb-4 line-clamp-3">{course.description}</p>
+            <p className="text-[#718F94] text-sm mb-4 line-clamp-3">{course.description}</p>
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)]"></div>

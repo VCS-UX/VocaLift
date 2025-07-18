@@ -5,17 +5,17 @@
 @tailwind utilities;
 
 :root {
-  /* Custom Color Palette */
+  /* Apple-Standard Color System */
   --background: #3A3A3A;
   --foreground: #F3F6F6;
-  --muted: #3A3A3A;
-  --muted-foreground: rgba(243, 246, 246, 0.7);
-  --popover: #3A3A3A;
+  --muted: #718F94;
+  --muted-foreground: rgba(243, 246, 246, 0.6);
+  --popover: rgba(58, 58, 58, 0.95);
   --popover-foreground: #F3F6F6;
-  --card: rgba(58, 58, 58, 0.6);
+  --card: rgba(58, 58, 58, 0.8);
   --card-foreground: #F3F6F6;
-  --border: rgba(243, 246, 246, 0.1);
-  --input: rgba(243, 246, 246, 0.1);
+  --border: rgba(113, 143, 148, 0.15);
+  --input: rgba(113, 143, 148, 0.1);
   --primary: #8BF9F5;
   --primary-foreground: #3A3A3A;
   --secondary: #EF476F;
@@ -24,7 +24,7 @@
   --accent-foreground: #3A3A3A;
   --destructive: #EF476F;
   --destructive-foreground: #F3F6F6;
-  --ring: #8BF9F5;
+  --ring: rgba(139, 249, 245, 0.5);
   --radius: 12px;
 
   /* VocaLift Brand Colors */
@@ -46,6 +46,33 @@
   --safe-area-inset-bottom: env(safe-area-inset-bottom);
   --safe-area-inset-left: env(safe-area-inset-left);
   --safe-area-inset-right: env(safe-area-inset-right);
+}
+
+/* Apple-Standard Gradients */
+@layer components {
+  .gradient-primary {
+    background: linear-gradient(135deg, #8BF9F5 0%, #718F94 100%);
+  }
+  
+  .gradient-secondary {
+    background: linear-gradient(135deg, #EF476F 0%, #FFA266 100%);
+  }
+  
+  .gradient-mesh {
+    background: 
+      radial-gradient(at 40% 20%, rgba(139, 249, 245, 0.15) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, rgba(239, 71, 111, 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 50%, rgba(255, 162, 102, 0.1) 0px, transparent 50%),
+      radial-gradient(at 80% 50%, rgba(113, 143, 148, 0.1) 0px, transparent 50%),
+      radial-gradient(at 0% 100%, rgba(139, 249, 245, 0.1) 0px, transparent 50%);
+  }
+  
+  .text-gradient {
+    background: linear-gradient(135deg, #8BF9F5 0%, #EF476F 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
 }
 
 @layer base {
@@ -100,54 +127,89 @@
 }
 
 @layer utilities {
-  /* Custom glassmorphism */
+  /* Apple-Standard Glassmorphism */
   .ios-glass {
-    background: rgba(243, 246, 246, 0.05);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(243, 246, 246, 0.1);
+    background: rgba(113, 143, 148, 0.06);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid rgba(243, 246, 246, 0.06);
     border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(58, 58, 58, 0.12);
   }
   
   .ios-glass-dark {
-    background: rgba(58, 58, 58, 0.4);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border: 1px solid rgba(243, 246, 246, 0.08);
+    background: rgba(58, 58, 58, 0.6);
+    backdrop-filter: saturate(180%) blur(24px);
+    -webkit-backdrop-filter: saturate(180%) blur(24px);
+    border: 1px solid rgba(113, 143, 148, 0.08);
     border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
   }
   
-  /* iOS-style buttons */
+  /* Premium hover states */
+  .ios-glass:hover {
+    background: rgba(113, 143, 148, 0.08);
+    border-color: rgba(139, 249, 245, 0.12);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  /* Apple-Standard Buttons */
   .ios-button {
-    border-radius: 12px;
+    border-radius: 14px;
     font-weight: 600;
+    font-size: 17px;
+    letter-spacing: -0.022em;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     transform: scale(1);
+    position: relative;
+    overflow: hidden;
   }
   
   .ios-button:active {
-    transform: scale(0.95);
+    transform: scale(0.97);
   }
   
   .ios-button-primary {
-    background: linear-gradient(135deg, #8BF9F5, #EF476F);
+    background: linear-gradient(135deg, #8BF9F5 0%, #EF476F 100%);
     color: #3A3A3A;
     border: none;
+    box-shadow: 0 4px 24px rgba(139, 249, 245, 0.25);
+  }
+  
+  .ios-button-primary:hover {
+    background: linear-gradient(135deg, #8BF9F5 0%, #EF476F 100%);
+    box-shadow: 0 6px 32px rgba(139, 249, 245, 0.35);
+    transform: translateY(-1px);
   }
   
   .ios-button-secondary {
-    background: rgba(243, 246, 246, 0.1);
+    background: rgba(113, 143, 148, 0.1);
     color: #F3F6F6;
-    border: 1px solid rgba(243, 246, 246, 0.1);
+    border: 1px solid rgba(113, 143, 148, 0.15);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
   }
   
-  /* Custom style cards */
+  .ios-button-secondary:hover {
+    background: rgba(113, 143, 148, 0.15);
+    border-color: rgba(139, 249, 245, 0.2);
+  }
+  
+  /* Apple-Standard Cards */
   .ios-card {
-    background: rgba(243, 246, 246, 0.05);
-    border: 1px solid rgba(243, 246, 246, 0.08);
-    border-radius: 16px;
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: rgba(113, 143, 148, 0.04);
+    border: 1px solid rgba(113, 143, 148, 0.08);
+    border-radius: 20px;
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 2px 8px rgba(58, 58, 58, 0.08);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  
+  .ios-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(58, 58, 58, 0.12);
+    border-color: rgba(139, 249, 245, 0.1);
   }
   
   /* iOS-style elevation */
@@ -194,9 +256,11 @@
   .vocal-visualizer {
     border-radius: 20px;
     background: radial-gradient(circle at center, 
-      rgba(139, 249, 245, 0.1) 0%, 
-      rgba(239, 71, 111, 0.05) 50%, 
+      rgba(139, 249, 245, 0.08) 0%, 
+      rgba(239, 71, 111, 0.04) 50%, 
       transparent 100%);
+    backdrop-filter: blur(40px);
+    -webkit-backdrop-filter: blur(40px);
   }
   
   .floor-indicator {

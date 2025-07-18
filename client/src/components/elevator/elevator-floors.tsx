@@ -14,7 +14,7 @@ const floorData = [
   { floor: 4, name: "Head Voice", description: "Upper register mastery", color: "text-[hsl(258,84%,68%)]", icon: "🔒" },
   { floor: 3, name: "Mixed Voice", description: "Blend chest & head", color: "text-[hsl(195,100%,50%)]", icon: "✓" },
   { floor: 2, name: "Chest Voice", description: "Lower register foundation", color: "text-[hsl(152,100%,50%)]", icon: "✓" },
-  { floor: 1, name: "Vocal Fry", description: "Lowest register", color: "text-gray-400", icon: "✓" },
+  { floor: 1, name: "Vocal Fry", description: "Lowest register", color: "text-[#718F94]", icon: "✓" },
 ];
 
 export default function ElevatorFloors({ floors, selectedFloor, onFloorSelect, currentFloor }: ElevatorFloorsProps) {
@@ -26,7 +26,7 @@ export default function ElevatorFloors({ floors, selectedFloor, onFloorSelect, c
     <div className="relative">
       <Card className="bg-gradient-to-b from-[hsl(0,0%,10.2%)] to-[hsl(0,0%,5.9%)] p-6 min-h-96">
         <div className="text-center mb-4">
-          <span className="text-sm text-gray-400 mono">Current Floor</span>
+          <span className="text-sm text-[#718F94] mono">Current Floor</span>
           <div className="text-3xl font-bold text-[hsl(195,100%,50%)]">{currentFloor}</div>
         </div>
         
@@ -54,7 +54,7 @@ export default function ElevatorFloors({ floors, selectedFloor, onFloorSelect, c
                     <div className={cn("font-semibold", floorInfo.color)}>
                       Floor {floorInfo.floor}: {floorInfo.name}
                     </div>
-                    <div className="text-sm text-gray-400">{floorInfo.description}</div>
+                    <div className="text-sm text-[#718F94]">{floorInfo.description}</div>
                   </div>
                   <div className={cn(
                     "w-8 h-8 rounded-full flex items-center justify-center",

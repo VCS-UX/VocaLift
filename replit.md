@@ -122,20 +122,19 @@ The application architecture supports both development and production environmen
 - **Lesson Viewer**: Dedicated lesson page with video playback, progress tracking, and course navigation
 - **Voice Analysis Enhancement**: Advanced human voice filtering with background noise suppression and vocal range validation (85-1000Hz)
 
-### Color Palette Standardization (Current)
-- **4-Color System**: Successfully implemented strict adherence to the specified color palette:
-  - #396AF1 (Blue) - Primary brand color for interactive elements and highlights
-  - #A665F6 (Purple) - Secondary brand color for accents and special states
-  - #272525 (Dark) - Background and dark UI elements
-  - #EEEFF5 (Light) - Text and light UI elements
-- **Complete Conversion**: Removed all non-conforming colors (red, green, yellow, orange, pink, etc.) from:
-  - Toast notifications (success/error states now use brand colors)
-  - Navigation elements and active states
-  - Audio recording indicators
-  - Progress indicators and transitions
-  - Achievement displays
-  - Mobile navigation components
-  - UI overlay components (dialogs, sheets, drawers)
-  - Gradient backgrounds throughout the app
-- **Maintained Functionality**: All UI states remain clear and functional with the limited palette
-- **Gray Colors**: Retained neutral gray tones for secondary text and descriptions as they complement the brand palette
+### Color Palette Standardization (Updated)
+- **6-Color System**: Successfully transitioned from the 4-color palette to the new 6-color system:
+  - #3A3A3A (Dark gray) - Primary background color
+  - #718F94 (Teal/gray) - Muted tones and secondary text
+  - #8BF9F5 (Cyan) - Primary brand color for interactive elements
+  - #EF476F (Pink/red) - Secondary accent for important actions  
+  - #F3F6F6 (Light gray) - Primary text color
+  - #FFA266 (Orange) - Tertiary accent color
+- **Apple-Standard Implementation**:
+  - Enhanced glassmorphism effects with saturate(180%) blur(24px)
+  - Premium button styling with gradient backgrounds and hover effects
+  - Sophisticated card components with subtle shadows and transitions
+  - Text gradient effects for visual hierarchy
+  - Gradient mesh backgrounds for depth
+- **Complete Color Migration**: Updated all components from the previous 4-color system
+- **Maintained Functionality**: All UI states remain clear with Apple-level polish

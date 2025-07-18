@@ -83,7 +83,7 @@ export default function VocalAnatomyGuide() {
             Anatomical Voice Map
           </h1>
         </div>
-        <p className="ios-body text-gray-400">
+        <p className="ios-body text-[#718F94]">
           Understanding where your voice resonates in your body
         </p>
       </div>
@@ -109,7 +109,7 @@ export default function VocalAnatomyGuide() {
                 className={`p-2 rounded-lg text-xs font-medium transition-all ${
                   selectedRegister === register.name
                     ? 'bg-[#F3F6F6]/20 text-[#F3F6F6]'
-                    : 'bg-[#F3F6F6]/5 text-gray-400 hover:bg-[#F3F6F6]/10'
+                    : 'bg-[#F3F6F6]/5 text-[#718F94] hover:bg-[#F3F6F6]/10'
                 }`}
                 style={{
                   borderColor: selectedRegister === register.name ? register.color : 'transparent',
@@ -143,29 +143,29 @@ export default function VocalAnatomyGuide() {
               />
               <div>
                 <h2 className="sf-pro-display ios-subtitle text-[#F3F6F6]">{register.name} Voice</h2>
-                <p className="text-sm text-gray-400">{register.range}</p>
+                <p className="text-sm text-[#718F94]">{register.range}</p>
               </div>
             </div>
 
             <div className="space-y-3">
               <div className="ios-glass-dark p-4 rounded-xl">
                 <h3 className="font-semibold text-[#F3F6F6] mb-1">Placement</h3>
-                <p className="text-gray-400">{register.placement}</p>
+                <p className="text-[#718F94]">{register.placement}</p>
               </div>
 
               <div className="ios-glass-dark p-4 rounded-xl">
                 <h3 className="font-semibold text-[#F3F6F6] mb-1">Description</h3>
-                <p className="text-gray-400">{register.description}</p>
+                <p className="text-[#718F94]">{register.description}</p>
               </div>
 
               <div className="ios-glass-dark p-4 rounded-xl">
                 <h3 className="font-semibold text-[#F3F6F6] mb-1">Technique</h3>
-                <p className="text-gray-400">{register.technique}</p>
+                <p className="text-[#718F94]">{register.technique}</p>
               </div>
 
               <div className="ios-glass-dark p-4 rounded-xl">
                 <h3 className="font-semibold text-[#F3F6F6] mb-1">Passaggio</h3>
-                <p className="text-gray-400">{register.passaggio}</p>
+                <p className="text-[#718F94]">{register.passaggio}</p>
               </div>
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function VocalAnatomyGuide() {
                 <div className="w-6 h-6 rounded-full bg-gradient-to-br from-[#8BF9F5] to-[#EF476F] flex items-center justify-center flex-shrink-0 mt-0.5">
                   <span className="text-[#F3F6F6] text-xs font-bold">{index + 1}</span>
                 </div>
-                <p className="text-gray-400 text-sm">{tip}</p>
+                <p className="text-[#718F94] text-sm">{tip}</p>
               </div>
             ))}
           </div>
@@ -208,7 +208,7 @@ export default function VocalAnatomyGuide() {
         <div className="space-y-3">
           <Card className="ios-glass-dark p-4">
             <h3 className="font-semibold text-[#F3F6F6] mb-2">Daily Placement Exercise</h3>
-            <ol className="text-gray-400 text-sm space-y-2">
+            <ol className="text-[#718F94] text-sm space-y-2">
               <li>1. Start in chest voice (hand on chest)</li>
               <li>2. Slowly glide up to mixed voice (feel nasal buzz)</li>
               <li>3. Continue to head voice (sensation at back of head)</li>
@@ -219,7 +219,7 @@ export default function VocalAnatomyGuide() {
 
           <Card className="ios-glass-dark p-4">
             <h3 className="font-semibold text-[#F3F6F6] mb-2">Passaggio Smoothing</h3>
-            <ol className="text-gray-400 text-sm space-y-2">
+            <ol className="text-[#718F94] text-sm space-y-2">
               <li>1. Identify your personal passaggio points</li>
               <li>2. Practice 5-note scales crossing these zones</li>
               <li>3. Use "ng" or "mm" sounds for smoother transitions</li>

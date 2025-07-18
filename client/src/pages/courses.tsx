@@ -72,10 +72,10 @@ export default function Courses() {
                     <Badge className={`text-xs px-2 py-1 rounded-full ${getLevelColor(course.level)}`}>
                       {course.level}
                     </Badge>
-                    <span className="text-xs text-gray-400 mono">{course.lessonCount} lessons</span>
+                    <span className="text-xs text-[#718F94] mono">{course.lessonCount} lessons</span>
                   </div>
                   <h3 className="font-semibold text-lg mb-2">{course.title}</h3>
-                  <p className="text-gray-400 text-sm mb-4">{course.description}</p>
+                  <p className="text-[#718F94] text-sm mb-4">{course.description}</p>
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center space-x-2">
                       <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)]"></div>
@@ -108,14 +108,14 @@ export default function Courses() {
                       <h4 className="font-semibold mb-3">Course Content</h4>
                       <div className="space-y-2">
                         {lessons?.map((lesson) => (
-                          <div key={lesson.id} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg hover:bg-gray-700/50 transition-colors">
+                          <div key={lesson.id} className="flex items-center justify-between p-3 bg-[#3A3A3A]/50 rounded-lg hover:bg-gray-700/50 transition-colors">
                             <div className="flex items-center space-x-3">
                               <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] flex items-center justify-center">
                                 <span className="text-xs font-bold text-[#F3F6F6]">{lesson.orderIndex}</span>
                               </div>
                               <div>
                                 <p className="font-medium text-sm">{lesson.title}</p>
-                                <p className="text-xs text-gray-400">{lesson.description}</p>
+                                <p className="text-xs text-[#718F94]">{lesson.description}</p>
                               </div>
                             </div>
                             <Button 

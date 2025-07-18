@@ -36,7 +36,7 @@ export default function StabilityHeatmap() {
     <Card className="bg-[hsl(0,0%,10.2%)] rounded-lg p-4 h-64">
       <div className="flex items-center justify-between mb-4">
         <h4 className="text-sm font-medium text-gray-300">Daily Practice Sessions</h4>
-        <div className="flex items-center space-x-2 text-xs text-gray-400">
+        <div className="flex items-center space-x-2 text-xs text-[#718F94]">
           <span>Less</span>
           <div className="flex space-x-1">
             <div className="w-2 h-2 bg-gray-700 rounded-sm"></div>
@@ -51,7 +51,7 @@ export default function StabilityHeatmap() {
       <div className="grid grid-cols-7 gap-1 h-40">
         {heatmapData.map((dayData, dayIndex) => (
           <div key={dayIndex} className="flex flex-col h-full">
-            <div className="text-xs text-gray-400 text-center mb-2">
+            <div className="text-xs text-[#718F94] text-center mb-2">
               {days[dayIndex]}
             </div>
             <div className="flex-1 grid grid-rows-8 gap-1">
