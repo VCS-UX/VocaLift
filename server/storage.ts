@@ -530,6 +530,23 @@ export class DatabaseStorage implements IStorage {
     return lesson;
   }
 
+  async updateLesson(id: number, updates: Partial<InsertLesson>): Promise<Lesson> {
+    const [lesson] = await db
+      .update(lessons)
+      .set(updates)
+      .where(eq(lessons.id, id))
+      .returning();
+    if (!lesson) throw new Error('Lesson not found');
+    return lesson;
+  }
+
+  async deleteLesson(id: number): Promise<void> {
+    const result = await db
+      .delete(lessons)
+      .where(eq(lessons.id, id));
+    if (result.rowCount === 0) throw new Error('Lesson not found');
+  }
+
   async getUserProgress(userId: number): Promise<UserProgress[]> {
     return await db
       .select()

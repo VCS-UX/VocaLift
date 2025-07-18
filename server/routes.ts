@@ -100,11 +100,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const id = parseInt(req.params.id);
     const updates = req.body;
     
+    console.log("Updating lesson with id:", id);
+    console.log("Updates received:", updates);
+    
     try {
       const updatedLesson = await storage.updateLesson(id, updates);
       res.json(updatedLesson);
     } catch (error) {
-      res.status(500).json({ message: "Failed to update lesson" });
+      console.error("Error updating lesson:", error);
+      res.status(500).json({ message: "Failed to update lesson", error: error.message });
     }
   });
 
