@@ -245,8 +245,8 @@ export default function Home() {
       {/* Welcome Section */}
       <div className="ios-card p-6 text-center">
         <div className="flex items-center justify-center mb-4">
-          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center">
-            <Mic className="w-8 h-8 text-white" />
+          <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#396AF1] to-[#A665F6] flex items-center justify-center">
+            <Mic className="w-8 h-8 text-[#EEEFF5]" />
           </div>
         </div>
         <h1 className="sf-pro-display ios-title text-white mb-2">
@@ -259,11 +259,11 @@ export default function Home() {
         {/* Quick Stats */}
         <div className="grid grid-cols-3 gap-4 mb-6">
           <div className="ios-glass-dark p-4 rounded-xl">
-            <div className="text-2xl font-bold text-blue-500">{user?.totalScore || 0}</div>
+            <div className="text-2xl font-bold text-[#396AF1]">{user?.totalScore || 0}</div>
             <div className="text-sm text-gray-400">Total Score</div>
           </div>
           <div className="ios-glass-dark p-4 rounded-xl">
-            <div className="text-2xl font-bold text-purple-500">{user?.currentFloor || 3}</div>
+            <div className="text-2xl font-bold text-[#A665F6]">{user?.currentFloor || 3}</div>
             <div className="text-sm text-gray-400">Current Floor</div>
           </div>
           <div className="ios-glass-dark p-4 rounded-xl">
