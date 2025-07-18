@@ -125,7 +125,7 @@ export default function Admin() {
             <CardTitle className="text-xl">Course Management</CardTitle>
             <Button 
               onClick={() => setShowAddCourse(true)}
-              className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80"
+              className="bg-gradient-to-r from-[#396AF1] to-[#A665F6] hover:opacity-90"
             >
               <Plus className="w-4 h-4 mr-2" />
               Add Course
@@ -216,11 +216,12 @@ export default function Admin() {
                     <div className="flex gap-2">
                       <Button
                         size="sm"
-                        variant="outline"
-                        onClick={() => setSelectedCourse(course.id)}
+                        variant={selectedCourse === course.id ? "default" : "outline"}
+                        onClick={() => setSelectedCourse(selectedCourse === course.id ? null : course.id)}
+                        className={selectedCourse === course.id ? "bg-gradient-to-r from-[#396AF1] to-[#A665F6]" : ""}
                       >
                         <Video className="w-4 h-4 mr-2" />
-                        Manage Lessons
+                        {selectedCourse === course.id ? "Hide Lessons" : "Manage Lessons"}
                       </Button>
                     </div>
                   </div>
@@ -241,7 +242,7 @@ export default function Admin() {
               </CardTitle>
               <Button 
                 onClick={() => setShowAddLesson(true)}
-                className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80"
+                className="bg-gradient-to-r from-[#396AF1] to-[#A665F6] hover:opacity-90"
               >
                 <Plus className="w-4 h-4 mr-2" />
                 Add Lesson
@@ -250,7 +251,7 @@ export default function Admin() {
           </CardHeader>
           <CardContent>
             {showAddLesson && (
-              <Card className="mb-6 border-[hsl(195,100%,50%)]/20">
+              <Card className="mb-6 border border-[#396AF1]/20 bg-[#272525]/50">
                 <CardHeader>
                   <CardTitle className="text-lg">Add New Lesson</CardTitle>
                 </CardHeader>
