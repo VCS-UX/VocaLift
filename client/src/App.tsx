@@ -7,7 +7,6 @@ import MobileNavigation from "@/components/layout/mobile-navigation";
 import Home from "@/pages/home";
 import Dashboard from "@/pages/dashboard";
 import Courses from "@/pages/courses";
-import Analytics from "@/pages/analytics";
 import VocalAnatomyGuide from "@/pages/vocal-anatomy-guide";
 import Admin from "@/pages/admin";
 import Lesson from "@/pages/lesson";
@@ -23,7 +22,6 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/courses" component={Courses} />
-          <Route path="/analytics" component={Analytics} />
           <Route path="/vocal-anatomy" component={VocalAnatomyGuide} />
           <Route path="/community" component={Community} />
           <Route path="/admin" component={Admin} />

@@ -58,7 +58,7 @@ export default function AdminDashboard() {
   // Mutations
   const updateReportMutation = useMutation({
     mutationFn: async ({ reportId, status }: { reportId: number; status: string }) => 
-      apiRequest(`/api/admin/reports/${reportId}`, "PATCH", { status, resolvedBy: 1 }),
+      apiRequest("PATCH", `/api/admin/reports/${reportId}`, { status, resolvedBy: 1 }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/reports"] });
       toast({ title: "Report updated successfully" });
@@ -67,7 +67,7 @@ export default function AdminDashboard() {
 
   const banUserMutation = useMutation({
     mutationFn: async ({ userId, reason, duration }: { userId: number; reason: string; duration?: number }) =>
-      apiRequest(`/api/admin/users/${userId}/ban`, "POST", { reason, duration }),
+      apiRequest("POST", `/api/admin/users/${userId}/ban`, { reason, duration }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats/users"] });
       toast({ title: "User banned successfully" });
@@ -76,7 +76,7 @@ export default function AdminDashboard() {
 
   const unbanUserMutation = useMutation({
     mutationFn: async (userId: number) =>
-      apiRequest(`/api/admin/users/${userId}/unban`, "POST"),
+      apiRequest("POST", `/api/admin/users/${userId}/unban`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/stats/users"] });
       toast({ title: "User unbanned successfully" });
@@ -85,7 +85,7 @@ export default function AdminDashboard() {
 
   const deletePostMutation = useMutation({
     mutationFn: async (postId: number) =>
-      apiRequest(`/api/admin/posts/${postId}`, "DELETE"),
+      apiRequest("DELETE", `/api/admin/posts/${postId}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/reports"] });
       toast({ title: "Post deleted successfully" });
@@ -94,7 +94,7 @@ export default function AdminDashboard() {
 
   const createAnnouncementMutation = useMutation({
     mutationFn: async (data: typeof announcementForm) =>
-      apiRequest("/api/admin/announcements", "POST", { ...data, authorId: 1, isActive: true }),
+      apiRequest("POST", "/api/admin/announcements", { ...data, authorId: 1, isActive: true }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/announcements"] });
       toast({ title: "Announcement created successfully" });
@@ -104,7 +104,7 @@ export default function AdminDashboard() {
 
   const promoteUserMutation = useMutation({
     mutationFn: async (userId: number) =>
-      apiRequest(`/api/admin/users/${userId}/promote`, "POST"),
+      apiRequest("POST", `/api/admin/users/${userId}/promote`),
     onSuccess: () => {
       toast({ title: "User promoted to moderator" });
     }
@@ -112,7 +112,7 @@ export default function AdminDashboard() {
 
   const demoteUserMutation = useMutation({
     mutationFn: async (userId: number) =>
-      apiRequest(`/api/admin/users/${userId}/demote`, "POST"),
+      apiRequest("POST", `/api/admin/users/${userId}/demote`),
     onSuccess: () => {
       toast({ title: "User demoted from moderator" });
     }

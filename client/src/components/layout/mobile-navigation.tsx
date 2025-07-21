@@ -31,15 +31,9 @@ const navigationItems: NavigationItem[] = [
   },
   {
     id: "dashboard",
-    label: "Progress",
+    label: "Dashboard",
     icon: <BarChart3 className="w-5 h-5" />,
     path: "/dashboard",
-  },
-  {
-    id: "analytics",
-    label: "Analytics",
-    icon: <BarChart3 className="w-5 h-5" />,
-    path: "/analytics",
   },
 ];
 
