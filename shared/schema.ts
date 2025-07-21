@@ -206,6 +206,7 @@ export const groups = pgTable("groups", {
   creatorId: integer("creator_id").notNull().references(() => users.id),
   isPrivate: boolean("is_private").default(false),
   maxMembers: integer("max_members").default(100),
+  memberCount: integer("member_count").default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -227,6 +228,8 @@ export const posts = pgTable("posts", {
   mediaType: text("media_type"), // image, video, audio
   sessionId: integer("session_id").references(() => sessions.id),
   likes: integer("likes").default(0),
+  likesCount: integer("likes_count").default(0),
+  commentsCount: integer("comments_count").default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -255,6 +258,7 @@ export const challenges = pgTable("challenges", {
   targetMetric: text("target_metric").notNull(), // pitch_accuracy, practice_time, floor_progress
   targetValue: integer("target_value").notNull(),
   rewardPoints: integer("reward_points").default(100),
+  participantCount: integer("participant_count").default(0),
   startDate: timestamp("start_date").notNull(),
   endDate: timestamp("end_date").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -276,6 +280,7 @@ export const badges = pgTable("badges", {
   name: text("name").notNull(),
   description: text("description").notNull(),
   imageUrl: text("image_url"),
+  iconUrl: text("icon_url"),
   category: text("category").notNull(), // practice, social, achievement, special
   requirement: text("requirement").notNull(),
   points: integer("points").default(50),
@@ -301,15 +306,13 @@ export const streaks = pgTable("streaks", {
 // Community Insert Schemas
 export const insertGroupSchema = createInsertSchema(groups).omit({
   id: true,
-  memberCount: true,
   createdAt: true,
 });
 
 export const insertPostSchema = createInsertSchema(posts).omit({
   id: true,
-  likesCount: true,
-  commentsCount: true,
   createdAt: true,
+  updatedAt: true,
 });
 
 export const insertCommentSchema = createInsertSchema(comments).omit({
@@ -319,7 +322,35 @@ export const insertCommentSchema = createInsertSchema(comments).omit({
 
 export const insertChallengeSchema = createInsertSchema(challenges).omit({
   id: true,
-  participantCount: true,
+  createdAt: true,
+});
+
+export const insertGroupMemberSchema = createInsertSchema(groupMembers).omit({
+  id: true,
+  joinedAt: true,
+});
+
+export const insertChallengeParticipantSchema = createInsertSchema(challengeParticipants).omit({
+  id: true,
+  joinedAt: true,
+});
+
+export const insertBadgeSchema = createInsertSchema(badges).omit({
+  id: true,
+});
+
+export const insertUserBadgeSchema = createInsertSchema(userBadges).omit({
+  id: true,
+  earnedAt: true,
+});
+
+export const insertStreakSchema = createInsertSchema(streaks).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export const insertPostLikeSchema = createInsertSchema(postLikes).omit({
+  id: true,
   createdAt: true,
 });
 
@@ -402,22 +433,22 @@ export type InsertVideoAnalysis = z.infer<typeof insertVideoAnalysisSchema>;
 
 // Community Types
 export type Group = typeof groups.$inferSelect;
-export type InsertGroup = typeof groups.$inferInsert;
+export type InsertGroup = z.infer<typeof insertGroupSchema>;
 export type GroupMember = typeof groupMembers.$inferSelect;
-export type InsertGroupMember = typeof groupMembers.$inferInsert;
+export type InsertGroupMember = z.infer<typeof insertGroupMemberSchema>;
 export type Post = typeof posts.$inferSelect;
-export type InsertPost = typeof posts.$inferInsert;
+export type InsertPost = z.infer<typeof insertPostSchema>;
 export type PostLike = typeof postLikes.$inferSelect;
-export type InsertPostLike = typeof postLikes.$inferInsert;
+export type InsertPostLike = z.infer<typeof insertPostLikeSchema>;
 export type Comment = typeof comments.$inferSelect;
-export type InsertComment = typeof comments.$inferInsert;
+export type InsertComment = z.infer<typeof insertCommentSchema>;
 export type Challenge = typeof challenges.$inferSelect;
-export type InsertChallenge = typeof challenges.$inferInsert;
+export type InsertChallenge = z.infer<typeof insertChallengeSchema>;
 export type ChallengeParticipant = typeof challengeParticipants.$inferSelect;
-export type InsertChallengeParticipant = typeof challengeParticipants.$inferInsert;
+export type InsertChallengeParticipant = z.infer<typeof insertChallengeParticipantSchema>;
 export type Badge = typeof badges.$inferSelect;
-export type InsertBadge = typeof badges.$inferInsert;
+export type InsertBadge = z.infer<typeof insertBadgeSchema>;
 export type UserBadge = typeof userBadges.$inferSelect;
-export type InsertUserBadge = typeof userBadges.$inferInsert;
+export type InsertUserBadge = z.infer<typeof insertUserBadgeSchema>;
 export type Streak = typeof streaks.$inferSelect;
-export type InsertStreak = typeof streaks.$inferInsert;
+export type InsertStreak = z.infer<typeof insertStreakSchema>;

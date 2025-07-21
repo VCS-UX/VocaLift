@@ -13,7 +13,7 @@ import {
   type Streak, type InsertStreak
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, count, avg, sum } from "drizzle-orm";
+import { eq, and, desc, count, avg, sum, sql } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -236,32 +236,40 @@ export class MemStorage implements IStorage {
         id: 1,
         name: "First Note",
         description: "Complete your first vocal exercise",
+        imageUrl: "/assets/badge-first-note.svg",
         iconUrl: "/assets/badge-first-note.svg",
         category: "beginner",
+        requirement: "Complete 1 vocal exercise",
         points: 10,
       },
       {
         id: 2,
         name: "Pitch Perfect",
         description: "Achieve 95% accuracy in pitch matching",
+        imageUrl: "/assets/badge-pitch-perfect.svg",
         iconUrl: "/assets/badge-pitch-perfect.svg",
         category: "skill",
+        requirement: "Achieve 95% pitch accuracy",
         points: 50,
       },
       {
         id: 3,
         name: "Streak Master",
         description: "Practice for 30 days in a row",
+        imageUrl: "/assets/badge-streak-master.svg",
         iconUrl: "/assets/badge-streak-master.svg",
         category: "dedication",
+        requirement: "30-day practice streak",
         points: 100,
       },
       {
         id: 4,
         name: "Floor Climber",
         description: "Unlock all 5 vocal floors",
+        imageUrl: "/assets/badge-floor-climber.svg",
         iconUrl: "/assets/badge-floor-climber.svg",
         category: "achievement",
+        requirement: "Unlock all floors",
         points: 200,
       },
     ];
@@ -278,9 +286,9 @@ export class MemStorage implements IStorage {
         name: "Beginners Unite",
         description: "A supportive community for vocal beginners",
         imageUrl: "/assets/group-beginners.svg",
-        category: "skill-level",
+        creatorId: 1,
         isPrivate: false,
-        createdBy: 1,
+        maxMembers: 100,
         memberCount: 45,
         createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // 30 days ago
       },
@@ -289,9 +297,9 @@ export class MemStorage implements IStorage {
         name: "Mixed Voice Masters",
         description: "Advanced techniques for mastering mixed voice",
         imageUrl: "/assets/group-mixed-voice.svg",
-        category: "technique",
+        creatorId: 999,
         isPrivate: false,
-        createdBy: 999,
+        maxMembers: 100,
         memberCount: 23,
         createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000), // 15 days ago
       },
@@ -300,9 +308,9 @@ export class MemStorage implements IStorage {
         name: "Daily Practice Club",
         description: "Stay motivated with daily practice challenges",
         imageUrl: "/assets/group-daily-practice.svg",
-        category: "practice",
+        creatorId: 998,
         isPrivate: false,
-        createdBy: 998,
+        maxMembers: 100,
         memberCount: 67,
         createdAt: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000), // 45 days ago
       },
@@ -1179,7 +1187,7 @@ export class DatabaseStorage implements IStorage {
     // Add creator as member
     await db.insert(groupMembers).values({
       groupId: group.id,
-      userId: insertGroup.createdBy,
+      userId: insertGroup.creatorId,
       role: 'admin',
     });
     
@@ -1195,7 +1203,7 @@ export class DatabaseStorage implements IStorage {
     
     // Update member count
     await db.update(groups)
-      .set({ memberCount: groups.memberCount + 1 })
+      .set({ memberCount: sql`${groups.memberCount} + 1` })
       .where(eq(groups.id, groupId));
     
     return member;
@@ -1210,7 +1218,7 @@ export class DatabaseStorage implements IStorage {
     
     // Update member count
     await db.update(groups)
-      .set({ memberCount: groups.memberCount - 1 })
+      .set({ memberCount: sql`${groups.memberCount} - 1` })
       .where(eq(groups.id, groupId));
   }
   
