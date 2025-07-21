@@ -152,6 +152,8 @@ export class MemStorage implements IStorage {
   private currentCommentId = 1;
   private currentChallengeId = 1;
   private currentBadgeId = 1;
+  private currentUserBadgeId = 1;
+  private currentStreakId = 1;
 
   constructor() {
     this.seedData();
@@ -330,6 +332,7 @@ export class MemStorage implements IStorage {
         title: "30-Day Vocal Journey",
         description: "Practice every day for 30 days and unlock exclusive content",
         type: "streak",
+        targetMetric: "practice_time",
         targetValue: 30,
         rewardPoints: 500,
         startDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000), // Started 10 days ago
@@ -342,6 +345,7 @@ export class MemStorage implements IStorage {
         title: "Pitch Accuracy Challenge",
         description: "Achieve 90% or higher pitch accuracy in 10 different exercises",
         type: "accuracy",
+        targetMetric: "pitch_accuracy",
         targetValue: 10,
         rewardPoints: 300,
         startDate: new Date(),
@@ -828,9 +832,10 @@ export class MemStorage implements IStorage {
   
   async awardBadge(userId: number, badgeId: number): Promise<UserBadge> {
     const userBadge: UserBadge = {
+      id: this.currentUserBadgeId++,
       userId,
       badgeId,
-      awardedAt: new Date(),
+      earnedAt: new Date(),
     };
     this.userBadges.set(`${userId}-${badgeId}`, userBadge);
     return userBadge;
@@ -846,7 +851,7 @@ export class MemStorage implements IStorage {
     today.setHours(0, 0, 0, 0);
     
     if (existingStreak) {
-      const lastPractice = new Date(existingStreak.lastPracticeDate);
+      const lastPractice = existingStreak.lastPracticeDate ? new Date(existingStreak.lastPracticeDate) : today;
       lastPractice.setHours(0, 0, 0, 0);
       
       const dayDiff = Math.floor((today.getTime() - lastPractice.getTime()) / (1000 * 60 * 60 * 24));
@@ -856,23 +861,25 @@ export class MemStorage implements IStorage {
         return existingStreak;
       } else if (dayDiff === 1) {
         // Practiced yesterday, continue streak
-        existingStreak.currentStreak++;
-        existingStreak.longestStreak = Math.max(existingStreak.longestStreak, existingStreak.currentStreak);
-        existingStreak.lastPracticeDate = new Date();
+        existingStreak.currentStreak = (existingStreak.currentStreak || 0) + 1;
+        existingStreak.longestStreak = Math.max(existingStreak.longestStreak || 0, existingStreak.currentStreak);
+        existingStreak.lastPracticeDate = today.toISOString().split('T')[0];
       } else {
         // Broke streak
         existingStreak.currentStreak = 1;
-        existingStreak.lastPracticeDate = new Date();
+        existingStreak.lastPracticeDate = today.toISOString().split('T')[0];
       }
       
       return existingStreak;
     } else {
       // First practice
       const streak: Streak = {
+        id: this.currentStreakId++,
         userId,
         currentStreak: 1,
         longestStreak: 1,
-        lastPracticeDate: new Date(),
+        lastPracticeDate: today.toISOString().split('T')[0],
+        updatedAt: new Date(),
       };
       this.streaks.set(userId, streak);
       return streak;
@@ -1262,7 +1269,7 @@ export class DatabaseStorage implements IStorage {
   async likePost(postId: number, userId: number): Promise<void> {
     await db.insert(postLikes).values({ postId, userId });
     await db.update(posts)
-      .set({ likesCount: posts.likesCount + 1 })
+      .set({ likesCount: sql`${posts.likesCount} + 1` })
       .where(eq(posts.id, postId));
   }
   
@@ -1273,7 +1280,7 @@ export class DatabaseStorage implements IStorage {
         eq(postLikes.userId, userId)
       ));
     await db.update(posts)
-      .set({ likesCount: posts.likesCount - 1 })
+      .set({ likesCount: sql`${posts.likesCount} - 1` })
       .where(eq(posts.id, postId));
   }
   
@@ -1287,7 +1294,7 @@ export class DatabaseStorage implements IStorage {
     
     // Update comment count
     await db.update(posts)
-      .set({ commentsCount: posts.commentsCount + 1 })
+      .set({ commentsCount: sql`${posts.commentsCount} + 1` })
       .where(eq(posts.id, comment.postId));
     
     return comment;
@@ -1320,7 +1327,7 @@ export class DatabaseStorage implements IStorage {
     
     // Update participant count
     await db.update(challenges)
-      .set({ participantCount: challenges.participantCount + 1 })
+      .set({ participantCount: sql`${challenges.participantCount} + 1` })
       .where(eq(challenges.id, challengeId));
     
     return participant;
@@ -1370,7 +1377,7 @@ export class DatabaseStorage implements IStorage {
     today.setHours(0, 0, 0, 0);
     
     if (existingStreak) {
-      const lastPractice = new Date(existingStreak.lastPracticeDate);
+      const lastPractice = existingStreak.lastPracticeDate ? new Date(existingStreak.lastPracticeDate) : today;
       lastPractice.setHours(0, 0, 0, 0);
       
       const dayDiff = Math.floor((today.getTime() - lastPractice.getTime()) / (1000 * 60 * 60 * 24));
@@ -1382,9 +1389,9 @@ export class DatabaseStorage implements IStorage {
         // Practiced yesterday, continue streak
         const [updatedStreak] = await db.update(streaks)
           .set({
-            currentStreak: existingStreak.currentStreak + 1,
-            longestStreak: Math.max(existingStreak.longestStreak, existingStreak.currentStreak + 1),
-            lastPracticeDate: new Date(),
+            currentStreak: (existingStreak.currentStreak || 0) + 1,
+            longestStreak: Math.max(existingStreak.longestStreak || 0, (existingStreak.currentStreak || 0) + 1),
+            lastPracticeDate: today.toISOString().split('T')[0],
           })
           .where(eq(streaks.userId, userId))
           .returning();
@@ -1394,7 +1401,7 @@ export class DatabaseStorage implements IStorage {
         const [updatedStreak] = await db.update(streaks)
           .set({
             currentStreak: 1,
-            lastPracticeDate: new Date(),
+            lastPracticeDate: today.toISOString().split('T')[0],
           })
           .where(eq(streaks.userId, userId))
           .returning();
@@ -1406,7 +1413,7 @@ export class DatabaseStorage implements IStorage {
         userId,
         currentStreak: 1,
         longestStreak: 1,
-        lastPracticeDate: new Date(),
+        lastPracticeDate: today.toISOString().split('T')[0],
       }).returning();
       return streak;
     }
