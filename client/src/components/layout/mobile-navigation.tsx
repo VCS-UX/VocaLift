@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, BarChart3, BookOpen, User, Mic, Settings } from "lucide-react";
+import { Home, BarChart3, BookOpen, User, Mic, Settings, Users } from "lucide-react";
 
 interface NavigationItem {
   id: string;
@@ -24,6 +24,12 @@ const navigationItems: NavigationItem[] = [
     path: "/courses",
   },
   {
+    id: "community",
+    label: "Community",
+    icon: <Users className="w-5 h-5" />,
+    path: "/community",
+  },
+  {
     id: "dashboard",
     label: "Progress",
     icon: <BarChart3 className="w-5 h-5" />,
@@ -34,12 +40,6 @@ const navigationItems: NavigationItem[] = [
     label: "Analytics",
     icon: <BarChart3 className="w-5 h-5" />,
     path: "/analytics",
-  },
-  {
-    id: "profile",
-    label: "Profile",
-    icon: <User className="w-5 h-5" />,
-    path: "/profile",
   },
 ];
 

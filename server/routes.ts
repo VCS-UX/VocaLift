@@ -2,7 +2,10 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { storage } from "./storage";
-import { insertSessionSchema, insertVideoAnalysisSchema, insertCourseSchema, insertLessonSchema } from "@shared/schema";
+import { 
+  insertSessionSchema, insertVideoAnalysisSchema, insertCourseSchema, insertLessonSchema,
+  insertGroupSchema, insertPostSchema, insertCommentSchema, insertChallengeSchema
+} from "@shared/schema";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // User routes
@@ -223,6 +226,232 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const limit = parseInt(req.query.limit as string) || 10;
     const leaderboard = await storage.getLeaderboard(limit);
     res.json(leaderboard);
+  });
+  
+  // Community - Groups routes
+  app.get("/api/groups", async (req, res) => {
+    const groups = await storage.getGroups();
+    res.json(groups);
+  });
+  
+  app.get("/api/groups/:id", async (req, res) => {
+    const id = parseInt(req.params.id);
+    const group = await storage.getGroup(id);
+    if (!group) {
+      return res.status(404).json({ message: "Group not found" });
+    }
+    res.json(group);
+  });
+  
+  app.post("/api/groups", async (req, res) => {
+    try {
+      const groupData = insertGroupSchema.parse(req.body);
+      const group = await storage.createGroup(groupData);
+      res.json(group);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid group data" });
+    }
+  });
+  
+  app.post("/api/groups/:id/join", async (req, res) => {
+    const groupId = parseInt(req.params.id);
+    const { userId } = req.body;
+    try {
+      const member = await storage.joinGroup(groupId, userId);
+      res.json(member);
+    } catch (error) {
+      res.status(400).json({ message: "Failed to join group" });
+    }
+  });
+  
+  app.post("/api/groups/:id/leave", async (req, res) => {
+    const groupId = parseInt(req.params.id);
+    const { userId } = req.body;
+    try {
+      await storage.leaveGroup(groupId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(400).json({ message: "Failed to leave group" });
+    }
+  });
+  
+  app.get("/api/groups/:id/members", async (req, res) => {
+    const groupId = parseInt(req.params.id);
+    const members = await storage.getGroupMembers(groupId);
+    res.json(members);
+  });
+  
+  app.get("/api/users/:userId/groups", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const groups = await storage.getUserGroups(userId);
+    res.json(groups);
+  });
+  
+  // Community - Posts routes
+  app.get("/api/posts", async (req, res) => {
+    const groupId = req.query.groupId ? parseInt(req.query.groupId as string) : undefined;
+    const posts = await storage.getPosts(groupId);
+    res.json(posts);
+  });
+  
+  app.get("/api/posts/:id", async (req, res) => {
+    const id = parseInt(req.params.id);
+    const post = await storage.getPost(id);
+    if (!post) {
+      return res.status(404).json({ message: "Post not found" });
+    }
+    res.json(post);
+  });
+  
+  app.post("/api/posts", async (req, res) => {
+    try {
+      const postData = insertPostSchema.parse(req.body);
+      const post = await storage.createPost(postData);
+      res.json(post);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid post data" });
+    }
+  });
+  
+  app.delete("/api/posts/:id", async (req, res) => {
+    const id = parseInt(req.params.id);
+    try {
+      await storage.deletePost(id);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(400).json({ message: "Failed to delete post" });
+    }
+  });
+  
+  app.post("/api/posts/:id/like", async (req, res) => {
+    const postId = parseInt(req.params.id);
+    const { userId } = req.body;
+    try {
+      await storage.likePost(postId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(400).json({ message: "Failed to like post" });
+    }
+  });
+  
+  app.post("/api/posts/:id/unlike", async (req, res) => {
+    const postId = parseInt(req.params.id);
+    const { userId } = req.body;
+    try {
+      await storage.unlikePost(postId, userId);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(400).json({ message: "Failed to unlike post" });
+    }
+  });
+  
+  // Community - Comments routes
+  app.get("/api/posts/:postId/comments", async (req, res) => {
+    const postId = parseInt(req.params.postId);
+    const comments = await storage.getComments(postId);
+    res.json(comments);
+  });
+  
+  app.post("/api/comments", async (req, res) => {
+    try {
+      const commentData = insertCommentSchema.parse(req.body);
+      const comment = await storage.createComment(commentData);
+      res.json(comment);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid comment data" });
+    }
+  });
+  
+  // Challenges routes
+  app.get("/api/challenges", async (req, res) => {
+    const challenges = await storage.getActiveChallenges();
+    res.json(challenges);
+  });
+  
+  app.get("/api/challenges/:id", async (req, res) => {
+    const id = parseInt(req.params.id);
+    const challenge = await storage.getChallenge(id);
+    if (!challenge) {
+      return res.status(404).json({ message: "Challenge not found" });
+    }
+    res.json(challenge);
+  });
+  
+  app.post("/api/challenges", async (req, res) => {
+    try {
+      const challengeData = insertChallengeSchema.parse(req.body);
+      const challenge = await storage.createChallenge(challengeData);
+      res.json(challenge);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid challenge data" });
+    }
+  });
+  
+  app.post("/api/challenges/:id/join", async (req, res) => {
+    const challengeId = parseInt(req.params.id);
+    const { userId } = req.body;
+    try {
+      const participant = await storage.joinChallenge(challengeId, userId);
+      res.json(participant);
+    } catch (error) {
+      res.status(400).json({ message: "Failed to join challenge" });
+    }
+  });
+  
+  app.patch("/api/challenges/:id/progress", async (req, res) => {
+    const challengeId = parseInt(req.params.id);
+    const { userId, progress } = req.body;
+    try {
+      await storage.updateChallengeProgress(challengeId, userId, progress);
+      res.json({ success: true });
+    } catch (error) {
+      res.status(400).json({ message: "Failed to update challenge progress" });
+    }
+  });
+  
+  app.get("/api/users/:userId/challenges", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const challenges = await storage.getUserChallenges(userId);
+    res.json(challenges);
+  });
+  
+  // Badges & Gamification routes
+  app.get("/api/badges", async (req, res) => {
+    const badges = await storage.getBadges();
+    res.json(badges);
+  });
+  
+  app.get("/api/users/:userId/badges", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const badges = await storage.getUserBadges(userId);
+    res.json(badges);
+  });
+  
+  app.post("/api/users/:userId/badges/:badgeId", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const badgeId = parseInt(req.params.badgeId);
+    try {
+      const userBadge = await storage.awardBadge(userId, badgeId);
+      res.json(userBadge);
+    } catch (error) {
+      res.status(400).json({ message: "Failed to award badge" });
+    }
+  });
+  
+  app.get("/api/users/:userId/streak", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const streak = await storage.getUserStreak(userId);
+    res.json(streak || { userId, currentStreak: 0, longestStreak: 0, lastPracticeDate: null });
+  });
+  
+  app.post("/api/users/:userId/streak", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    try {
+      const streak = await storage.updateStreak(userId);
+      res.json(streak);
+    } catch (error) {
+      res.status(400).json({ message: "Failed to update streak" });
+    }
   });
 
   const httpServer = createServer(app);

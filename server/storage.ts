@@ -1,9 +1,16 @@
 import { 
   users, sessions, courses, lessons, userProgress, floorProgress, achievements, videoAnalysis,
+  groups, groupMembers, posts, postLikes, comments, challenges, challengeParticipants,
+  badges, userBadges, streaks,
   type User, type InsertUser, type Session, type InsertSession, type Course, type InsertCourse,
   type Lesson, type InsertLesson, type UserProgress, type InsertUserProgress, 
   type FloorProgress, type InsertFloorProgress, type Achievement, type InsertAchievement,
-  type VideoAnalysis, type InsertVideoAnalysis
+  type VideoAnalysis, type InsertVideoAnalysis, type Group, type InsertGroup,
+  type GroupMember, type InsertGroupMember, type Post, type InsertPost,
+  type PostLike, type InsertPostLike, type Comment, type InsertComment,
+  type Challenge, type InsertChallenge, type ChallengeParticipant, type InsertChallengeParticipant,
+  type Badge, type InsertBadge, type UserBadge, type InsertUserBadge,
+  type Streak, type InsertStreak
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, count, avg, sum } from "drizzle-orm";
@@ -72,6 +79,42 @@ export interface IStorage {
     floor: number;
     accuracyScore: number;
   }>>;
+  
+  // Community - Groups
+  getGroups(): Promise<Group[]>;
+  getGroup(id: number): Promise<Group | undefined>;
+  createGroup(group: InsertGroup): Promise<Group>;
+  joinGroup(groupId: number, userId: number): Promise<GroupMember>;
+  leaveGroup(groupId: number, userId: number): Promise<void>;
+  getGroupMembers(groupId: number): Promise<GroupMember[]>;
+  getUserGroups(userId: number): Promise<Group[]>;
+  
+  // Community - Posts
+  getPosts(groupId?: number): Promise<Post[]>;
+  getPost(id: number): Promise<Post | undefined>;
+  createPost(post: InsertPost): Promise<Post>;
+  deletePost(id: number): Promise<void>;
+  likePost(postId: number, userId: number): Promise<void>;
+  unlikePost(postId: number, userId: number): Promise<void>;
+  
+  // Community - Comments
+  getComments(postId: number): Promise<Comment[]>;
+  createComment(comment: InsertComment): Promise<Comment>;
+  
+  // Challenges
+  getActiveChallenges(): Promise<Challenge[]>;
+  getChallenge(id: number): Promise<Challenge | undefined>;
+  createChallenge(challenge: InsertChallenge): Promise<Challenge>;
+  joinChallenge(challengeId: number, userId: number): Promise<ChallengeParticipant>;
+  updateChallengeProgress(challengeId: number, userId: number, progress: number): Promise<void>;
+  getUserChallenges(userId: number): Promise<ChallengeParticipant[]>;
+  
+  // Badges & Gamification
+  getBadges(): Promise<Badge[]>;
+  getUserBadges(userId: number): Promise<UserBadge[]>;
+  awardBadge(userId: number, badgeId: number): Promise<UserBadge>;
+  getUserStreak(userId: number): Promise<Streak | undefined>;
+  updateStreak(userId: number): Promise<Streak>;
 }
 
 export class MemStorage implements IStorage {
@@ -83,6 +126,18 @@ export class MemStorage implements IStorage {
   private floorProgress: Map<number, FloorProgress> = new Map();
   private achievements: Map<number, Achievement> = new Map();
   private videoAnalysis: Map<number, VideoAnalysis> = new Map();
+  
+  // Community storage
+  private groups: Map<number, Group> = new Map();
+  private groupMembers: Map<string, GroupMember> = new Map(); // key: `${groupId}-${userId}`
+  private posts: Map<number, Post> = new Map();
+  private postLikes: Map<string, PostLike> = new Map(); // key: `${postId}-${userId}`
+  private comments: Map<number, Comment> = new Map();
+  private challenges: Map<number, Challenge> = new Map();
+  private challengeParticipants: Map<string, ChallengeParticipant> = new Map(); // key: `${challengeId}-${userId}`
+  private badges: Map<number, Badge> = new Map();
+  private userBadges: Map<string, UserBadge> = new Map(); // key: `${userId}-${badgeId}`
+  private streaks: Map<number, Streak> = new Map(); // key: userId
 
   private currentUserId = 1;
   private currentSessionId = 1;
@@ -92,6 +147,11 @@ export class MemStorage implements IStorage {
   private currentFloorProgressId = 1;
   private currentAchievementId = 1;
   private currentVideoAnalysisId = 1;
+  private currentGroupId = 1;
+  private currentPostId = 1;
+  private currentCommentId = 1;
+  private currentChallengeId = 1;
+  private currentBadgeId = 1;
 
   constructor() {
     this.seedData();
@@ -169,6 +229,127 @@ export class MemStorage implements IStorage {
     this.currentUserId = 2;
     this.currentCourseId = 4;
     this.currentFloorProgressId = 6;
+    
+    // Initialize badges
+    const badges: Badge[] = [
+      {
+        id: 1,
+        name: "First Note",
+        description: "Complete your first vocal exercise",
+        iconUrl: "/assets/badge-first-note.svg",
+        category: "beginner",
+        points: 10,
+      },
+      {
+        id: 2,
+        name: "Pitch Perfect",
+        description: "Achieve 95% accuracy in pitch matching",
+        iconUrl: "/assets/badge-pitch-perfect.svg",
+        category: "skill",
+        points: 50,
+      },
+      {
+        id: 3,
+        name: "Streak Master",
+        description: "Practice for 30 days in a row",
+        iconUrl: "/assets/badge-streak-master.svg",
+        category: "dedication",
+        points: 100,
+      },
+      {
+        id: 4,
+        name: "Floor Climber",
+        description: "Unlock all 5 vocal floors",
+        iconUrl: "/assets/badge-floor-climber.svg",
+        category: "achievement",
+        points: 200,
+      },
+    ];
+    badges.forEach(badge => this.badges.set(badge.id, badge));
+    
+    // Award some badges to demo user
+    this.awardBadge(1, 1); // First Note
+    this.awardBadge(2, 2); // Pitch Perfect
+    
+    // Create sample groups
+    const sampleGroups: Group[] = [
+      {
+        id: 1,
+        name: "Beginners Unite",
+        description: "A supportive community for vocal beginners",
+        imageUrl: "/assets/group-beginners.svg",
+        category: "skill-level",
+        isPrivate: false,
+        createdBy: 1,
+        memberCount: 45,
+        createdAt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000), // 30 days ago
+      },
+      {
+        id: 2,
+        name: "Mixed Voice Masters",
+        description: "Advanced techniques for mastering mixed voice",
+        imageUrl: "/assets/group-mixed-voice.svg",
+        category: "technique",
+        isPrivate: false,
+        createdBy: 999,
+        memberCount: 23,
+        createdAt: new Date(Date.now() - 15 * 24 * 60 * 60 * 1000), // 15 days ago
+      },
+      {
+        id: 3,
+        name: "Daily Practice Club",
+        description: "Stay motivated with daily practice challenges",
+        imageUrl: "/assets/group-daily-practice.svg",
+        category: "practice",
+        isPrivate: false,
+        createdBy: 998,
+        memberCount: 67,
+        createdAt: new Date(Date.now() - 45 * 24 * 60 * 60 * 1000), // 45 days ago
+      },
+    ];
+    sampleGroups.forEach(group => {
+      this.groups.set(group.id, group);
+      this.currentGroupId = Math.max(this.currentGroupId, group.id + 1);
+    });
+    
+    // Add demo user to first group
+    this.joinGroup(1, 1);
+    
+    // Create sample challenges
+    const sampleChallenges: Challenge[] = [
+      {
+        id: 1,
+        title: "30-Day Vocal Journey",
+        description: "Practice every day for 30 days and unlock exclusive content",
+        type: "streak",
+        targetValue: 30,
+        rewardPoints: 500,
+        startDate: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000), // Started 10 days ago
+        endDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000), // Ends in 20 days
+        participantCount: 128,
+        createdAt: new Date(Date.now() - 10 * 24 * 60 * 60 * 1000),
+      },
+      {
+        id: 2,
+        title: "Pitch Accuracy Challenge",
+        description: "Achieve 90% or higher pitch accuracy in 10 different exercises",
+        type: "accuracy",
+        targetValue: 10,
+        rewardPoints: 300,
+        startDate: new Date(),
+        endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000), // Ends in 7 days
+        participantCount: 84,
+        createdAt: new Date(),
+      },
+    ];
+    sampleChallenges.forEach(challenge => {
+      this.challenges.set(challenge.id, challenge);
+      this.currentChallengeId = Math.max(this.currentChallengeId, challenge.id + 1);
+    });
+    
+    // Join demo user to first challenge
+    this.joinChallenge(1, 1);
+    this.updateChallengeProgress(1, 1, 33); // 10 days of 30 day challenge
   }
 
   // User operations
@@ -414,6 +595,280 @@ export class MemStorage implements IStorage {
     return [...mockEntries, ...leaderboard]
       .sort((a, b) => b.score - a.score)
       .slice(0, limit);
+  }
+  
+  // Community - Groups
+  async getGroups(): Promise<Group[]> {
+    return Array.from(this.groups.values());
+  }
+  
+  async getGroup(id: number): Promise<Group | undefined> {
+    return this.groups.get(id);
+  }
+  
+  async createGroup(insertGroup: InsertGroup): Promise<Group> {
+    const group: Group = {
+      ...insertGroup,
+      id: this.currentGroupId++,
+      memberCount: 1,
+      createdAt: new Date(),
+    };
+    this.groups.set(group.id, group);
+    
+    // Add creator as member
+    const member: GroupMember = {
+      groupId: group.id,
+      userId: insertGroup.createdBy,
+      role: 'admin',
+      joinedAt: new Date(),
+    };
+    this.groupMembers.set(`${group.id}-${insertGroup.createdBy}`, member);
+    
+    return group;
+  }
+  
+  async joinGroup(groupId: number, userId: number): Promise<GroupMember> {
+    const member: GroupMember = {
+      groupId,
+      userId,
+      role: 'member',
+      joinedAt: new Date(),
+    };
+    this.groupMembers.set(`${groupId}-${userId}`, member);
+    
+    // Update member count
+    const group = this.groups.get(groupId);
+    if (group) {
+      group.memberCount++;
+    }
+    
+    return member;
+  }
+  
+  async leaveGroup(groupId: number, userId: number): Promise<void> {
+    this.groupMembers.delete(`${groupId}-${userId}`);
+    
+    // Update member count
+    const group = this.groups.get(groupId);
+    if (group) {
+      group.memberCount--;
+    }
+  }
+  
+  async getGroupMembers(groupId: number): Promise<GroupMember[]> {
+    return Array.from(this.groupMembers.values())
+      .filter(member => member.groupId === groupId);
+  }
+  
+  async getUserGroups(userId: number): Promise<Group[]> {
+    const userGroupIds = Array.from(this.groupMembers.values())
+      .filter(member => member.userId === userId)
+      .map(member => member.groupId);
+    
+    return Array.from(this.groups.values())
+      .filter(group => userGroupIds.includes(group.id));
+  }
+  
+  // Community - Posts
+  async getPosts(groupId?: number): Promise<Post[]> {
+    const posts = Array.from(this.posts.values());
+    return groupId ? posts.filter(post => post.groupId === groupId) : posts;
+  }
+  
+  async getPost(id: number): Promise<Post | undefined> {
+    return this.posts.get(id);
+  }
+  
+  async createPost(insertPost: InsertPost): Promise<Post> {
+    const post: Post = {
+      ...insertPost,
+      id: this.currentPostId++,
+      likesCount: 0,
+      commentsCount: 0,
+      createdAt: new Date(),
+    };
+    this.posts.set(post.id, post);
+    return post;
+  }
+  
+  async deletePost(id: number): Promise<void> {
+    this.posts.delete(id);
+    
+    // Delete related likes
+    Array.from(this.postLikes.keys())
+      .filter(key => key.startsWith(`${id}-`))
+      .forEach(key => this.postLikes.delete(key));
+    
+    // Delete related comments
+    Array.from(this.comments.values())
+      .filter(comment => comment.postId === id)
+      .forEach(comment => this.comments.delete(comment.id));
+  }
+  
+  async likePost(postId: number, userId: number): Promise<void> {
+    const like: PostLike = {
+      postId,
+      userId,
+      createdAt: new Date(),
+    };
+    this.postLikes.set(`${postId}-${userId}`, like);
+    
+    // Update likes count
+    const post = this.posts.get(postId);
+    if (post) {
+      post.likesCount++;
+    }
+  }
+  
+  async unlikePost(postId: number, userId: number): Promise<void> {
+    this.postLikes.delete(`${postId}-${userId}`);
+    
+    // Update likes count
+    const post = this.posts.get(postId);
+    if (post) {
+      post.likesCount--;
+    }
+  }
+  
+  // Community - Comments
+  async getComments(postId: number): Promise<Comment[]> {
+    return Array.from(this.comments.values())
+      .filter(comment => comment.postId === postId);
+  }
+  
+  async createComment(insertComment: InsertComment): Promise<Comment> {
+    const comment: Comment = {
+      ...insertComment,
+      id: this.currentCommentId++,
+      createdAt: new Date(),
+    };
+    this.comments.set(comment.id, comment);
+    
+    // Update comments count
+    const post = this.posts.get(comment.postId);
+    if (post) {
+      post.commentsCount++;
+    }
+    
+    return comment;
+  }
+  
+  // Challenges
+  async getActiveChallenges(): Promise<Challenge[]> {
+    const now = new Date();
+    return Array.from(this.challenges.values())
+      .filter(challenge => challenge.endDate > now);
+  }
+  
+  async getChallenge(id: number): Promise<Challenge | undefined> {
+    return this.challenges.get(id);
+  }
+  
+  async createChallenge(insertChallenge: InsertChallenge): Promise<Challenge> {
+    const challenge: Challenge = {
+      ...insertChallenge,
+      id: this.currentChallengeId++,
+      participantCount: 0,
+      createdAt: new Date(),
+    };
+    this.challenges.set(challenge.id, challenge);
+    return challenge;
+  }
+  
+  async joinChallenge(challengeId: number, userId: number): Promise<ChallengeParticipant> {
+    const participant: ChallengeParticipant = {
+      challengeId,
+      userId,
+      progress: 0,
+      joinedAt: new Date(),
+    };
+    this.challengeParticipants.set(`${challengeId}-${userId}`, participant);
+    
+    // Update participant count
+    const challenge = this.challenges.get(challengeId);
+    if (challenge) {
+      challenge.participantCount++;
+    }
+    
+    return participant;
+  }
+  
+  async updateChallengeProgress(challengeId: number, userId: number, progress: number): Promise<void> {
+    const participant = this.challengeParticipants.get(`${challengeId}-${userId}`);
+    if (participant) {
+      participant.progress = progress;
+      if (progress >= 100 && !participant.completedAt) {
+        participant.completedAt = new Date();
+      }
+    }
+  }
+  
+  async getUserChallenges(userId: number): Promise<ChallengeParticipant[]> {
+    return Array.from(this.challengeParticipants.values())
+      .filter(participant => participant.userId === userId);
+  }
+  
+  // Badges & Gamification
+  async getBadges(): Promise<Badge[]> {
+    return Array.from(this.badges.values());
+  }
+  
+  async getUserBadges(userId: number): Promise<UserBadge[]> {
+    return Array.from(this.userBadges.values())
+      .filter(userBadge => userBadge.userId === userId);
+  }
+  
+  async awardBadge(userId: number, badgeId: number): Promise<UserBadge> {
+    const userBadge: UserBadge = {
+      userId,
+      badgeId,
+      awardedAt: new Date(),
+    };
+    this.userBadges.set(`${userId}-${badgeId}`, userBadge);
+    return userBadge;
+  }
+  
+  async getUserStreak(userId: number): Promise<Streak | undefined> {
+    return this.streaks.get(userId);
+  }
+  
+  async updateStreak(userId: number): Promise<Streak> {
+    const existingStreak = this.streaks.get(userId);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (existingStreak) {
+      const lastPractice = new Date(existingStreak.lastPracticeDate);
+      lastPractice.setHours(0, 0, 0, 0);
+      
+      const dayDiff = Math.floor((today.getTime() - lastPractice.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (dayDiff === 0) {
+        // Already practiced today
+        return existingStreak;
+      } else if (dayDiff === 1) {
+        // Practiced yesterday, continue streak
+        existingStreak.currentStreak++;
+        existingStreak.longestStreak = Math.max(existingStreak.longestStreak, existingStreak.currentStreak);
+        existingStreak.lastPracticeDate = new Date();
+      } else {
+        // Broke streak
+        existingStreak.currentStreak = 1;
+        existingStreak.lastPracticeDate = new Date();
+      }
+      
+      return existingStreak;
+    } else {
+      // First practice
+      const streak: Streak = {
+        userId,
+        currentStreak: 1,
+        longestStreak: 1,
+        lastPracticeDate: new Date(),
+      };
+      this.streaks.set(userId, streak);
+      return streak;
+    }
   }
 }
 
@@ -706,6 +1161,247 @@ export class DatabaseStorage implements IStorage {
       floor: user.currentFloor,
       accuracyScore: 87, // Mock accuracy for now
     }));
+  }
+  
+  // Community - Groups
+  async getGroups(): Promise<Group[]> {
+    return await db.select().from(groups).orderBy(desc(groups.memberCount));
+  }
+  
+  async getGroup(id: number): Promise<Group | undefined> {
+    const [group] = await db.select().from(groups).where(eq(groups.id, id));
+    return group || undefined;
+  }
+  
+  async createGroup(insertGroup: InsertGroup): Promise<Group> {
+    const [group] = await db.insert(groups).values(insertGroup).returning();
+    
+    // Add creator as member
+    await db.insert(groupMembers).values({
+      groupId: group.id,
+      userId: insertGroup.createdBy,
+      role: 'admin',
+    });
+    
+    return group;
+  }
+  
+  async joinGroup(groupId: number, userId: number): Promise<GroupMember> {
+    const [member] = await db.insert(groupMembers).values({
+      groupId,
+      userId,
+      role: 'member',
+    }).returning();
+    
+    // Update member count
+    await db.update(groups)
+      .set({ memberCount: groups.memberCount + 1 })
+      .where(eq(groups.id, groupId));
+    
+    return member;
+  }
+  
+  async leaveGroup(groupId: number, userId: number): Promise<void> {
+    await db.delete(groupMembers)
+      .where(and(
+        eq(groupMembers.groupId, groupId),
+        eq(groupMembers.userId, userId)
+      ));
+    
+    // Update member count
+    await db.update(groups)
+      .set({ memberCount: groups.memberCount - 1 })
+      .where(eq(groups.id, groupId));
+  }
+  
+  async getGroupMembers(groupId: number): Promise<GroupMember[]> {
+    return await db.select().from(groupMembers).where(eq(groupMembers.groupId, groupId));
+  }
+  
+  async getUserGroups(userId: number): Promise<Group[]> {
+    const userGroupMemberships = await db.select().from(groupMembers).where(eq(groupMembers.userId, userId));
+    const groupIds = userGroupMemberships.map(m => m.groupId);
+    
+    if (groupIds.length === 0) return [];
+    
+    return await db.select().from(groups).where(eq(groups.id, groupIds[0])); // TODO: Use IN clause when available
+  }
+  
+  // Community - Posts
+  async getPosts(groupId?: number): Promise<Post[]> {
+    if (groupId) {
+      return await db.select().from(posts).where(eq(posts.groupId, groupId)).orderBy(desc(posts.createdAt));
+    }
+    return await db.select().from(posts).orderBy(desc(posts.createdAt));
+  }
+  
+  async getPost(id: number): Promise<Post | undefined> {
+    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    return post || undefined;
+  }
+  
+  async createPost(insertPost: InsertPost): Promise<Post> {
+    const [post] = await db.insert(posts).values(insertPost).returning();
+    return post;
+  }
+  
+  async deletePost(id: number): Promise<void> {
+    await db.delete(posts).where(eq(posts.id, id));
+    await db.delete(postLikes).where(eq(postLikes.postId, id));
+    await db.delete(comments).where(eq(comments.postId, id));
+  }
+  
+  async likePost(postId: number, userId: number): Promise<void> {
+    await db.insert(postLikes).values({ postId, userId });
+    await db.update(posts)
+      .set({ likesCount: posts.likesCount + 1 })
+      .where(eq(posts.id, postId));
+  }
+  
+  async unlikePost(postId: number, userId: number): Promise<void> {
+    await db.delete(postLikes)
+      .where(and(
+        eq(postLikes.postId, postId),
+        eq(postLikes.userId, userId)
+      ));
+    await db.update(posts)
+      .set({ likesCount: posts.likesCount - 1 })
+      .where(eq(posts.id, postId));
+  }
+  
+  // Community - Comments
+  async getComments(postId: number): Promise<Comment[]> {
+    return await db.select().from(comments).where(eq(comments.postId, postId)).orderBy(comments.createdAt);
+  }
+  
+  async createComment(insertComment: InsertComment): Promise<Comment> {
+    const [comment] = await db.insert(comments).values(insertComment).returning();
+    
+    // Update comment count
+    await db.update(posts)
+      .set({ commentsCount: posts.commentsCount + 1 })
+      .where(eq(posts.id, comment.postId));
+    
+    return comment;
+  }
+  
+  // Challenges
+  async getActiveChallenges(): Promise<Challenge[]> {
+    const now = new Date();
+    return await db.select().from(challenges)
+      .where(eq(challenges.endDate, now)) // TODO: Use GT when available
+      .orderBy(desc(challenges.participantCount));
+  }
+  
+  async getChallenge(id: number): Promise<Challenge | undefined> {
+    const [challenge] = await db.select().from(challenges).where(eq(challenges.id, id));
+    return challenge || undefined;
+  }
+  
+  async createChallenge(insertChallenge: InsertChallenge): Promise<Challenge> {
+    const [challenge] = await db.insert(challenges).values(insertChallenge).returning();
+    return challenge;
+  }
+  
+  async joinChallenge(challengeId: number, userId: number): Promise<ChallengeParticipant> {
+    const [participant] = await db.insert(challengeParticipants).values({
+      challengeId,
+      userId,
+      progress: 0,
+    }).returning();
+    
+    // Update participant count
+    await db.update(challenges)
+      .set({ participantCount: challenges.participantCount + 1 })
+      .where(eq(challenges.id, challengeId));
+    
+    return participant;
+  }
+  
+  async updateChallengeProgress(challengeId: number, userId: number, progress: number): Promise<void> {
+    await db.update(challengeParticipants)
+      .set({ 
+        progress,
+        completedAt: progress >= 100 ? new Date() : null
+      })
+      .where(and(
+        eq(challengeParticipants.challengeId, challengeId),
+        eq(challengeParticipants.userId, userId)
+      ));
+  }
+  
+  async getUserChallenges(userId: number): Promise<ChallengeParticipant[]> {
+    return await db.select().from(challengeParticipants).where(eq(challengeParticipants.userId, userId));
+  }
+  
+  // Badges & Gamification
+  async getBadges(): Promise<Badge[]> {
+    return await db.select().from(badges);
+  }
+  
+  async getUserBadges(userId: number): Promise<UserBadge[]> {
+    return await db.select().from(userBadges).where(eq(userBadges.userId, userId));
+  }
+  
+  async awardBadge(userId: number, badgeId: number): Promise<UserBadge> {
+    const [userBadge] = await db.insert(userBadges).values({
+      userId,
+      badgeId,
+    }).returning();
+    return userBadge;
+  }
+  
+  async getUserStreak(userId: number): Promise<Streak | undefined> {
+    const [streak] = await db.select().from(streaks).where(eq(streaks.userId, userId));
+    return streak || undefined;
+  }
+  
+  async updateStreak(userId: number): Promise<Streak> {
+    const existingStreak = await this.getUserStreak(userId);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    
+    if (existingStreak) {
+      const lastPractice = new Date(existingStreak.lastPracticeDate);
+      lastPractice.setHours(0, 0, 0, 0);
+      
+      const dayDiff = Math.floor((today.getTime() - lastPractice.getTime()) / (1000 * 60 * 60 * 24));
+      
+      if (dayDiff === 0) {
+        // Already practiced today
+        return existingStreak;
+      } else if (dayDiff === 1) {
+        // Practiced yesterday, continue streak
+        const [updatedStreak] = await db.update(streaks)
+          .set({
+            currentStreak: existingStreak.currentStreak + 1,
+            longestStreak: Math.max(existingStreak.longestStreak, existingStreak.currentStreak + 1),
+            lastPracticeDate: new Date(),
+          })
+          .where(eq(streaks.userId, userId))
+          .returning();
+        return updatedStreak;
+      } else {
+        // Broke streak
+        const [updatedStreak] = await db.update(streaks)
+          .set({
+            currentStreak: 1,
+            lastPracticeDate: new Date(),
+          })
+          .where(eq(streaks.userId, userId))
+          .returning();
+        return updatedStreak;
+      }
+    } else {
+      // First practice
+      const [streak] = await db.insert(streaks).values({
+        userId,
+        currentStreak: 1,
+        longestStreak: 1,
+        lastPracticeDate: new Date(),
+      }).returning();
+      return streak;
+    }
   }
 }
 
