@@ -1,7 +1,7 @@
 import { 
   users, sessions, courses, lessons, userProgress, floorProgress, achievements, videoAnalysis,
   groups, groupMembers, posts, postLikes, comments, challenges, challengeParticipants,
-  badges, userBadges, streaks,
+  badges, userBadges, streaks, reports, moderationActions, announcements,
   type User, type InsertUser, type Session, type InsertSession, type Course, type InsertCourse,
   type Lesson, type InsertLesson, type UserProgress, type InsertUserProgress, 
   type FloorProgress, type InsertFloorProgress, type Achievement, type InsertAchievement,
@@ -10,7 +10,8 @@ import {
   type PostLike, type InsertPostLike, type Comment, type InsertComment,
   type Challenge, type InsertChallenge, type ChallengeParticipant, type InsertChallengeParticipant,
   type Badge, type InsertBadge, type UserBadge, type InsertUserBadge,
-  type Streak, type InsertStreak
+  type Streak, type InsertStreak, type Report, type InsertReport,
+  type ModerationAction, type InsertModerationAction, type Announcement, type InsertAnnouncement
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, count, avg, sum, sql } from "drizzle-orm";
@@ -115,6 +116,24 @@ export interface IStorage {
   awardBadge(userId: number, badgeId: number): Promise<UserBadge>;
   getUserStreak(userId: number): Promise<Streak | undefined>;
   updateStreak(userId: number): Promise<Streak>;
+  
+  // Admin/Moderation operations
+  getReports(status?: string): Promise<Report[]>;
+  createReport(report: InsertReport): Promise<Report>;
+  updateReportStatus(reportId: number, status: string, resolvedBy: number): Promise<Report>;
+  createModerationAction(action: InsertModerationAction): Promise<ModerationAction>;
+  getModerationActions(targetUserId?: number): Promise<ModerationAction[]>;
+  getAnnouncements(active?: boolean): Promise<Announcement[]>;
+  createAnnouncement(announcement: InsertAnnouncement): Promise<Announcement>;
+  updateAnnouncement(id: number, updates: Partial<Announcement>): Promise<Announcement>;
+  getUserStats(): Promise<{ totalUsers: number; activeUsers: number; newUsersToday: number }>;
+  getGroupStats(): Promise<{ totalGroups: number; totalPosts: number; activeGroups: number }>;
+  banUser(userId: number, reason: string, duration?: number): Promise<void>;
+  unbanUser(userId: number): Promise<void>;
+  deletePost(postId: number): Promise<void>;
+  deleteComment(commentId: number): Promise<void>;
+  promoteToModerator(userId: number): Promise<void>;
+  demoteFromModerator(userId: number): Promise<void>;
 }
 
 export class MemStorage implements IStorage {
@@ -1417,6 +1436,150 @@ export class DatabaseStorage implements IStorage {
       }).returning();
       return streak;
     }
+  }
+  
+  // Admin/Moderation operations
+  async getReports(status?: string): Promise<Report[]> {
+    if (status) {
+      return await db.select().from(reports).where(eq(reports.status, status)).orderBy(desc(reports.createdAt));
+    }
+    return await db.select().from(reports).orderBy(desc(reports.createdAt));
+  }
+  
+  async createReport(report: InsertReport): Promise<Report> {
+    const [newReport] = await db.insert(reports).values(report).returning();
+    
+    // Increment report count on the content
+    if (report.postId) {
+      await db.update(posts)
+        .set({ reportCount: sql`${posts.reportCount} + 1` })
+        .where(eq(posts.id, report.postId));
+    }
+    
+    return newReport;
+  }
+  
+  async updateReportStatus(reportId: number, status: string, resolvedBy: number): Promise<Report> {
+    const [updated] = await db.update(reports)
+      .set({ 
+        status, 
+        resolvedBy,
+        resolvedAt: new Date()
+      })
+      .where(eq(reports.id, reportId))
+      .returning();
+    return updated;
+  }
+  
+  async createModerationAction(action: InsertModerationAction): Promise<ModerationAction> {
+    const [newAction] = await db.insert(moderationActions).values(action).returning();
+    return newAction;
+  }
+  
+  async getModerationActions(targetUserId?: number): Promise<ModerationAction[]> {
+    if (targetUserId) {
+      return await db.select().from(moderationActions).where(eq(moderationActions.targetUserId, targetUserId)).orderBy(desc(moderationActions.createdAt));
+    }
+    return await db.select().from(moderationActions).orderBy(desc(moderationActions.createdAt));
+  }
+  
+  async getAnnouncements(active?: boolean): Promise<Announcement[]> {
+    const query = db.select().from(announcements);
+    if (active !== undefined) {
+      return await query.where(eq(announcements.isActive, active)).orderBy(desc(announcements.createdAt));
+    }
+    return await query.orderBy(desc(announcements.createdAt));
+  }
+  
+  async createAnnouncement(announcement: InsertAnnouncement): Promise<Announcement> {
+    const [newAnnouncement] = await db.insert(announcements).values(announcement).returning();
+    return newAnnouncement;
+  }
+  
+  async updateAnnouncement(id: number, updates: Partial<Announcement>): Promise<Announcement> {
+    const [updated] = await db.update(announcements)
+      .set(updates)
+      .where(eq(announcements.id, id))
+      .returning();
+    return updated;
+  }
+  
+  async getUserStats(): Promise<{ totalUsers: number; activeUsers: number; newUsersToday: number }> {
+    const totalResult = await db.select({ count: count() }).from(users);
+    const activeResult = await db.select({ count: count() }).from(users).where(eq(users.isActive, true));
+    
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const newTodayResult = await db.select({ count: count() }).from(users)
+      .where(sql`${users.createdAt} >= ${today}`);
+    
+    return {
+      totalUsers: totalResult[0]?.count ?? 0,
+      activeUsers: activeResult[0]?.count ?? 0,
+      newUsersToday: newTodayResult[0]?.count ?? 0,
+    };
+  }
+  
+  async getGroupStats(): Promise<{ totalGroups: number; totalPosts: number; activeGroups: number }> {
+    const groupsResult = await db.select({ count: count() }).from(groups);
+    const postsResult = await db.select({ count: count() }).from(posts);
+    const activeGroupsResult = await db.select({ count: count() }).from(groups).where(eq(groups.isActive, true));
+    
+    return {
+      totalGroups: groupsResult[0]?.count ?? 0,
+      totalPosts: postsResult[0]?.count ?? 0,
+      activeGroups: activeGroupsResult[0]?.count ?? 0,
+    };
+  }
+  
+  async banUser(userId: number, reason: string, duration?: number): Promise<void> {
+    await db.update(users)
+      .set({ isActive: false })
+      .where(eq(users.id, userId));
+    
+    const expiresAt = duration ? new Date(Date.now() + duration * 60 * 60 * 1000) : null;
+    
+    await this.createModerationAction({
+      moderatorId: 1, // TODO: Get from auth context
+      targetUserId: userId,
+      action: 'ban',
+      reason,
+      duration,
+      expiresAt,
+    });
+  }
+  
+  async unbanUser(userId: number): Promise<void> {
+    await db.update(users)
+      .set({ isActive: true })
+      .where(eq(users.id, userId));
+    
+    await this.createModerationAction({
+      moderatorId: 1, // TODO: Get from auth context
+      targetUserId: userId,
+      action: 'restore',
+      reason: 'User unbanned',
+    });
+  }
+  
+  async deletePost(postId: number): Promise<void> {
+    await db.delete(posts).where(eq(posts.id, postId));
+  }
+  
+  async deleteComment(commentId: number): Promise<void> {
+    await db.delete(comments).where(eq(comments.id, commentId));
+  }
+  
+  async promoteToModerator(userId: number): Promise<void> {
+    await db.update(users)
+      .set({ isModerator: true })
+      .where(eq(users.id, userId));
+  }
+  
+  async demoteFromModerator(userId: number): Promise<void> {
+    await db.update(users)
+      .set({ isModerator: false })
+      .where(eq(users.id, userId));
   }
 }
 

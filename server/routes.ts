@@ -454,6 +454,180 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin/Moderation Routes
+  app.get("/api/admin/reports", async (req, res) => {
+    try {
+      const status = req.query.status as string | undefined;
+      const reports = await storage.getReports(status);
+      res.json(reports);
+    } catch (error) {
+      console.error('Error fetching reports:', error);
+      res.status(500).json({ error: 'Failed to fetch reports' });
+    }
+  });
+
+  app.post("/api/admin/reports", async (req, res) => {
+    try {
+      const report = await storage.createReport(req.body);
+      res.json(report);
+    } catch (error) {
+      console.error('Error creating report:', error);
+      res.status(500).json({ error: 'Failed to create report' });
+    }
+  });
+
+  app.patch("/api/admin/reports/:reportId", async (req, res) => {
+    try {
+      const reportId = parseInt(req.params.reportId);
+      const { status, resolvedBy } = req.body;
+      const report = await storage.updateReportStatus(reportId, status, resolvedBy);
+      res.json(report);
+    } catch (error) {
+      console.error('Error updating report:', error);
+      res.status(500).json({ error: 'Failed to update report' });
+    }
+  });
+
+  app.get("/api/admin/moderation-actions", async (req, res) => {
+    try {
+      const targetUserId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+      const actions = await storage.getModerationActions(targetUserId);
+      res.json(actions);
+    } catch (error) {
+      console.error('Error fetching moderation actions:', error);
+      res.status(500).json({ error: 'Failed to fetch moderation actions' });
+    }
+  });
+
+  app.post("/api/admin/moderation-actions", async (req, res) => {
+    try {
+      const action = await storage.createModerationAction(req.body);
+      res.json(action);
+    } catch (error) {
+      console.error('Error creating moderation action:', error);
+      res.status(500).json({ error: 'Failed to create moderation action' });
+    }
+  });
+
+  app.get("/api/admin/announcements", async (req, res) => {
+    try {
+      const active = req.query.active === 'true' ? true : req.query.active === 'false' ? false : undefined;
+      const announcements = await storage.getAnnouncements(active);
+      res.json(announcements);
+    } catch (error) {
+      console.error('Error fetching announcements:', error);
+      res.status(500).json({ error: 'Failed to fetch announcements' });
+    }
+  });
+
+  app.post("/api/admin/announcements", async (req, res) => {
+    try {
+      const announcement = await storage.createAnnouncement(req.body);
+      res.json(announcement);
+    } catch (error) {
+      console.error('Error creating announcement:', error);
+      res.status(500).json({ error: 'Failed to create announcement' });
+    }
+  });
+
+  app.patch("/api/admin/announcements/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const announcement = await storage.updateAnnouncement(id, req.body);
+      res.json(announcement);
+    } catch (error) {
+      console.error('Error updating announcement:', error);
+      res.status(500).json({ error: 'Failed to update announcement' });
+    }
+  });
+
+  app.get("/api/admin/stats/users", async (req, res) => {
+    try {
+      const stats = await storage.getUserStats();
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching user stats:', error);
+      res.status(500).json({ error: 'Failed to fetch user stats' });
+    }
+  });
+
+  app.get("/api/admin/stats/groups", async (req, res) => {
+    try {
+      const stats = await storage.getGroupStats();
+      res.json(stats);
+    } catch (error) {
+      console.error('Error fetching group stats:', error);
+      res.status(500).json({ error: 'Failed to fetch group stats' });
+    }
+  });
+
+  app.post("/api/admin/users/:userId/ban", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const { reason, duration } = req.body;
+      await storage.banUser(userId, reason, duration);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error banning user:', error);
+      res.status(500).json({ error: 'Failed to ban user' });
+    }
+  });
+
+  app.post("/api/admin/users/:userId/unban", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      await storage.unbanUser(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error unbanning user:', error);
+      res.status(500).json({ error: 'Failed to unban user' });
+    }
+  });
+
+  app.delete("/api/admin/posts/:postId", async (req, res) => {
+    try {
+      const postId = parseInt(req.params.postId);
+      await storage.deletePost(postId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting post:', error);
+      res.status(500).json({ error: 'Failed to delete post' });
+    }
+  });
+
+  app.delete("/api/admin/comments/:commentId", async (req, res) => {
+    try {
+      const commentId = parseInt(req.params.commentId);
+      await storage.deleteComment(commentId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error deleting comment:', error);
+      res.status(500).json({ error: 'Failed to delete comment' });
+    }
+  });
+
+  app.post("/api/admin/users/:userId/promote", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      await storage.promoteToModerator(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error promoting user:', error);
+      res.status(500).json({ error: 'Failed to promote user' });
+    }
+  });
+
+  app.post("/api/admin/users/:userId/demote", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      await storage.demoteFromModerator(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Error demoting user:', error);
+      res.status(500).json({ error: 'Failed to demote user' });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

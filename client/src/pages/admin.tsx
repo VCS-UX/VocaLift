@@ -1,445 +1,484 @@
-import { useState } from 'react';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/hooks/use-toast';
-import { apiRequest } from '@/lib/queryClient';
-import { Plus, Video, Edit2, Trash2 } from 'lucide-react';
-import { VimeoPlayer, extractVimeoId } from '@/components/vimeo-player';
-import type { Course, Lesson, InsertCourse, InsertLesson } from '@shared/schema';
+import { useState } from "react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  Users, 
+  Shield, 
+  AlertCircle, 
+  Ban, 
+  CheckCircle,
+  MessageSquare,
+  Flag,
+  Megaphone,
+  TrendingUp,
+  UserCheck,
+  UserX
+} from "lucide-react";
+import { format } from "date-fns";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 
-export default function Admin() {
-  const [showAddCourse, setShowAddCourse] = useState(false);
-  const [showAddLesson, setShowAddLesson] = useState(false);
-  const [selectedCourse, setSelectedCourse] = useState<number | null>(null);
-  const [previewVideoId, setPreviewVideoId] = useState<string | null>(null);
-  const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
+export default function AdminDashboard() {
   const { toast } = useToast();
-  const queryClient = useQueryClient();
-
-  const { data: courses } = useQuery<Course[]>({
-    queryKey: ['/api/courses'],
+  const [selectedReportId, setSelectedReportId] = useState<number | null>(null);
+  const [banReason, setBanReason] = useState("");
+  const [banDuration, setBanDuration] = useState<number>(0);
+  const [announcementForm, setAnnouncementForm] = useState({
+    title: "",
+    content: "",
+    priority: "normal"
   });
 
-  const { data: lessons } = useQuery<Lesson[]>({
-    queryKey: ['/api/lessons', selectedCourse],
-    enabled: !!selectedCourse,
+  // Fetch data
+  const { data: userStats } = useQuery<{ totalUsers: number; activeUsers: number; newUsersToday: number }>({ 
+    queryKey: ["/api/admin/stats/users"] 
+  });
+  const { data: groupStats } = useQuery<{ totalGroups: number; totalPosts: number; activeGroups: number }>({ 
+    queryKey: ["/api/admin/stats/groups"] 
+  });
+  const { data: reports = [] } = useQuery<any[]>({ 
+    queryKey: ["/api/admin/reports"] 
+  });
+  const { data: moderationActions = [] } = useQuery<any[]>({ 
+    queryKey: ["/api/admin/moderation-actions"] 
+  });
+  const { data: announcements = [] } = useQuery<any[]>({ 
+    queryKey: ["/api/admin/announcements"] 
   });
 
-  const addCourseMutation = useMutation({
-    mutationFn: async (courseData: InsertCourse) => {
-      const response = await apiRequest('POST', '/api/courses', courseData);
-      return response.json();
-    },
+  // Mutations
+  const updateReportMutation = useMutation({
+    mutationFn: async ({ reportId, status }: { reportId: number; status: string }) => 
+      apiRequest(`/api/admin/reports/${reportId}`, "PATCH", { status, resolvedBy: 1 }),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/courses'] });
-      setShowAddCourse(false);
-      toast({ title: "Course added successfully!" });
-    },
-    onError: (error) => {
-      toast({ title: "Error adding course", description: error.message, variant: "destructive" });
-    },
-  });
-
-  const addLessonMutation = useMutation({
-    mutationFn: async (lessonData: InsertLesson) => {
-      const response = await apiRequest('POST', '/api/lessons', lessonData);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/lessons', selectedCourse] });
-      setShowAddLesson(false);
-      toast({ title: "Lesson added successfully!" });
-    },
-    onError: (error) => {
-      toast({ title: "Error adding lesson", description: error.message, variant: "destructive" });
-    },
-  });
-
-  const updateLessonMutation = useMutation({
-    mutationFn: async ({ id, ...lessonData }: Partial<Lesson> & { id: number }) => {
-      const response = await apiRequest('PATCH', `/api/lessons/${id}`, lessonData);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/lessons', selectedCourse] });
-      setEditingLesson(null);
-      toast({ title: "Lesson updated successfully!" });
-    },
-    onError: (error) => {
-      toast({ title: "Error updating lesson", description: error.message, variant: "destructive" });
-    },
-  });
-
-  const deleteLessonMutation = useMutation({
-    mutationFn: async (id: number) => {
-      const response = await apiRequest('DELETE', `/api/lessons/${id}`);
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['/api/lessons', selectedCourse] });
-      toast({ title: "Lesson deleted successfully!" });
-    },
-    onError: (error) => {
-      toast({ title: "Error deleting lesson", description: error.message, variant: "destructive" });
-    },
-  });
-
-  const handleAddCourse = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    
-    const courseData: InsertCourse = {
-      title: formData.get('title') as string,
-      description: formData.get('description') as string,
-      level: formData.get('level') as string,
-      floorRequired: parseInt(formData.get('floorRequired') as string),
-      lessonCount: parseInt(formData.get('lessonCount') as string),
-      thumbnailUrl: formData.get('thumbnailUrl') as string || undefined,
-    };
-
-    addCourseMutation.mutate(courseData);
-  };
-
-  const handleAddLesson = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const formData = new FormData(e.currentTarget);
-    
-    const vimeoUrl = formData.get('videoUrl') as string;
-    const vimeoId = extractVimeoId(vimeoUrl);
-    
-    if (!vimeoId) {
-      toast({ title: "Invalid Vimeo URL", description: "Please provide a valid Vimeo video URL", variant: "destructive" });
-      return;
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reports"] });
+      toast({ title: "Report updated successfully" });
     }
+  });
 
-    const lessonData: InsertLesson = {
-      courseId: selectedCourse!,
-      title: formData.get('title') as string,
-      description: formData.get('description') as string,
-      videoUrl: vimeoUrl,
-      exerciseData: null,
-      orderIndex: parseInt(formData.get('orderIndex') as string),
-    };
-
-    addLessonMutation.mutate(lessonData);
-  };
-
-  const handlePreviewVideo = (videoUrl: string) => {
-    const vimeoId = extractVimeoId(videoUrl);
-    if (vimeoId) {
-      setPreviewVideoId(vimeoId);
+  const banUserMutation = useMutation({
+    mutationFn: async ({ userId, reason, duration }: { userId: number; reason: string; duration?: number }) =>
+      apiRequest(`/api/admin/users/${userId}/ban`, "POST", { reason, duration }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats/users"] });
+      toast({ title: "User banned successfully" });
     }
-  };
+  });
 
-  const handleUpdateLesson = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!editingLesson) return;
-    
-    const formData = new FormData(e.currentTarget);
-    const vimeoUrl = formData.get('videoUrl') as string;
-    
-    const lessonData = {
-      id: editingLesson.id,
-      title: formData.get('title') as string,
-      description: formData.get('description') as string,
-      videoUrl: vimeoUrl,
-      orderIndex: parseInt(formData.get('orderIndex') as string),
-    };
+  const unbanUserMutation = useMutation({
+    mutationFn: async (userId: number) =>
+      apiRequest(`/api/admin/users/${userId}/unban`, "POST"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/stats/users"] });
+      toast({ title: "User unbanned successfully" });
+    }
+  });
 
-    updateLessonMutation.mutate(lessonData);
-  };
+  const deletePostMutation = useMutation({
+    mutationFn: async (postId: number) =>
+      apiRequest(`/api/admin/posts/${postId}`, "DELETE"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/reports"] });
+      toast({ title: "Post deleted successfully" });
+    }
+  });
+
+  const createAnnouncementMutation = useMutation({
+    mutationFn: async (data: typeof announcementForm) =>
+      apiRequest("/api/admin/announcements", "POST", { ...data, authorId: 1, isActive: true }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/announcements"] });
+      toast({ title: "Announcement created successfully" });
+      setAnnouncementForm({ title: "", content: "", priority: "normal" });
+    }
+  });
+
+  const promoteUserMutation = useMutation({
+    mutationFn: async (userId: number) =>
+      apiRequest(`/api/admin/users/${userId}/promote`, "POST"),
+    onSuccess: () => {
+      toast({ title: "User promoted to moderator" });
+    }
+  });
+
+  const demoteUserMutation = useMutation({
+    mutationFn: async (userId: number) =>
+      apiRequest(`/api/admin/users/${userId}/demote`, "POST"),
+    onSuccess: () => {
+      toast({ title: "User demoted from moderator" });
+    }
+  });
 
   return (
-    <main className="container mx-auto px-4 py-8">
-      <Card className="glassmorphism mb-8">
-        <CardHeader>
-          <CardTitle className="text-3xl font-bold bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] bg-clip-text text-transparent">
-            VocaLift Admin
-          </CardTitle>
-          <p className="text-gray-300">Manage courses and lessons for the VocaLift platform</p>
-        </CardHeader>
-      </Card>
+    <div className="min-h-screen bg-[#3A3A3A] text-[#F3F6F6] p-8">
+      <div className="max-w-7xl mx-auto space-y-8">
+        <div className="flex items-center justify-between">
+          <h1 className="text-4xl font-bold flex items-center gap-3">
+            <Shield className="w-10 h-10 text-[#8BF9F5]" />
+            Admin Dashboard
+          </h1>
+          <Badge variant="outline" className="text-[#8BF9F5] border-[#8BF9F5]">
+            Administrator
+          </Badge>
+        </div>
 
-      {/* Course Management */}
-      <Card className="glassmorphism mb-8">
-        <CardHeader>
-          <div className="flex justify-between items-center">
-            <CardTitle className="text-xl">Course Management</CardTitle>
-            <Button 
-              onClick={() => setShowAddCourse(true)}
-              className="bg-gradient-to-r from-[#8BF9F5] to-[#EF476F] hover:opacity-90"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Add Course
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent>
-          {showAddCourse && (
-            <Card className="mb-6 border-[hsl(195,100%,50%)]/20">
-              <CardHeader>
-                <CardTitle className="text-lg">Add New Course</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleAddCourse} className="space-y-4">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                      <Label htmlFor="title">Course Title</Label>
-                      <Input id="title" name="title" required />
-                    </div>
-                    <div>
-                      <Label htmlFor="level">Level</Label>
-                      <Select name="level" required>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select level" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="beginner">Beginner</SelectItem>
-                          <SelectItem value="intermediate">Intermediate</SelectItem>
-                          <SelectItem value="advanced">Advanced</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label htmlFor="floorRequired">Floor Required</Label>
-                      <Select name="floorRequired" required>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select floor" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          <SelectItem value="1">Floor 1 - Vocal Fry</SelectItem>
-                          <SelectItem value="2">Floor 2 - Chest</SelectItem>
-                          <SelectItem value="3">Floor 3 - Mix</SelectItem>
-                          <SelectItem value="4">Floor 4 - Head</SelectItem>
-                          <SelectItem value="5">Floor 5 - Whistle</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div>
-                      <Label htmlFor="lessonCount">Lesson Count</Label>
-                      <Input id="lessonCount" name="lessonCount" type="number" min="1" required />
-                    </div>
-                  </div>
-                  <div>
-                    <Label htmlFor="description">Description</Label>
-                    <Textarea id="description" name="description" rows={3} required />
-                  </div>
-                  <div>
-                    <Label htmlFor="thumbnailUrl">Thumbnail URL (optional)</Label>
-                    <Input id="thumbnailUrl" name="thumbnailUrl" type="url" />
-                  </div>
-                  <div className="flex gap-2">
-                    <Button type="submit" disabled={addCourseMutation.isPending}>
-                      {addCourseMutation.isPending ? 'Adding...' : 'Add Course'}
-                    </Button>
-                    <Button type="button" variant="outline" onClick={() => setShowAddCourse(false)}>
-                      Cancel
-                    </Button>
-                  </div>
-                </form>
-              </CardContent>
-            </Card>
-          )}
-
-          <div className="grid gap-4">
-            {courses?.map((course) => (
-              <Card key={course.id} className="border-gray-700">
-                <CardContent className="pt-6">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <h3 className="font-semibold text-lg">{course.title}</h3>
-                      <p className="text-[#718F94] text-sm mb-2">{course.description}</p>
-                      <div className="flex gap-2">
-                        <Badge variant="secondary">{course.level}</Badge>
-                        <Badge variant="outline">Floor {course.floorRequired}</Badge>
-                        <Badge variant="outline">{course.lessonCount} lessons</Badge>
-                      </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        variant={selectedCourse === course.id ? "default" : "outline"}
-                        onClick={() => setSelectedCourse(selectedCourse === course.id ? null : course.id)}
-                        className={selectedCourse === course.id ? "bg-gradient-to-r from-[#8BF9F5] to-[#EF476F]" : ""}
-                      >
-                        <Video className="w-4 h-4 mr-2" />
-                        {selectedCourse === course.id ? "Hide Lessons" : "Manage Lessons"}
-                      </Button>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-        </CardContent>
-      </Card>
-
-      {/* Lesson Management */}
-      {selectedCourse && (
-        <Card className="glassmorphism mb-8">
-          <CardHeader>
-            <div className="flex justify-between items-center">
-              <CardTitle className="text-xl">
-                Lessons for {courses?.find(c => c.id === selectedCourse)?.title}
-              </CardTitle>
-              <Button 
-                onClick={() => setShowAddLesson(true)}
-                className="bg-gradient-to-r from-[#8BF9F5] to-[#EF476F] hover:opacity-90"
-              >
-                <Plus className="w-4 h-4 mr-2" />
-                Add Lesson
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {showAddLesson && (
-              <Card className="mb-6 border border-[#8BF9F5]/20 bg-[#3A3A3A]/50">
-                <CardHeader>
-                  <CardTitle className="text-lg">Add New Lesson</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <form onSubmit={handleAddLesson} className="space-y-4">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <div>
-                        <Label htmlFor="lessonTitle">Lesson Title</Label>
-                        <Input id="lessonTitle" name="title" required />
-                      </div>
-                      <div>
-                        <Label htmlFor="orderIndex">Order Index</Label>
-                        <Input id="orderIndex" name="orderIndex" type="number" min="1" required />
-                      </div>
-                    </div>
-                    <div>
-                      <Label htmlFor="videoUrl">Vimeo Video URL</Label>
-                      <Input 
-                        id="videoUrl" 
-                        name="videoUrl" 
-                        type="url" 
-                        placeholder="https://vimeo.com/123456789"
-                        required 
-                      />
-                    </div>
-                    <div>
-                      <Label htmlFor="lessonDescription">Description</Label>
-                      <Textarea id="lessonDescription" name="description" rows={3} required />
-                    </div>
-                    <div className="flex gap-2">
-                      <Button type="submit" disabled={addLessonMutation.isPending}>
-                        {addLessonMutation.isPending ? 'Adding...' : 'Add Lesson'}
-                      </Button>
-                      <Button type="button" variant="outline" onClick={() => setShowAddLesson(false)}>
-                        Cancel
-                      </Button>
-                    </div>
-                  </form>
-                </CardContent>
-              </Card>
-            )}
-
-            <div className="grid gap-4">
-              {lessons?.map((lesson) => (
-                <Card key={lesson.id} className="border-gray-700">
-                  <CardContent className="pt-6">
-                    {editingLesson?.id === lesson.id ? (
-                      <form onSubmit={handleUpdateLesson} className="space-y-4">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          <div>
-                            <Label htmlFor={`editTitle-${lesson.id}`}>Title</Label>
-                            <Input id={`editTitle-${lesson.id}`} name="title" defaultValue={lesson.title} required />
-                          </div>
-                          <div>
-                            <Label htmlFor={`editOrder-${lesson.id}`}>Order Index</Label>
-                            <Input id={`editOrder-${lesson.id}`} name="orderIndex" type="number" defaultValue={lesson.orderIndex} required />
-                          </div>
-                        </div>
-                        <div>
-                          <Label htmlFor={`editVideoUrl-${lesson.id}`}>Vimeo Video URL</Label>
-                          <Input id={`editVideoUrl-${lesson.id}`} name="videoUrl" type="url" defaultValue={lesson.videoUrl || ''} required />
-                        </div>
-                        <div>
-                          <Label htmlFor={`editDescription-${lesson.id}`}>Description</Label>
-                          <Textarea id={`editDescription-${lesson.id}`} name="description" rows={3} defaultValue={lesson.description || ''} required />
-                        </div>
-                        <div className="flex gap-2">
-                          <Button type="submit" size="sm" disabled={updateLessonMutation.isPending}>
-                            {updateLessonMutation.isPending ? 'Saving...' : 'Save'}
-                          </Button>
-                          <Button type="button" size="sm" variant="outline" onClick={() => setEditingLesson(null)}>
-                            Cancel
-                          </Button>
-                        </div>
-                      </form>
-                    ) : (
-                      <div className="flex justify-between items-start">
-                        <div>
-                          <h4 className="font-semibold">{lesson.title}</h4>
-                          <p className="text-[#718F94] text-sm mb-2">{lesson.description}</p>
-                          <Badge variant="outline">Order: {lesson.orderIndex}</Badge>
-                        </div>
-                        <div className="flex gap-2">
-                          {lesson.videoUrl && (
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => handlePreviewVideo(lesson.videoUrl)}
-                            >
-                              <Video className="w-4 h-4" />
-                            </Button>
-                          )}
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => setEditingLesson(lesson)}
-                          >
-                            <Edit2 className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => {
-                              if (confirm('Are you sure you want to delete this lesson?')) {
-                                deleteLessonMutation.mutate(lesson.id);
-                              }
-                            }}
-                            className="hover:bg-[#EF476F]/10 hover:text-[#EF476F] hover:border-[#EF476F]"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {/* Video Preview Modal */}
-      {previewVideoId && (
-        <div className="fixed inset-0 bg-[#3A3A3A]/80 flex items-center justify-center z-50 p-4">
-          <Card className="max-w-4xl w-full max-h-[90vh] overflow-auto">
-            <CardHeader>
-              <div className="flex justify-between items-center">
-                <CardTitle>Video Preview</CardTitle>
-                <Button variant="ghost" onClick={() => setPreviewVideoId(null)}>
-                  ×
-                </Button>
-              </div>
+        {/* Stats Overview */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <Card className="bg-[#3A3A3A]/60 border-[#718F94] backdrop-blur-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-[#718F94]">Total Users</CardTitle>
+              <Users className="h-4 w-4 text-[#8BF9F5]" />
             </CardHeader>
             <CardContent>
-              <VimeoPlayer videoId={previewVideoId} />
+              <div className="text-2xl font-bold text-[#F3F6F6]">{userStats?.totalUsers || 0}</div>
+              <p className="text-xs text-[#718F94]">
+                +{userStats?.newUsersToday || 0} today
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-[#3A3A3A]/60 border-[#718F94] backdrop-blur-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-[#718F94]">Active Users</CardTitle>
+              <UserCheck className="h-4 w-4 text-[#8BF9F5]" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-[#F3F6F6]">{userStats?.activeUsers || 0}</div>
+              <p className="text-xs text-[#718F94]">Currently active</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-[#3A3A3A]/60 border-[#718F94] backdrop-blur-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-[#718F94]">Total Groups</CardTitle>
+              <MessageSquare className="h-4 w-4 text-[#8BF9F5]" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-[#F3F6F6]">{groupStats?.totalGroups || 0}</div>
+              <p className="text-xs text-[#718F94]">{groupStats?.activeGroups || 0} active</p>
+            </CardContent>
+          </Card>
+
+          <Card className="bg-[#3A3A3A]/60 border-[#718F94] backdrop-blur-md">
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium text-[#718F94]">Total Posts</CardTitle>
+              <TrendingUp className="h-4 w-4 text-[#8BF9F5]" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold text-[#F3F6F6]">{groupStats?.totalPosts || 0}</div>
+              <p className="text-xs text-[#718F94]">Community posts</p>
             </CardContent>
           </Card>
         </div>
-      )}
-    </main>
+
+        {/* Main Content Tabs */}
+        <Tabs defaultValue="reports" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-4 bg-[#3A3A3A]/60">
+            <TabsTrigger value="reports">Reports</TabsTrigger>
+            <TabsTrigger value="moderation">Moderation</TabsTrigger>
+            <TabsTrigger value="announcements">Announcements</TabsTrigger>
+            <TabsTrigger value="users">User Management</TabsTrigger>
+          </TabsList>
+
+          {/* Reports Tab */}
+          <TabsContent value="reports" className="space-y-4">
+            <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Flag className="w-5 h-5 text-[#EF476F]" />
+                  Content Reports
+                </CardTitle>
+                <CardDescription className="text-[#718F94]">
+                  Review and manage reported content
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-[400px]">
+                  <div className="space-y-4">
+                    {reports?.map((report: any) => (
+                      <div key={report.id} className="p-4 rounded-lg bg-[#3A3A3A]/40 border border-[#718F94]/20">
+                        <div className="flex items-start justify-between">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <Badge 
+                                variant={report.status === "pending" ? "destructive" : "default"}
+                                className={report.status === "pending" ? "bg-[#EF476F]/20 text-[#EF476F]" : ""}
+                              >
+                                {report.status}
+                              </Badge>
+                              <span className="text-sm text-[#718F94]">
+                                {format(new Date(report.createdAt), "MMM d, yyyy")}
+                              </span>
+                            </div>
+                            <p className="text-sm">
+                              <span className="text-[#718F94]">Reason:</span> {report.reason}
+                            </p>
+                            {report.description && (
+                              <p className="text-sm text-[#718F94]">{report.description}</p>
+                            )}
+                          </div>
+                          <div className="flex gap-2">
+                            {report.status === "pending" && (
+                              <>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="text-[#8BF9F5]"
+                                  onClick={() => updateReportMutation.mutate({ 
+                                    reportId: report.id, 
+                                    status: "resolved" 
+                                  })}
+                                >
+                                  <CheckCircle className="w-4 h-4" />
+                                </Button>
+                                <Button
+                                  size="sm"
+                                  variant="ghost"
+                                  className="text-[#EF476F]"
+                                  onClick={() => updateReportMutation.mutate({ 
+                                    reportId: report.id, 
+                                    status: "dismissed" 
+                                  })}
+                                >
+                                  <Ban className="w-4 h-4" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Moderation Tab */}
+          <TabsContent value="moderation" className="space-y-4">
+            <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield className="w-5 h-5 text-[#8BF9F5]" />
+                  Moderation Actions
+                </CardTitle>
+                <CardDescription className="text-[#718F94]">
+                  View recent moderation activities
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-[400px]">
+                  <div className="space-y-4">
+                    {moderationActions?.map((action: any) => (
+                      <div key={action.id} className="p-4 rounded-lg bg-[#3A3A3A]/40 border border-[#718F94]/20">
+                        <div className="flex items-center justify-between">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              <Badge variant="outline" className="text-[#FFA266] border-[#FFA266]">
+                                {action.action}
+                              </Badge>
+                              <span className="text-sm text-[#718F94]">
+                                {format(new Date(action.createdAt), "MMM d, yyyy h:mm a")}
+                              </span>
+                            </div>
+                            <p className="text-sm text-[#718F94]">{action.reason}</p>
+                          </div>
+                          {action.expiresAt && (
+                            <span className="text-xs text-[#718F94]">
+                              Expires: {format(new Date(action.expiresAt), "MMM d, yyyy")}
+                            </span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* Announcements Tab */}
+          <TabsContent value="announcements" className="space-y-4">
+            <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Megaphone className="w-5 h-5 text-[#FFA266]" />
+                  Create Announcement
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="title">Title</Label>
+                  <Input
+                    id="title"
+                    value={announcementForm.title}
+                    onChange={(e) => setAnnouncementForm({ ...announcementForm, title: e.target.value })}
+                    className="bg-[#3A3A3A]/60 border-[#718F94]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="content">Content</Label>
+                  <Textarea
+                    id="content"
+                    value={announcementForm.content}
+                    onChange={(e) => setAnnouncementForm({ ...announcementForm, content: e.target.value })}
+                    className="bg-[#3A3A3A]/60 border-[#718F94] min-h-[100px]"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="priority">Priority</Label>
+                  <Select
+                    value={announcementForm.priority}
+                    onValueChange={(value) => setAnnouncementForm({ ...announcementForm, priority: value })}
+                  >
+                    <SelectTrigger className="bg-[#3A3A3A]/60 border-[#718F94]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="low">Low</SelectItem>
+                      <SelectItem value="normal">Normal</SelectItem>
+                      <SelectItem value="high">High</SelectItem>
+                      <SelectItem value="urgent">Urgent</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <Button
+                  onClick={() => createAnnouncementMutation.mutate(announcementForm)}
+                  disabled={!announcementForm.title || !announcementForm.content}
+                  className="w-full bg-gradient-to-r from-[#8BF9F5] to-[#FFA266] text-[#3A3A3A] hover:opacity-90"
+                >
+                  Create Announcement
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
+              <CardHeader>
+                <CardTitle>Active Announcements</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ScrollArea className="h-[300px]">
+                  <div className="space-y-4">
+                    {announcements?.filter((a: any) => a.isActive).map((announcement: any) => (
+                      <div key={announcement.id} className="p-4 rounded-lg bg-[#3A3A3A]/40 border border-[#718F94]/20">
+                        <div className="flex items-start justify-between">
+                          <div className="space-y-1">
+                            <h4 className="font-semibold">{announcement.title}</h4>
+                            <p className="text-sm text-[#718F94]">{announcement.content}</p>
+                            <Badge variant="outline" className={
+                              announcement.priority === "urgent" ? "text-[#EF476F] border-[#EF476F]" :
+                              announcement.priority === "high" ? "text-[#FFA266] border-[#FFA266]" :
+                              "text-[#8BF9F5] border-[#8BF9F5]"
+                            }>
+                              {announcement.priority}
+                            </Badge>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          {/* User Management Tab */}
+          <TabsContent value="users" className="space-y-4">
+            <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="w-5 h-5 text-[#8BF9F5]" />
+                  User Management
+                </CardTitle>
+                <CardDescription className="text-[#718F94]">
+                  Manage user roles and permissions
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-4">
+                  <Dialog>
+                    <DialogTrigger asChild>
+                      <Button className="w-full bg-[#EF476F] hover:bg-[#EF476F]/90">
+                        Ban User
+                      </Button>
+                    </DialogTrigger>
+                    <DialogContent className="bg-[#3A3A3A] border-[#718F94]">
+                      <DialogHeader>
+                        <DialogTitle>Ban User</DialogTitle>
+                        <DialogDescription className="text-[#718F94]">
+                          Enter the user ID and reason for banning
+                        </DialogDescription>
+                      </DialogHeader>
+                      <div className="space-y-4">
+                        <div className="space-y-2">
+                          <Label>User ID</Label>
+                          <Input 
+                            type="number"
+                            placeholder="Enter user ID"
+                            className="bg-[#3A3A3A]/60 border-[#718F94]"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Reason</Label>
+                          <Textarea
+                            value={banReason}
+                            onChange={(e) => setBanReason(e.target.value)}
+                            placeholder="Reason for ban"
+                            className="bg-[#3A3A3A]/60 border-[#718F94]"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label>Duration (hours, 0 for permanent)</Label>
+                          <Input
+                            type="number"
+                            value={banDuration}
+                            onChange={(e) => setBanDuration(parseInt(e.target.value) || 0)}
+                            className="bg-[#3A3A3A]/60 border-[#718F94]"
+                          />
+                        </div>
+                      </div>
+                      <DialogFooter>
+                        <Button variant="destructive" onClick={() => {
+                          // TODO: Get actual user ID from input
+                          banUserMutation.mutate({ userId: 1, reason: banReason, duration: banDuration });
+                        }}>
+                          Ban User
+                        </Button>
+                      </DialogFooter>
+                    </DialogContent>
+                  </Dialog>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <Button 
+                      variant="outline" 
+                      className="border-[#8BF9F5] text-[#8BF9F5]"
+                      onClick={() => promoteUserMutation.mutate(1)}
+                    >
+                      Promote to Moderator
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="border-[#FFA266] text-[#FFA266]"
+                      onClick={() => demoteUserMutation.mutate(1)}
+                    >
+                      Demote from Moderator
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+    </div>
   );
 }

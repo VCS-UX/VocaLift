@@ -10,6 +10,9 @@ export const users = pgTable("users", {
   currentFloor: integer("current_floor").notNull().default(1),
   totalScore: integer("total_score").notNull().default(0),
   practiceTimeMinutes: integer("practice_time_minutes").notNull().default(0),
+  isAdmin: boolean("is_admin").notNull().default(false),
+  isModerator: boolean("is_moderator").notNull().default(false),
+  isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -207,6 +210,9 @@ export const groups = pgTable("groups", {
   isPrivate: boolean("is_private").default(false),
   maxMembers: integer("max_members").default(100),
   memberCount: integer("member_count").default(0),
+  isActive: boolean("is_active").default(true),
+  rules: text("rules"),
+  tags: text("tags").array(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -230,6 +236,9 @@ export const posts = pgTable("posts", {
   likes: integer("likes").default(0),
   likesCount: integer("likes_count").default(0),
   commentsCount: integer("comments_count").default(0),
+  isPinned: boolean("is_pinned").default(false),
+  isApproved: boolean("is_approved").default(true),
+  reportCount: integer("report_count").default(0),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -303,6 +312,47 @@ export const streaks = pgTable("streaks", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+// Admin/Moderation Tables
+export const reports = pgTable("reports", {
+  id: serial("id").primaryKey(),
+  reporterId: integer("reporter_id").notNull().references(() => users.id),
+  reportedUserId: integer("reported_user_id").references(() => users.id),
+  postId: integer("post_id").references(() => posts.id, { onDelete: "cascade" }),
+  commentId: integer("comment_id").references(() => comments.id, { onDelete: "cascade" }),
+  groupId: integer("group_id").references(() => groups.id, { onDelete: "cascade" }),
+  reason: text("reason").notNull(), // spam, inappropriate, harassment, other
+  description: text("description"),
+  status: text("status").default("pending"), // pending, resolved, dismissed
+  resolvedBy: integer("resolved_by").references(() => users.id),
+  resolvedAt: timestamp("resolved_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const moderationActions = pgTable("moderation_actions", {
+  id: serial("id").primaryKey(),
+  moderatorId: integer("moderator_id").notNull().references(() => users.id),
+  targetUserId: integer("target_user_id").references(() => users.id),
+  reportId: integer("report_id").references(() => reports.id),
+  action: text("action").notNull(), // warn, mute, ban, delete_content, restore
+  reason: text("reason"),
+  duration: integer("duration"), // in hours for mute/ban
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const announcements = pgTable("announcements", {
+  id: serial("id").primaryKey(),
+  authorId: integer("author_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  priority: text("priority").default("normal"), // low, normal, high, urgent
+  targetGroups: integer("target_groups").array(), // null means all groups
+  isActive: boolean("is_active").default(true),
+  publishedAt: timestamp("published_at"),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Community Insert Schemas
 export const insertGroupSchema = createInsertSchema(groups).omit({
   id: true,
@@ -350,6 +400,23 @@ export const insertStreakSchema = createInsertSchema(streaks).omit({
 });
 
 export const insertPostLikeSchema = createInsertSchema(postLikes).omit({
+  id: true,
+  createdAt: true,
+});
+
+// Admin/Moderation Insert Schemas
+export const insertReportSchema = createInsertSchema(reports).omit({
+  id: true,
+  createdAt: true,
+  resolvedAt: true,
+});
+
+export const insertModerationActionSchema = createInsertSchema(moderationActions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertAnnouncementSchema = createInsertSchema(announcements).omit({
   id: true,
   createdAt: true,
 });
@@ -452,3 +519,9 @@ export type UserBadge = typeof userBadges.$inferSelect;
 export type InsertUserBadge = z.infer<typeof insertUserBadgeSchema>;
 export type Streak = typeof streaks.$inferSelect;
 export type InsertStreak = z.infer<typeof insertStreakSchema>;
+export type Report = typeof reports.$inferSelect;
+export type InsertReport = z.infer<typeof insertReportSchema>;
+export type ModerationAction = typeof moderationActions.$inferSelect;
+export type InsertModerationAction = z.infer<typeof insertModerationActionSchema>;
+export type Announcement = typeof announcements.$inferSelect;
+export type InsertAnnouncement = z.infer<typeof insertAnnouncementSchema>;

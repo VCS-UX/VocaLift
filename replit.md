@@ -115,6 +115,22 @@ The application architecture supports both development and production environmen
 
 ## Recent Updates
 
+### Dashboard Unification (January 21, 2025)
+- **Merged Dashboard**: Combined progress tracking and analytics into one unified dashboard page
+- **Three Main Tabs**: 
+  - Progress Tab: Elevator progress visualization, recent sessions, and floor advancement tracking
+  - Analytics Tab: Vocal range evolution, pitch stability heatmap, and performance statistics
+  - Achievements Tab: Achievement grid display with unlock status and category breakdown
+- **Quick Stats Cards**: Added top-level metrics for current floor, practice streak, total score, and practice time
+- **Consistent Styling**: Applied 6-color palette throughout with glassmorphism effects
+
+### Admin System Enhancement (January 21, 2025)
+- **Complete Admin Features**: Full moderation tools, user management, content reporting system
+- **Report Management**: Users can report posts/comments with reason and description
+- **Moderation Logs**: Track all admin actions with timestamps and reasons
+- **User Role System**: Promote/demote users to moderator roles
+- **Announcement System**: Create and manage system-wide announcements
+
 ### Vimeo Course Integration (Complete)
 - **Admin Dashboard**: Complete course and lesson management interface with Vimeo URL support
 - **VimeoPlayer Component**: Full-featured video player with event handling and API integration

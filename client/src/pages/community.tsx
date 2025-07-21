@@ -9,13 +9,34 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star } from "lucide-react";
+import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag } from "lucide-react";
 import { format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Community() {
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [newPostContent, setNewPostContent] = useState("");
+  const [reportDialog, setReportDialog] = useState<{ open: boolean; postId?: number; commentId?: number }>({ open: false });
+  const [reportReason, setReportReason] = useState("spam");
+  const [reportDescription, setReportDescription] = useState("");
+  const { toast } = useToast();
   const userId = 1; // TODO: Get from auth context
 
   // Fetch groups
@@ -92,6 +113,31 @@ export default function Community() {
       queryClient.invalidateQueries({ queryKey: ["/api/challenges"] });
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}/challenges`] });
     },
+  });
+
+  const reportContentMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/admin/reports", {
+        reporterId: userId,
+        postId: reportDialog.postId,
+        commentId: reportDialog.commentId,
+        reason: reportReason,
+        description: reportDescription,
+      });
+    },
+    onSuccess: () => {
+      toast({ title: "Report submitted successfully" });
+      setReportDialog({ open: false });
+      setReportReason("spam");
+      setReportDescription("");
+    },
+    onError: () => {
+      toast({ 
+        title: "Failed to submit report", 
+        description: "Please try again later",
+        variant: "destructive" 
+      });
+    }
   });
 
   const isUserInGroup = (groupId: number) => {
