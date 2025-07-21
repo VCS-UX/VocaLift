@@ -41,7 +41,11 @@ export default function Community() {
   // Fetch posts for selected group
   const { data: posts = [] } = useQuery({
     queryKey: ["/api/posts", selectedGroupId],
-    queryFn: () => selectedGroupId ? apiRequest(`/api/posts?groupId=${selectedGroupId}`, { method: "GET" }) : apiRequest("/api/posts", { method: "GET" }),
+    queryFn: async () => {
+      const url = selectedGroupId ? `/api/posts?groupId=${selectedGroupId}` : "/api/posts";
+      const res = await apiRequest("GET", url);
+      return res.json();
+    },
   });
 
   // Fetch user's badges
@@ -51,11 +55,10 @@ export default function Community() {
 
   // Join group mutation
   const joinGroupMutation = useMutation({
-    mutationFn: (groupId: number) => 
-      apiRequest(`/api/groups/${groupId}/join`, {
-        method: "POST",
-        body: JSON.stringify({ userId }),
-      }),
+    mutationFn: async (groupId: number) => {
+      const res = await apiRequest("POST", `/api/groups/${groupId}/join`, { userId });
+      return res.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}/groups`] });
@@ -64,16 +67,15 @@ export default function Community() {
 
   // Create post mutation
   const createPostMutation = useMutation({
-    mutationFn: (content: string) => 
-      apiRequest("/api/posts", {
-        method: "POST",
-        body: JSON.stringify({
-          userId,
-          groupId: selectedGroupId,
-          content,
-          type: "text",
-        }),
-      }),
+    mutationFn: async (content: string) => {
+      const res = await apiRequest("POST", "/api/posts", {
+        userId,
+        groupId: selectedGroupId,
+        content,
+        type: "text",
+      });
+      return res.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts", selectedGroupId] });
       setNewPostContent("");
@@ -82,11 +84,10 @@ export default function Community() {
 
   // Join challenge mutation
   const joinChallengeMutation = useMutation({
-    mutationFn: (challengeId: number) => 
-      apiRequest(`/api/challenges/${challengeId}/join`, {
-        method: "POST",
-        body: JSON.stringify({ userId }),
-      }),
+    mutationFn: async (challengeId: number) => {
+      const res = await apiRequest("POST", `/api/challenges/${challengeId}/join`, { userId });
+      return res.json();
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/challenges"] });
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}/challenges`] });
