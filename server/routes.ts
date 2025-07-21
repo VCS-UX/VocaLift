@@ -6,6 +6,7 @@ import {
   insertSessionSchema, insertVideoAnalysisSchema, insertCourseSchema, insertLessonSchema,
   insertGroupSchema, insertPostSchema, insertCommentSchema, insertChallengeSchema
 } from "@shared/schema";
+import { discordIntegration } from "./discord-integration";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // User routes
@@ -34,6 +35,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const sessionData = insertSessionSchema.parse(req.body);
       const session = await storage.createSession(sessionData);
+      
+      // Share practice session to Discord if enabled
+      await discordIntegration.sharePracticeSession(sessionData.userId, {
+        duration: sessionData.duration,
+        accuracy: sessionData.accuracyScore || 0,
+        notesHit: sessionData.notesHit,
+        floor: sessionData.floor
+      });
+      
       res.json(session);
     } catch (error) {
       res.status(400).json({ message: "Invalid session data" });
@@ -307,6 +317,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const postData = insertPostSchema.parse(req.body);
       const post = await storage.createPost(postData);
+      
+      // Share to Discord if enabled
+      if (postData.groupId) {
+        const group = await storage.getGroup(postData.groupId);
+        await discordIntegration.shareNewPost(post, group);
+      } else {
+        await discordIntegration.shareNewPost(post);
+      }
+      
       res.json(post);
     } catch (error) {
       res.status(400).json({ message: "Invalid post data" });
@@ -356,6 +375,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const commentData = insertCommentSchema.parse(req.body);
       const comment = await storage.createComment(commentData);
+      
+      // Notify post author via Discord
+      const post = await storage.getPost(commentData.postId);
+      if (post) {
+        await discordIntegration.notifyComment(comment, post);
+      }
+      
       res.json(comment);
     } catch (error) {
       res.status(400).json({ message: "Invalid comment data" });
@@ -392,6 +418,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const { userId } = req.body;
     try {
       const participant = await storage.joinChallenge(challengeId, userId);
+      
+      // Share to Discord when joining challenge
+      const challenge = await storage.getChallenge(challengeId);
+      if (challenge) {
+        await discordIntegration.shareChallengParticipation(userId, challenge);
+      }
+      
       res.json(participant);
     } catch (error) {
       res.status(400).json({ message: "Failed to join challenge" });
@@ -511,10 +544,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/discord/test-share", async (req, res) => {
     try {
-      const { userId, type, message } = req.body;
-      // Here we would send a message to Discord via webhook
-      // For now, we'll just return success
-      res.json({ success: true, message: "Test message sent" });
+      const { userId, type } = req.body;
+      
+      // Test different share types
+      switch (type) {
+        case 'achievement':
+          await discordIntegration.shareAchievement(userId, {
+            id: 999,
+            userId,
+            title: "Test Achievement",
+            description: "This is a test achievement share",
+            icon: "🏆",
+            type: "practice",
+            shared: false,
+            createdAt: new Date()
+          });
+          break;
+          
+        case 'session':
+          await discordIntegration.sharePracticeSession(userId, {
+            duration: 300,
+            accuracy: 0.92,
+            notesHit: 145,
+            floor: 3
+          });
+          break;
+          
+        case 'progress':
+          await discordIntegration.shareFloorCompletion(userId, 3, "Mixed Voice");
+          break;
+          
+        default:
+          return res.status(400).json({ message: "Invalid test type" });
+      }
+      
+      res.json({ success: true, message: `Test ${type} share sent to Discord` });
     } catch (error) {
       console.error("Error sending test share:", error);
       res.status(500).json({ message: "Failed to send test share" });

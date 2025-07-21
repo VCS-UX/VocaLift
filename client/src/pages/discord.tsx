@@ -110,31 +110,31 @@ export default function DiscordIntegration() {
     },
   });
 
+  // Test share mutation
+  const testShareMutation = useMutation({
+    mutationFn: async (type: string = 'achievement') => {
+      await apiRequest("POST", "/api/discord/test-share", { userId, type });
+    },
+    onSuccess: (_, type) => {
+      toast({ 
+        title: "Test sent!", 
+        description: `Check your Discord server for the test ${type} message` 
+      });
+    },
+    onError: () => {
+      toast({ 
+        title: "Test failed", 
+        description: "Make sure you have selected a server and configured webhooks",
+        variant: "destructive"
+      });
+    },
+  });
+
   const handleSettingChange = (key: keyof typeof shareSettings, value: boolean | number | null) => {
     const newSettings = { ...shareSettings, [key]: value };
     setShareSettings(newSettings);
     updateSettingsMutation.mutate(newSettings);
   };
-
-  const testShareMutation = useMutation({
-    mutationFn: async () => {
-      await apiRequest("POST", "/api/discord/test-share", {
-        userId,
-        type: "test",
-        message: "Testing VocaLift Discord integration! 🎤"
-      });
-    },
-    onSuccess: () => {
-      toast({ title: "Test message sent to Discord!" });
-    },
-    onError: () => {
-      toast({ 
-        title: "Failed to send test message", 
-        description: "Please check your Discord settings",
-        variant: "destructive" 
-      });
-    },
-  });
 
   if (connectionLoading) {
     return <div className="container mx-auto p-6">Loading...</div>;
@@ -291,6 +291,51 @@ export default function DiscordIntegration() {
             </CardContent>
           </Card>
 
+          {/* Community Integration Info */}
+          <Card className="bg-[#3A3A3A]/50 border-[#718F94]/20 mb-6">
+            <CardHeader>
+              <CardTitle className="text-[#F3F6F6] flex items-center gap-2">
+                <Share2 className="w-5 h-5" />
+                Community Integration
+              </CardTitle>
+              <CardDescription className="text-[#718F94]">
+                VocaLift community features that sync with Discord
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3 text-sm">
+                <div className="flex items-start gap-2">
+                  <div className="w-2 h-2 rounded-full bg-[#8BF9F5] mt-1.5 shrink-0" />
+                  <div>
+                    <p className="text-[#F3F6F6] font-medium">Group Posts</p>
+                    <p className="text-[#718F94]">Share your posts from VocaLift groups directly to Discord</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <div className="w-2 h-2 rounded-full bg-[#8BF9F5] mt-1.5 shrink-0" />
+                  <div>
+                    <p className="text-[#F3F6F6] font-medium">Comment Notifications</p>
+                    <p className="text-[#718F94]">Get notified when someone comments on your posts</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <div className="w-2 h-2 rounded-full bg-[#8BF9F5] mt-1.5 shrink-0" />
+                  <div>
+                    <p className="text-[#F3F6F6] font-medium">Challenge Updates</p>
+                    <p className="text-[#718F94]">Share when you join or complete challenges</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2">
+                  <div className="w-2 h-2 rounded-full bg-[#8BF9F5] mt-1.5 shrink-0" />
+                  <div>
+                    <p className="text-[#F3F6F6] font-medium">Weekly Summaries</p>
+                    <p className="text-[#718F94]">Automatic weekly progress reports to keep your community updated</p>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           {/* Test Integration Card */}
           <Card className="bg-[#3A3A3A]/50 border-[#718F94]/20">
             <CardHeader>
@@ -302,17 +347,35 @@ export default function DiscordIntegration() {
             <CardContent>
               <Alert className="mb-4 bg-[#718F94]/10 border-[#718F94]/20">
                 <AlertDescription className="text-[#718F94]">
-                  Send a test message to verify your Discord integration is working correctly
+                  Send test messages to verify your Discord integration is working correctly
                 </AlertDescription>
               </Alert>
-              <Button
-                className="w-full bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
-                onClick={() => testShareMutation.mutate()}
-                disabled={testShareMutation.isPending || !shareSettings.selectedServerId}
-              >
-                <ExternalLink className="w-4 h-4 mr-2" />
-                Send Test Message
-              </Button>
+              <div className="space-y-3">
+                <Button
+                  className="w-full bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+                  onClick={() => testShareMutation.mutate('achievement')}
+                  disabled={testShareMutation.isPending || !shareSettings.selectedServerId}
+                >
+                  <Trophy className="w-4 h-4 mr-2" />
+                  Test Achievement Share
+                </Button>
+                <Button
+                  className="w-full bg-gradient-to-r from-[#FFA266] to-[#EF476F] text-[#3A3A3A] hover:opacity-90"
+                  onClick={() => testShareMutation.mutate('session')}
+                  disabled={testShareMutation.isPending || !shareSettings.selectedServerId}
+                >
+                  <Music className="w-4 h-4 mr-2" />
+                  Test Practice Session Share
+                </Button>
+                <Button
+                  className="w-full bg-gradient-to-r from-[#EF476F] to-[#FFA266] text-[#3A3A3A] hover:opacity-90"
+                  onClick={() => testShareMutation.mutate('progress')}
+                  disabled={testShareMutation.isPending || !shareSettings.selectedServerId}
+                >
+                  <TrendingUp className="w-4 h-4 mr-2" />
+                  Test Floor Progress Share
+                </Button>
+              </div>
             </CardContent>
           </Card>
         </>

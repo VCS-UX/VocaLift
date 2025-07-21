@@ -155,7 +155,7 @@ The application architecture supports both development and production environmen
 - **Complete Color Migration**: Updated all components from the previous 4-color system
 - **Maintained Functionality**: All UI states remain clear with Apple-level polish
 
-### Discord Integration (January 21, 2025)
+### Discord Integration (January 21, 2025 - Enhanced)
 - **OAuth Integration**: Complete Discord authentication system with connection management
 - **Database Schema**: Added three tables for Discord integration:
   - discord_connections: Stores user Discord account connections with OAuth tokens
@@ -165,4 +165,11 @@ The application architecture supports both development and production environmen
 - **Integration Page**: Dedicated Discord settings page at `/discord` with connection status and share preferences
 - **API Endpoints**: Full REST API support for Discord operations including connection management and settings
 - **Visual Design**: Discord-themed UI with proper branding colors (#7289DA) integrated with VocaLift palette
-- **Future Ready**: Architecture supports webhook-based sharing and real-time Discord notifications
+- **Webhook Integration**: Added DiscordIntegration service class with rich embed formatting
+- **Community Bridge**: Automatic Discord notifications for:
+  - New posts in groups
+  - Comments on posts
+  - Challenge participations
+  - Practice session completions
+- **Test Integration**: Multiple test buttons to verify Discord sharing before enabling auto-share
+- **Rich Embeds**: Discord shares use branded embeds with VocaLift colors and structured formatting
