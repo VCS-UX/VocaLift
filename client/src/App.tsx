@@ -11,6 +11,7 @@ import VocalAnatomyGuide from "@/pages/vocal-anatomy-guide";
 import Admin from "@/pages/admin";
 import Lesson from "@/pages/lesson";
 import Community from "@/pages/community";
+import Discord from "@/pages/discord";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -24,6 +25,7 @@ function Router() {
           <Route path="/courses" component={Courses} />
           <Route path="/vocal-anatomy" component={VocalAnatomyGuide} />
           <Route path="/community" component={Community} />
+          <Route path="/discord" component={Discord} />
           <Route path="/admin" component={Admin} />
           <Route path="/lesson/:lessonId" component={Lesson} />
           <Route component={NotFound} />

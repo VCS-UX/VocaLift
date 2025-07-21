@@ -2,6 +2,7 @@ import {
   users, sessions, courses, lessons, userProgress, floorProgress, achievements, videoAnalysis,
   groups, groupMembers, posts, postLikes, comments, challenges, challengeParticipants,
   badges, userBadges, streaks, reports, moderationActions, announcements,
+  discordConnections, discordServers, discordShareSettings,
   type User, type InsertUser, type Session, type InsertSession, type Course, type InsertCourse,
   type Lesson, type InsertLesson, type UserProgress, type InsertUserProgress, 
   type FloorProgress, type InsertFloorProgress, type Achievement, type InsertAchievement,
@@ -11,7 +12,9 @@ import {
   type Challenge, type InsertChallenge, type ChallengeParticipant, type InsertChallengeParticipant,
   type Badge, type InsertBadge, type UserBadge, type InsertUserBadge,
   type Streak, type InsertStreak, type Report, type InsertReport,
-  type ModerationAction, type InsertModerationAction, type Announcement, type InsertAnnouncement
+  type ModerationAction, type InsertModerationAction, type Announcement, type InsertAnnouncement,
+  type DiscordConnection, type InsertDiscordConnection, type DiscordServer, type InsertDiscordServer,
+  type DiscordShareSettings, type InsertDiscordShareSettings
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, desc, count, avg, sum, sql } from "drizzle-orm";
@@ -134,6 +137,20 @@ export interface IStorage {
   deleteComment(commentId: number): Promise<void>;
   promoteToModerator(userId: number): Promise<void>;
   demoteFromModerator(userId: number): Promise<void>;
+
+  // Discord operations
+  createDiscordConnection(connection: InsertDiscordConnection): Promise<DiscordConnection>;
+  getDiscordConnection(userId: number): Promise<DiscordConnection | undefined>;
+  updateDiscordConnection(userId: number, updates: Partial<InsertDiscordConnection>): Promise<DiscordConnection>;
+  deleteDiscordConnection(userId: number): Promise<void>;
+  
+  createDiscordServer(server: InsertDiscordServer): Promise<DiscordServer>;
+  getDiscordServers(): Promise<DiscordServer[]>;
+  getDiscordServer(serverId: string): Promise<DiscordServer | undefined>;
+  
+  createDiscordShareSettings(settings: InsertDiscordShareSettings): Promise<DiscordShareSettings>;
+  getDiscordShareSettings(userId: number): Promise<DiscordShareSettings | undefined>;
+  updateDiscordShareSettings(userId: number, updates: Partial<InsertDiscordShareSettings>): Promise<DiscordShareSettings>;
 }
 
 export class MemStorage implements IStorage {
@@ -904,6 +921,112 @@ export class MemStorage implements IStorage {
       return streak;
     }
   }
+
+  // Admin/Moderation operations - Not implemented in MemStorage
+  async getReports(status?: string): Promise<Report[]> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async createReport(report: InsertReport): Promise<Report> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async updateReportStatus(reportId: number, status: string, resolvedBy: number): Promise<Report> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async createModerationAction(action: InsertModerationAction): Promise<ModerationAction> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async getModerationActions(targetUserId?: number): Promise<ModerationAction[]> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async getAnnouncements(active?: boolean): Promise<Announcement[]> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async createAnnouncement(announcement: InsertAnnouncement): Promise<Announcement> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async updateAnnouncement(id: number, updates: Partial<Announcement>): Promise<Announcement> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async getUserStats(): Promise<{ totalUsers: number; activeUsers: number; newUsersToday: number }> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async getGroupStats(): Promise<{ totalGroups: number; totalPosts: number; activeGroups: number }> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async banUser(userId: number, reason: string, duration?: number): Promise<void> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async unbanUser(userId: number): Promise<void> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async deletePost(postId: number): Promise<void> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async deleteComment(commentId: number): Promise<void> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async promoteToModerator(userId: number): Promise<void> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async demoteFromModerator(userId: number): Promise<void> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  // Discord operations - Not implemented in MemStorage
+  async createDiscordConnection(connection: InsertDiscordConnection): Promise<DiscordConnection> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async getDiscordConnection(userId: number): Promise<DiscordConnection | undefined> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async updateDiscordConnection(userId: number, updates: Partial<InsertDiscordConnection>): Promise<DiscordConnection> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async deleteDiscordConnection(userId: number): Promise<void> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async createDiscordServer(server: InsertDiscordServer): Promise<DiscordServer> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async getDiscordServers(): Promise<DiscordServer[]> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async getDiscordServer(serverId: string): Promise<DiscordServer | undefined> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async createDiscordShareSettings(settings: InsertDiscordShareSettings): Promise<DiscordShareSettings> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async getDiscordShareSettings(userId: number): Promise<DiscordShareSettings | undefined> {
+    throw new Error('Not implemented in MemStorage');
+  }
+
+  async updateDiscordShareSettings(userId: number, updates: Partial<InsertDiscordShareSettings>): Promise<DiscordShareSettings> {
+    throw new Error('Not implemented in MemStorage');
+  }
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1580,6 +1703,87 @@ export class DatabaseStorage implements IStorage {
     await db.update(users)
       .set({ isModerator: false })
       .where(eq(users.id, userId));
+  }
+
+  // Discord Integration Operations
+  async createDiscordConnection(connection: InsertDiscordConnection): Promise<DiscordConnection> {
+    const [result] = await db
+      .insert(discordConnections)
+      .values(connection)
+      .returning();
+    return result;
+  }
+
+  async getDiscordConnection(userId: number): Promise<DiscordConnection | undefined> {
+    const [connection] = await db
+      .select()
+      .from(discordConnections)
+      .where(eq(discordConnections.userId, userId));
+    return connection;
+  }
+
+  async updateDiscordConnection(userId: number, updates: Partial<InsertDiscordConnection>): Promise<DiscordConnection> {
+    const [result] = await db
+      .update(discordConnections)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(discordConnections.userId, userId))
+      .returning();
+    return result;
+  }
+
+  async deleteDiscordConnection(userId: number): Promise<void> {
+    await db.delete(discordConnections).where(eq(discordConnections.userId, userId));
+  }
+
+  async createDiscordServer(server: InsertDiscordServer): Promise<DiscordServer> {
+    const [result] = await db
+      .insert(discordServers)
+      .values(server)
+      .returning();
+    return result;
+  }
+
+  async getDiscordServers(): Promise<DiscordServer[]> {
+    return db.select().from(discordServers).where(eq(discordServers.isActive, true));
+  }
+
+  async getDiscordServer(serverId: string): Promise<DiscordServer | undefined> {
+    const [server] = await db
+      .select()
+      .from(discordServers)
+      .where(eq(discordServers.serverId, serverId));
+    return server;
+  }
+
+  async createDiscordShareSettings(settings: InsertDiscordShareSettings): Promise<DiscordShareSettings> {
+    const [result] = await db
+      .insert(discordShareSettings)
+      .values(settings)
+      .returning();
+    return result;
+  }
+
+  async getDiscordShareSettings(userId: number): Promise<DiscordShareSettings | undefined> {
+    const [settings] = await db
+      .select()
+      .from(discordShareSettings)
+      .where(eq(discordShareSettings.userId, userId));
+    return settings;
+  }
+
+  async updateDiscordShareSettings(userId: number, updates: Partial<InsertDiscordShareSettings>): Promise<DiscordShareSettings> {
+    const existing = await this.getDiscordShareSettings(userId);
+    
+    if (existing) {
+      const [result] = await db
+        .update(discordShareSettings)
+        .set({ ...updates, updatedAt: new Date() })
+        .where(eq(discordShareSettings.userId, userId))
+        .returning();
+      return result;
+    } else {
+      return this.createDiscordShareSettings({ ...updates, userId } as InsertDiscordShareSettings);
+    }
   }
 }
 

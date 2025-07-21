@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, real, timestamp, jsonb, date } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, real, timestamp, jsonb, date, varchar } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -353,6 +353,43 @@ export const announcements = pgTable("announcements", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+// Discord Integration Tables
+export const discordConnections = pgTable("discord_connections", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  discordId: varchar("discord_id", { length: 255 }).notNull().unique(),
+  username: varchar("username", { length: 255 }).notNull(),
+  discriminator: varchar("discriminator", { length: 10 }),
+  avatar: varchar("avatar", { length: 255 }),
+  accessToken: text("access_token").notNull(),
+  refreshToken: text("refresh_token").notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const discordServers = pgTable("discord_servers", {
+  id: serial("id").primaryKey(),
+  serverId: varchar("server_id", { length: 255 }).notNull().unique(),
+  name: varchar("name", { length: 255 }).notNull(),
+  icon: varchar("icon", { length: 255 }),
+  isActive: boolean("is_active").default(true).notNull(),
+  webhookUrl: text("webhook_url"),
+  channelId: varchar("channel_id", { length: 255 }),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const discordShareSettings = pgTable("discord_share_settings", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  shareAchievements: boolean("share_achievements").default(true).notNull(),
+  shareProgress: boolean("share_progress").default(true).notNull(),
+  shareSessions: boolean("share_sessions").default(false).notNull(),
+  selectedServerId: integer("selected_server_id").references(() => discordServers.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Community Insert Schemas
 export const insertGroupSchema = createInsertSchema(groups).omit({
   id: true,
@@ -419,6 +456,24 @@ export const insertModerationActionSchema = createInsertSchema(moderationActions
 export const insertAnnouncementSchema = createInsertSchema(announcements).omit({
   id: true,
   createdAt: true,
+});
+
+// Discord Integration Insert Schemas
+export const insertDiscordConnectionSchema = createInsertSchema(discordConnections).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertDiscordServerSchema = createInsertSchema(discordServers).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertDiscordShareSettingsSchema = createInsertSchema(discordShareSettings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
 });
 
 // Relations
@@ -525,3 +580,11 @@ export type ModerationAction = typeof moderationActions.$inferSelect;
 export type InsertModerationAction = z.infer<typeof insertModerationActionSchema>;
 export type Announcement = typeof announcements.$inferSelect;
 export type InsertAnnouncement = z.infer<typeof insertAnnouncementSchema>;
+
+// Discord Integration Types
+export type DiscordConnection = typeof discordConnections.$inferSelect;
+export type InsertDiscordConnection = z.infer<typeof insertDiscordConnectionSchema>;
+export type DiscordServer = typeof discordServers.$inferSelect;
+export type InsertDiscordServer = z.infer<typeof insertDiscordServerSchema>;
+export type DiscordShareSettings = typeof discordShareSettings.$inferSelect;
+export type InsertDiscordShareSettings = z.infer<typeof insertDiscordShareSettingsSchema>;

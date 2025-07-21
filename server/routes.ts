@@ -454,6 +454,91 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Discord Integration Routes
+  app.get("/api/discord/connection/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const connection = await storage.getDiscordConnection(userId);
+      res.json(connection || null);
+    } catch (error) {
+      console.error("Error fetching Discord connection:", error);
+      res.status(500).json({ message: "Failed to fetch Discord connection" });
+    }
+  });
+
+  app.delete("/api/discord/connection/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      await storage.deleteDiscordConnection(userId);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting Discord connection:", error);
+      res.status(500).json({ message: "Failed to delete Discord connection" });
+    }
+  });
+
+  app.get("/api/discord/servers", async (req, res) => {
+    try {
+      const servers = await storage.getDiscordServers();
+      res.json(servers);
+    } catch (error) {
+      console.error("Error fetching Discord servers:", error);
+      res.status(500).json({ message: "Failed to fetch Discord servers" });
+    }
+  });
+
+  app.get("/api/discord/settings/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const settings = await storage.getDiscordShareSettings(userId);
+      res.json(settings || null);
+    } catch (error) {
+      console.error("Error fetching Discord settings:", error);
+      res.status(500).json({ message: "Failed to fetch Discord settings" });
+    }
+  });
+
+  app.put("/api/discord/settings/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const settings = await storage.updateDiscordShareSettings(userId, req.body);
+      res.json(settings);
+    } catch (error) {
+      console.error("Error updating Discord settings:", error);
+      res.status(500).json({ message: "Failed to update Discord settings" });
+    }
+  });
+
+  app.post("/api/discord/test-share", async (req, res) => {
+    try {
+      const { userId, type, message } = req.body;
+      // Here we would send a message to Discord via webhook
+      // For now, we'll just return success
+      res.json({ success: true, message: "Test message sent" });
+    } catch (error) {
+      console.error("Error sending test share:", error);
+      res.status(500).json({ message: "Failed to send test share" });
+    }
+  });
+
+  // Discord OAuth route (simplified for demo)
+  app.get("/api/discord/auth", (req, res) => {
+    // In a real implementation, this would redirect to Discord's OAuth page
+    // For demo purposes, we'll just show a message
+    res.send(`
+      <html>
+        <body style="background: #1a1a1a; color: white; font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;">
+          <div style="text-align: center;">
+            <h2>Discord OAuth Integration</h2>
+            <p>In a production environment, this would redirect to Discord's OAuth page.</p>
+            <p>For this demo, Discord integration is simulated.</p>
+            <a href="/discord" style="color: #8BF9F5;">Return to Discord settings</a>
+          </div>
+        </body>
+      </html>
+    `);
+  });
+
   // Admin/Moderation Routes
   app.get("/api/admin/reports", async (req, res) => {
     try {

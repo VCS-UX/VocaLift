@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, BarChart3, BookOpen, User, Mic, Settings, Users } from "lucide-react";
+import { Home, BarChart3, BookOpen, User, Mic, Settings, Users, Bot } from "lucide-react";
 
 interface NavigationItem {
   id: string;
@@ -28,6 +28,12 @@ const navigationItems: NavigationItem[] = [
     label: "Community",
     icon: <Users className="w-5 h-5" />,
     path: "/community",
+  },
+  {
+    id: "discord",
+    label: "Discord",
+    icon: <Bot className="w-5 h-5" />,
+    path: "/discord",
   },
   {
     id: "dashboard",
