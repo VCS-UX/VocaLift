@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag, Bot, CheckCircle, ExternalLink, Settings, Share2, XCircle } from "lucide-react";
+import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag, Bot, CheckCircle, ExternalLink, Settings, Share2, XCircle, Edit } from "lucide-react";
 import { format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
 import {
@@ -90,6 +90,10 @@ export default function Community() {
     shareSessions: false,
     selectedServerId: null as number | null
   });
+
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editingPost, setEditingPost] = useState<any>(null);
+  const [editContent, setEditContent] = useState("");
 
   // Fetch groups
   const { data: groups = [] } = useQuery({
@@ -196,6 +200,29 @@ export default function Community() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts", selectedGroupId] });
       setNewPostContent("");
+    },
+  });
+
+  const updatePostMutation = useMutation({
+    mutationFn: async ({ id, content }: { id: number; content: string }) => {
+      const response = await apiRequest("PATCH", `/api/posts/${id}`, { content, userId });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      setEditDialogOpen(false);
+      setEditingPost(null);
+      toast({
+        title: "Post updated",
+        description: "Your post has been successfully updated.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to update post",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -433,20 +460,44 @@ export default function Community() {
             {posts.map((post: any) => (
               <Card key={post.id} className="bg-[#3A3A3A]/50 border-[#718F94]/20">
                 <CardHeader>
-                  <div className="flex items-center space-x-3">
-                    <Avatar>
-                      <AvatarFallback className="bg-[#718F94] text-[#3A3A3A]">
-                        {post.userId === 1 ? "DU" : "U"}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="text-sm font-medium text-[#F3F6F6]">
-                        {post.userId === 1 ? "Demo User" : `User ${post.userId}`}
-                      </p>
-                      <p className="text-xs text-[#718F94]">
-                        {format(new Date(post.createdAt), "MMM d, yyyy")}
-                      </p>
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <Avatar>
+                        <AvatarFallback className="bg-[#718F94] text-[#3A3A3A]">
+                          {post.userId === 1 ? "DU" : "U"}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className="text-sm font-medium text-[#F3F6F6]">
+                          {post.userId === 1 ? "Demo User" : `User ${post.userId}`}
+                        </p>
+                        <p className="text-xs text-[#718F94]">
+                          {format(new Date(post.createdAt), "MMM d, yyyy")}
+                        </p>
+                      </div>
                     </div>
+                    {post.userId === userId && (
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="sm" className="text-[#718F94]">
+                            <MoreVertical className="w-4 h-4" />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent className="bg-[#3A3A3A] border-[#718F94]/20">
+                          <DropdownMenuItem
+                            className="text-[#F3F6F6] hover:bg-[#718F94]/10 cursor-pointer"
+                            onClick={() => {
+                              setEditingPost(post);
+                              setEditContent(post.content);
+                              setEditDialogOpen(true);
+                            }}
+                          >
+                            <Edit className="w-4 h-4 mr-2" />
+                            Edit
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    )}
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -870,6 +921,50 @@ export default function Community() {
               className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
             >
               Create Group
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Post Dialog */}
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent className="bg-[#3A3A3A] border-[#718F94]/20">
+          <DialogHeader>
+            <DialogTitle className="text-[#F3F6F6]">Edit Post</DialogTitle>
+            <DialogDescription className="text-[#718F94]">
+              Make changes to your post
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="edit-content" className="text-[#F3F6F6]">Content</Label>
+              <Textarea
+                id="edit-content"
+                value={editContent}
+                onChange={(e) => setEditContent(e.target.value)}
+                placeholder="Update your post..."
+                className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] min-h-[100px]"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setEditDialogOpen(false)}
+              className="border-[#718F94]/20 text-[#718F94] hover:bg-[#718F94]/10"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => {
+                if (editingPost) {
+                  updatePostMutation.mutate({ id: editingPost.id, content: editContent });
+                }
+              }}
+              disabled={!editContent || updatePostMutation.isPending}
+              className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+            >
+              Save Changes
             </Button>
           </DialogFooter>
         </DialogContent>

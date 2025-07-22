@@ -745,19 +745,20 @@ export class MemStorage implements IStorage {
     return post;
   }
   
-  async updatePost(id: number, updates: Partial<Post>): Promise<Post> {
-    const post = this.posts.get(id);
-    if (!post) {
+  async updatePost(id: number, updates: { content: string }): Promise<Post> {
+    const [updatedPost] = await db
+      .update(posts)
+      .set({
+        content: updates.content,
+        updatedAt: new Date(),
+      })
+      .where(eq(posts.id, id))
+      .returning();
+    
+    if (!updatedPost) {
       throw new Error("Post not found");
     }
     
-    const updatedPost = {
-      ...post,
-      ...updates,
-      updatedAt: new Date(),
-    };
-    
-    this.posts.set(id, updatedPost);
     return updatedPost;
   }
 

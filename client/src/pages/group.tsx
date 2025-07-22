@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Users, Heart, MessageSquare, Upload, Video, Image, Lock, Crown, Star, ArrowLeft, Send } from "lucide-react";
+import { Users, Heart, MessageSquare, Upload, Video, Image, Lock, Crown, Star, ArrowLeft, Send, Edit, MoreVertical } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -86,7 +86,7 @@ export default function GroupDetail() {
       // For now, send as JSON since file upload is not implemented on backend
       const postData = {
         userId: userId,
-        groupId: parseInt(groupId),
+        groupId: groupId,
         content: newPostContent,
         mediaUrl: null,
         mediaType: null
@@ -125,6 +125,30 @@ export default function GroupDetail() {
           variant: "destructive",
         });
       }
+    },
+  });
+
+  // Update post mutation
+  const updatePostMutation = useMutation({
+    mutationFn: async ({ id, content }: { id: number; content: string }) => {
+      const response = await apiRequest("PATCH", `/api/posts/${id}`, { content, userId });
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId] });
+      setEditingPost(null);
+      setEditPostContent("");
+      toast({
+        title: "Post updated",
+        description: "Your post has been successfully updated.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to update post",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
     },
   });
 
@@ -386,11 +410,57 @@ export default function GroupDetail() {
                             </Badge>
                           )}
                         </div>
-                        <span className="text-sm text-[#718F94]">
-                          {format(new Date(post.createdAt), "MMM d, h:mm a")}
-                        </span>
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-[#718F94]">
+                            {format(new Date(post.createdAt), "MMM d, h:mm a")}
+                          </span>
+                          {post.userId === userId && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setEditingPost(post.id);
+                                setEditPostContent(post.content);
+                              }}
+                              className="text-[#718F94] hover:text-[#8BF9F5] h-8 w-8 p-0"
+                            >
+                              <Edit className="w-4 h-4" />
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                      <p className="text-[#F3F6F6]">{post.content}</p>
+                      {editingPost === post.id ? (
+                        <div className="space-y-2">
+                          <Textarea
+                            value={editPostContent}
+                            onChange={(e) => setEditPostContent(e.target.value)}
+                            className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] placeholder:text-[#718F94]/50"
+                          />
+                          <div className="flex gap-2">
+                            <Button
+                              size="sm"
+                              onClick={() => updatePostMutation.mutate({ id: post.id, content: editPostContent })}
+                              disabled={!editPostContent || updatePostMutation.isPending}
+                              className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+                            >
+                              Save
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="outline"
+                              onClick={() => {
+                                setEditingPost(null);
+                                setEditPostContent("");
+                              }}
+                              className="border-[#718F94]/20 text-[#718F94] hover:bg-[#718F94]/10"
+                            >
+                              Cancel
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="text-[#F3F6F6]">{post.content}</p>
+                      )}
                       
                       {post.mediaUrl && (
                         <div className="mt-3">
