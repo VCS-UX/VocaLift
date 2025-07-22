@@ -21,6 +21,44 @@ const TIERS = {
   pioneer: { name: "Pioneer", price: 399, color: "bg-[#FFA266]", badge: "✨" }
 };
 
+// Comments section component
+function CommentsSection({ postId }: { postId: number }) {
+  const { data: comments = [] } = useQuery({
+    queryKey: [`/api/posts/${postId}/comments`],
+  });
+
+  if (comments.length === 0) {
+    return <p className="text-[#718F94] text-sm mt-2">No comments yet. Be the first to comment!</p>;
+  }
+
+  return (
+    <div className="space-y-2 mt-3">
+      {comments.map((comment: any) => (
+        <div key={comment.id} className="bg-[#3A3A3A]/30 rounded-lg p-3">
+          <div className="flex items-start gap-2">
+            <Avatar className="w-8 h-8">
+              <AvatarFallback className="bg-[#718F94] text-[#3A3A3A] text-xs">
+                U{comment.userId}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-[#F3F6F6]">
+                  User {comment.userId}
+                </span>
+                <span className="text-xs text-[#718F94]">
+                  {format(new Date(comment.createdAt), "MMM d, h:mm a")}
+                </span>
+              </div>
+              <p className="text-sm text-[#F3F6F6] mt-1">{comment.content}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function GroupDetail() {
   const { id } = useParams();
   const groupId = parseInt(id as string);
@@ -477,16 +515,58 @@ export default function GroupDetail() {
                           variant="ghost"
                           size="sm"
                           onClick={() => likePostMutation.mutate(post.id)}
-                          className="text-[#718F94] hover:text-[#8BF9F5]"
+                          className={`${post.isLikedByUser ? 'text-[#EF476F]' : 'text-[#718F94]'} hover:text-[#EF476F]`}
                         >
-                          <Heart className="w-4 h-4 mr-1" />
+                          <Heart className={`w-4 h-4 mr-1 ${post.isLikedByUser ? 'fill-current' : ''}`} />
                           {post.likesCount || 0}
                         </Button>
-                        <Button variant="ghost" size="sm" className="text-[#718F94] hover:text-[#8BF9F5]">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => {
+                            if (showCommentsFor === post.id) {
+                              setShowCommentsFor(null);
+                            } else {
+                              setShowCommentsFor(post.id);
+                              setCommentingOnPost(post.id);
+                            }
+                          }}
+                          className="text-[#718F94] hover:text-[#8BF9F5]"
+                        >
                           <MessageSquare className="w-4 h-4 mr-1" />
                           {post.commentsCount || 0}
                         </Button>
                       </div>
+                      
+                      {/* Comments Section */}
+                      {showCommentsFor === post.id && (
+                        <CommentsSection postId={post.id} />
+                      )}
+                      
+                      {/* Comment Input */}
+                      {commentingOnPost === post.id && (
+                        <div className="flex gap-2 mt-2">
+                          <Input
+                            placeholder="Add a comment..."
+                            value={newCommentContent}
+                            onChange={(e) => setNewCommentContent(e.target.value)}
+                            onKeyPress={(e) => {
+                              if (e.key === 'Enter' && newCommentContent.trim()) {
+                                createCommentMutation.mutate({ postId: post.id, content: newCommentContent });
+                              }
+                            }}
+                            className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] placeholder:text-[#718F94]/50"
+                          />
+                          <Button
+                            size="sm"
+                            onClick={() => createCommentMutation.mutate({ postId: post.id, content: newCommentContent })}
+                            disabled={!newCommentContent.trim() || createCommentMutation.isPending}
+                            className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+                          >
+                            <Send className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      )}
                     </div>
                   </div>
                 </CardContent>

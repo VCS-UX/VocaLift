@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag, Bot, CheckCircle, ExternalLink, Settings, Share2, XCircle, Edit } from "lucide-react";
+import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag, Bot, CheckCircle, ExternalLink, Settings, Share2, XCircle, Edit, Send } from "lucide-react";
 import { format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
 import {
@@ -66,6 +66,44 @@ interface DiscordShareSettings {
   selectedServerId?: number | null;
 }
 
+// Comments section component
+function CommentsSection({ postId }: { postId: number }) {
+  const { data: comments = [] } = useQuery<any[]>({
+    queryKey: [`/api/posts/${postId}/comments`],
+  });
+
+  if (comments.length === 0) {
+    return <p className="text-[#718F94] text-sm">No comments yet. Be the first to comment!</p>;
+  }
+
+  return (
+    <div className="space-y-2">
+      {comments.map((comment: any) => (
+        <div key={comment.id} className="bg-[#3A3A3A]/30 rounded-lg p-3">
+          <div className="flex items-start gap-2">
+            <Avatar className="w-8 h-8">
+              <AvatarFallback className="bg-[#718F94] text-[#3A3A3A] text-xs">
+                U{comment.userId}
+              </AvatarFallback>
+            </Avatar>
+            <div className="flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-sm font-medium text-[#F3F6F6]">
+                  User {comment.userId}
+                </span>
+                <span className="text-xs text-[#718F94]">
+                  {format(new Date(comment.createdAt), "MMM d, h:mm a")}
+                </span>
+              </div>
+              <p className="text-sm text-[#F3F6F6] mt-1">{comment.content}</p>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Community() {
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [newPostContent, setNewPostContent] = useState("");
@@ -94,6 +132,8 @@ export default function Community() {
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [editingPost, setEditingPost] = useState<any>(null);
   const [editContent, setEditContent] = useState("");
+  const [showCommentsFor, setShowCommentsFor] = useState<number | null>(null);
+  const [newComment, setNewComment] = useState("");
 
   // Fetch groups
   const { data: groups = [] } = useQuery({
@@ -222,6 +262,43 @@ export default function Community() {
         title: "Failed to update post",
         description: "Please try again later.",
         variant: "destructive",
+      });
+    },
+  });
+
+  const likePostMutation = useMutation({
+    mutationFn: async (postId: number) => {
+      await apiRequest("POST", `/api/posts/${postId}/like`, { userId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+    },
+  });
+
+  const unlikePostMutation = useMutation({
+    mutationFn: async (postId: number) => {
+      await apiRequest("POST", `/api/posts/${postId}/unlike`, { userId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+    },
+  });
+
+  const createCommentMutation = useMutation({
+    mutationFn: async ({ postId, content }: { postId: number; content: string }) => {
+      return await apiRequest("POST", "/api/comments", {
+        postId,
+        userId,
+        content,
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${variables.postId}/comments`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      setNewComment("");
+      toast({
+        title: "Comment posted!",
+        description: "Your comment has been added.",
       });
     },
   });
@@ -506,20 +583,52 @@ export default function Community() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="text-[#718F94] hover:text-[#EF476F]"
+                      onClick={() => likePostMutation.mutate(post.id)}
+                      className={`${post.isLikedByUser ? 'text-[#EF476F]' : 'text-[#718F94]'} hover:text-[#EF476F]`}
                     >
-                      <Heart className="w-4 h-4 mr-1" />
-                      {post.likesCount}
+                      <Heart className={`w-4 h-4 mr-1 ${post.isLikedByUser ? 'fill-current' : ''}`} />
+                      {post.likesCount || 0}
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
+                      onClick={() => setShowCommentsFor(showCommentsFor === post.id ? null : post.id)}
                       className="text-[#718F94] hover:text-[#8BF9F5]"
                     >
                       <MessageSquare className="w-4 h-4 mr-1" />
-                      {post.commentsCount}
+                      {post.commentsCount || 0}
                     </Button>
                   </div>
+                  
+                  {/* Comments Section */}
+                  {showCommentsFor === post.id && (
+                    <div className="mt-4 space-y-3">
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="Add a comment..."
+                          value={newComment}
+                          onChange={(e) => setNewComment(e.target.value)}
+                          className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] placeholder:text-[#718F94]/50"
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter' && newComment.trim()) {
+                              createCommentMutation.mutate({ postId: post.id, content: newComment });
+                            }
+                          }}
+                        />
+                        <Button
+                          size="sm"
+                          onClick={() => createCommentMutation.mutate({ postId: post.id, content: newComment })}
+                          disabled={!newComment.trim() || createCommentMutation.isPending}
+                          className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+                        >
+                          <Send className="w-4 h-4" />
+                        </Button>
+                      </div>
+                      
+                      {/* Display existing comments */}
+                      <CommentsSection postId={post.id} />
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ))}
