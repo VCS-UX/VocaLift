@@ -724,9 +724,19 @@ export class MemStorage implements IStorage {
   }
   
   // Community - Posts
-  async getPosts(groupId?: number): Promise<Post[]> {
+  async getPosts(groupId?: number, userId?: number): Promise<Post[]> {
     const posts = Array.from(this.posts.values());
-    return groupId ? posts.filter(post => post.groupId === groupId) : posts;
+    const filteredPosts = groupId ? posts.filter(post => post.groupId === groupId) : posts;
+    
+    // Add isLikedByUser flag if userId is provided
+    if (userId) {
+      return filteredPosts.map(post => ({
+        ...post,
+        isLikedByUser: this.postLikes.has(`${post.id}-${userId}`)
+      }));
+    }
+    
+    return filteredPosts;
   }
   
   async getPost(id: number): Promise<Post | undefined> {

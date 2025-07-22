@@ -307,7 +307,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Community - Posts routes
   app.get("/api/posts", async (req, res) => {
     const groupId = req.query.groupId ? parseInt(req.query.groupId as string) : undefined;
-    const posts = await storage.getPosts(groupId);
+    const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
+    const posts = await storage.getPosts(groupId, userId);
     res.json(posts);
   });
   

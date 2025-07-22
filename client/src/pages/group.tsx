@@ -87,9 +87,9 @@ export default function GroupDetail() {
 
   // Fetch group posts
   const { data: posts = [] } = useQuery({
-    queryKey: ["/api/posts", groupId],
+    queryKey: ["/api/posts", groupId, userId],
     queryFn: async () => {
-      const res = await apiRequest("GET", `/api/posts?groupId=${groupId}`);
+      const res = await apiRequest("GET", `/api/posts?groupId=${groupId}&userId=${userId}`);
       return res.json();
     },
   });
@@ -196,7 +196,17 @@ export default function GroupDetail() {
       await apiRequest("POST", `/api/posts/${postId}/like`, { userId });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId, userId] });
+    },
+  });
+
+  // Unlike post mutation
+  const unlikePostMutation = useMutation({
+    mutationFn: async (postId: number) => {
+      await apiRequest("POST", `/api/posts/${postId}/unlike`, { userId });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId, userId] });
     },
   });
 
@@ -514,7 +524,13 @@ export default function GroupDetail() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => likePostMutation.mutate(post.id)}
+                          onClick={() => {
+                            if (post.isLikedByUser) {
+                              unlikePostMutation.mutate(post.id);
+                            } else {
+                              likePostMutation.mutate(post.id);
+                            }
+                          }}
                           className={`${post.isLikedByUser ? 'text-[#EF476F]' : 'text-[#718F94]'} hover:text-[#EF476F]`}
                         >
                           <Heart className={`w-4 h-4 mr-1 ${post.isLikedByUser ? 'fill-current' : ''}`} />

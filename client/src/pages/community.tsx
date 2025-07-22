@@ -157,9 +157,11 @@ export default function Community() {
 
   // Fetch posts for selected group
   const { data: posts = [] } = useQuery({
-    queryKey: ["/api/posts", selectedGroupId],
+    queryKey: ["/api/posts", selectedGroupId, userId],
     queryFn: async () => {
-      const url = selectedGroupId ? `/api/posts?groupId=${selectedGroupId}` : "/api/posts";
+      const url = selectedGroupId 
+        ? `/api/posts?groupId=${selectedGroupId}&userId=${userId}` 
+        : `/api/posts?userId=${userId}`;
       const res = await apiRequest("GET", url);
       return res.json();
     },
@@ -271,7 +273,7 @@ export default function Community() {
       await apiRequest("POST", `/api/posts/${postId}/like`, { userId });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts", selectedGroupId, userId] });
     },
   });
 
@@ -280,7 +282,7 @@ export default function Community() {
       await apiRequest("POST", `/api/posts/${postId}/unlike`, { userId });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts", selectedGroupId, userId] });
     },
   });
 
@@ -583,7 +585,13 @@ export default function Community() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => likePostMutation.mutate(post.id)}
+                      onClick={() => {
+                        if (post.isLikedByUser) {
+                          unlikePostMutation.mutate(post.id);
+                        } else {
+                          likePostMutation.mutate(post.id);
+                        }
+                      }}
                       className={`${post.isLikedByUser ? 'text-[#EF476F]' : 'text-[#718F94]'} hover:text-[#EF476F]`}
                     >
                       <Heart className={`w-4 h-4 mr-1 ${post.isLikedByUser ? 'fill-current' : ''}`} />
