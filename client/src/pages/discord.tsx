@@ -145,6 +145,17 @@ export default function DiscordIntegration() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-[#F3F6F6] mb-2">Discord Integration</h1>
         <p className="text-[#718F94]">Connect your Discord account to share achievements and progress</p>
+        <div className="mt-4">
+          <Button
+            variant="outline"
+            size="sm"
+            className="text-[#8BF9F5] border-[#8BF9F5]/20 hover:bg-[#8BF9F5]/10"
+            onClick={() => window.location.href = '/discord-demo'}
+          >
+            <ExternalLink className="w-4 h-4 mr-2" />
+            See How It Works
+          </Button>
+        </div>
       </div>
 
       {/* Connection Status Card */}
