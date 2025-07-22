@@ -195,3 +195,6 @@ The application architecture supports both development and production environmen
 - **Anatomical Visualization**: Integrated VocalAnatomy component showing real-time resonance locations in both lesson and exercise pages
 - **Register Detection**: Automatic register identification based on pitch frequency (Chest, Chest-Mix, Mixed, Mix-Head, Head)
 - **Synchronized Display**: Anatomical view updates in real-time with vocal analysis, showing exact placement of voice in the body
+- **Lesson-Correlated Sessions**: Sessions table now includes lessonId field to track which lesson the practice data belongs to
+- **Automatic Session Saving**: Practice sessions are automatically saved when user stops analysis, including duration, average pitch, stability, and register data
+- **Compact Anatomical View**: Redesigned anatomical visualization to be more compact and positioned directly under the video for better user experience

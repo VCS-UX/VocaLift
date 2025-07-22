@@ -40,8 +40,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await discordIntegration.sharePracticeSession(sessionData.userId, {
         duration: sessionData.duration,
         accuracy: sessionData.accuracyScore || 0,
-        notesHit: sessionData.notesHit,
-        floor: sessionData.floor
+        notesHit: 0, // Default value since it's not in our schema
+        floor: 1 // Default floor value
       });
       
       res.json(session);

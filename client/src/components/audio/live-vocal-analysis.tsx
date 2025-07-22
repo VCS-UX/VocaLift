@@ -5,10 +5,14 @@ import { Badge } from '@/components/ui/badge';
 import { Mic, MicOff, Volume2, Activity } from 'lucide-react';
 import { useAudioAnalysis } from '@/hooks/use-audio-analysis';
 import { cn } from '@/lib/utils';
+import { useMutation } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
+import { useToast } from '@/hooks/use-toast';
 
 interface LiveVocalAnalysisProps {
   isActive: boolean;
   exerciseData?: any;
+  lessonId?: number;
   onAnalysisData?: (data: any) => void;
   className?: string;
 }
@@ -16,29 +20,98 @@ interface LiveVocalAnalysisProps {
 export default function LiveVocalAnalysis({ 
   isActive, 
   exerciseData, 
+  lessonId,
   onAnalysisData,
   className 
 }: LiveVocalAnalysisProps) {
   const { audioData, isAnalyzing, error, startAnalysis, stopAnalysis } = useAudioAnalysis();
   const [localAnalysisActive, setLocalAnalysisActive] = useState(false);
+  const [sessionStartTime, setSessionStartTime] = useState<Date | null>(null);
+  const [sessionData, setSessionData] = useState<any[]>([]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const animationRef = useRef<number>();
+  const { toast } = useToast();
+
+  const saveSessionMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const response = await apiRequest('POST', '/api/sessions', data);
+      return response.json();
+    },
+    onSuccess: () => {
+      toast({
+        title: "Practice session saved",
+        description: "Your vocal analysis data has been recorded",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Failed to save session",
+        description: "Your practice data could not be saved",
+        variant: "destructive",
+      });
+    },
+  });
 
   useEffect(() => {
     if (isActive && !localAnalysisActive) {
       startAnalysis();
       setLocalAnalysisActive(true);
+      setSessionStartTime(new Date());
+      setSessionData([]);
     } else if (!isActive && localAnalysisActive) {
       stopAnalysis();
       setLocalAnalysisActive(false);
+      
+      // Save session data when stopping
+      if (sessionStartTime && sessionData.length > 0) {
+        const duration = Math.round((new Date().getTime() - sessionStartTime.getTime()) / 1000);
+        const avgPitch = sessionData.reduce((sum, d) => sum + (d.pitch || 0), 0) / sessionData.length;
+        const avgStability = sessionData.reduce((sum, d) => sum + (d.stability || 0), 0) / sessionData.length;
+        const avgAccuracy = sessionData.reduce((sum, d) => sum + (d.accuracy || 0), 0) / sessionData.length;
+        
+        // Get most common register
+        const registerCounts = sessionData.reduce((acc, d) => {
+          if (d.register) acc[d.register] = (acc[d.register] || 0) + 1;
+          return acc;
+        }, {} as Record<string, number>);
+        
+        const register = Object.entries(registerCounts)
+          .sort(([,a], [,b]) => b - a)[0]?.[0] || 'mixed';
+        
+        saveSessionMutation.mutate({
+          userId: 1, // Would come from auth context in real app
+          lessonId: lessonId,
+          duration,
+          avgPitch: Math.round(avgPitch),
+          pitchStability: avgStability,
+          accuracyScore: avgAccuracy,
+          register,
+          intensityLevel: 'medium',
+        });
+      }
     }
-  }, [isActive, localAnalysisActive, startAnalysis, stopAnalysis]);
+  }, [isActive, localAnalysisActive, startAnalysis, stopAnalysis, sessionStartTime, sessionData, lessonId, saveSessionMutation]);
 
   useEffect(() => {
     if (audioData && onAnalysisData) {
       onAnalysisData(audioData);
     }
-  }, [audioData, onAnalysisData]);
+    
+    // Collect session data
+    if (audioData && localAnalysisActive) {
+      const register = audioData.pitch < 330 ? 'chest' : 
+                      audioData.pitch < 440 ? 'mixed' : 
+                      audioData.pitch < 700 ? 'head' : 'whistle';
+      
+      setSessionData(prev => [...prev, {
+        pitch: audioData.pitch,
+        stability: audioData.stability,
+        accuracy: audioData.stability, // Using stability as a proxy for accuracy
+        register,
+        timestamp: new Date(),
+      }]);
+    }
+  }, [audioData, onAnalysisData, localAnalysisActive]);
 
   // Real-time visualization
   useEffect(() => {

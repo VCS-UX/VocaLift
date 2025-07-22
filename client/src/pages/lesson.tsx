@@ -133,8 +133,9 @@ export default function LessonPage() {
       </Card>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        {/* Video Player */}
-        <div className="lg:col-span-2">
+        {/* Main Content */}
+        <div className="lg:col-span-2 space-y-6">
+          {/* Video Player */}
           <Card className="glassmorphism">
             <CardContent className="p-6">
               {vimeoId ? (
@@ -155,6 +156,72 @@ export default function LessonPage() {
                 </div>
               )}
 
+            </CardContent>
+          </Card>
+
+          {/* Live Analysis Section - Right under video */}
+          {showVocalAnalysis && (
+            <div className="grid md:grid-cols-2 gap-4 animate-in slide-in-from-bottom duration-300">
+              {/* Live Vocal Analysis */}
+              <LiveVocalAnalysis
+                isActive={showVocalAnalysis && isVideoPlaying}
+                exerciseData={lesson.exerciseData}
+                lessonId={lessonId || undefined}
+                onAnalysisData={handleAnalysisUpdate}
+                className="h-full"
+              />
+
+              {/* Anatomical Visualization */}
+              <Card className="glassmorphism h-full">
+                <CardHeader className="py-3">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <Brain className="w-4 h-4 text-[#8BF9F5]" />
+                    Anatomical View
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-0 pb-3">
+                  <div className="flex items-center gap-4">
+                    <div className="transform scale-50 -m-12 flex-shrink-0">
+                      <VocalAnatomy 
+                        currentRegister={currentRegister}
+                        pitch={analysisData?.pitch || 0}
+                        isActive={showVocalAnalysis && isVideoPlaying}
+                      />
+                    </div>
+                    <div className="flex-1 space-y-3">
+                      <div>
+                        <p className="text-xs text-[#718F94] mb-1">Current Register</p>
+                        <Badge className="bg-[#8BF9F5]/20 text-[#8BF9F5]">
+                          {currentRegister}
+                        </Badge>
+                      </div>
+                      <div>
+                        <p className="text-xs text-[#718F94] mb-1">Frequency</p>
+                        <p className="font-semibold text-[#8BF9F5]">
+                          {analysisData?.pitch ? `${Math.round(analysisData.pitch)}Hz` : '--'}
+                        </p>
+                      </div>
+                      {analysisData?.resonanceLocation && (
+                        <div>
+                          <p className="text-xs text-[#718F94] mb-1">Resonance Location</p>
+                          <p className="font-medium text-sm">{analysisData.resonanceLocation}</p>
+                        </div>
+                      )}
+                      <div className="text-xs text-[#718F94]">
+                        <p>• Chest: 130-330Hz</p>
+                        <p>• Mixed: 349-440Hz</p>
+                        <p>• Head: 493-700Hz</p>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* Lesson Details Card */}
+          <Card className="glassmorphism">
+            <CardContent className="p-6">
               {/* Lesson Description */}
               <div className="mb-6">
                 <h3 className="text-lg font-semibold mb-3">About This Lesson</h3>
@@ -210,48 +277,7 @@ export default function LessonPage() {
             </CardContent>
           </Card>
 
-          {/* Live Vocal Analysis */}
-          {showVocalAnalysis && (
-            <LiveVocalAnalysis
-              isActive={showVocalAnalysis && isVideoPlaying}
-              exerciseData={lesson.exerciseData}
-              onAnalysisData={handleAnalysisUpdate}
-              className="animate-in slide-in-from-right duration-300"
-            />
-          )}
 
-          {/* Anatomical Visualization */}
-          {showVocalAnalysis && (
-            <Card className="glassmorphism animate-in slide-in-from-right duration-300">
-              <CardHeader className="pb-3">
-                <CardTitle className="text-lg flex items-center gap-2">
-                  <Brain className="w-5 h-5 text-[#8BF9F5]" />
-                  Anatomical View
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <VocalAnatomy 
-                  currentRegister={currentRegister}
-                  pitch={analysisData?.pitch || 0}
-                  isActive={showVocalAnalysis && isVideoPlaying}
-                />
-                <div className="mt-4 space-y-2 text-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[#718F94]">Current Register:</span>
-                    <Badge className="bg-[#8BF9F5]/20 text-[#8BF9F5]">
-                      {currentRegister}
-                    </Badge>
-                  </div>
-                  {analysisData?.resonanceLocation && (
-                    <div className="flex items-center justify-between">
-                      <span className="text-[#718F94]">Resonance:</span>
-                      <span className="font-medium">{analysisData.resonanceLocation}</span>
-                    </div>
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
 
           {/* Course Info */}
           <Card className="glassmorphism">

@@ -24,6 +24,7 @@ export const users = pgTable("users", {
 export const sessions = pgTable("sessions", {
   id: serial("id").primaryKey(),
   userId: integer("user_id").notNull(),
+  lessonId: integer("lesson_id").references(() => lessons.id), // Track which lesson this session belongs to
   duration: integer("duration").notNull(), // in seconds
   avgPitch: real("avg_pitch"),
   pitchStability: real("pitch_stability"),
@@ -160,6 +161,10 @@ export const sessionsRelations = relations(sessions, ({ one }) => ({
   user: one(users, {
     fields: [sessions.userId],
     references: [users.id],
+  }),
+  lesson: one(lessons, {
+    fields: [sessions.lessonId],
+    references: [lessons.id],
   }),
 }));
 
