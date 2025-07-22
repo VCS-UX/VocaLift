@@ -17,7 +17,7 @@ import {
   type DiscordShareSettings, type InsertDiscordShareSettings
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, desc, count, avg, sum, sql } from "drizzle-orm";
+import { eq, and, desc, count, avg, sum, sql, gte } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -115,6 +115,7 @@ export interface IStorage {
   
   // Badges & Gamification
   getBadges(): Promise<Badge[]>;
+  createBadge(badge: InsertBadge): Promise<Badge>;
   getUserBadges(userId: number): Promise<UserBadge[]>;
   awardBadge(userId: number, badgeId: number): Promise<UserBadge>;
   getUserStreak(userId: number): Promise<Streak | undefined>;
@@ -861,6 +862,16 @@ export class MemStorage implements IStorage {
     return Array.from(this.badges.values());
   }
   
+  async createBadge(insertBadge: InsertBadge): Promise<Badge> {
+    const badge: Badge = {
+      ...insertBadge,
+      id: this.currentBadgeId++,
+      createdAt: new Date(),
+    };
+    this.badges.set(badge.id, badge);
+    return badge;
+  }
+  
   async getUserBadges(userId: number): Promise<UserBadge[]> {
     return Array.from(this.userBadges.values())
       .filter(userBadge => userBadge.userId === userId);
@@ -1446,7 +1457,7 @@ export class DatabaseStorage implements IStorage {
   async getActiveChallenges(): Promise<Challenge[]> {
     const now = new Date();
     return await db.select().from(challenges)
-      .where(eq(challenges.endDate, now)) // TODO: Use GT when available
+      .where(gte(challenges.endDate, now))
       .orderBy(desc(challenges.participantCount));
   }
   
@@ -1494,6 +1505,11 @@ export class DatabaseStorage implements IStorage {
   // Badges & Gamification
   async getBadges(): Promise<Badge[]> {
     return await db.select().from(badges);
+  }
+  
+  async createBadge(insertBadge: InsertBadge): Promise<Badge> {
+    const [badge] = await db.insert(badges).values(insertBadge).returning();
+    return badge;
   }
   
   async getUserBadges(userId: number): Promise<UserBadge[]> {

@@ -777,6 +777,202 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Seed data endpoint (for development)
+  app.post("/api/seed-community", async (req, res) => {
+    try {
+      // Create mock groups
+      const groups = [
+        {
+          name: "Mixed Voice Masters",
+          description: "For singers working on their mix voice technique and Floor 3 exercises",
+          tags: ["technique", "mix-voice", "floor-3"],
+          creatorId: 1,
+          memberCount: 45
+        },
+        {
+          name: "Beginner Singers Unite",
+          description: "A supportive community for those just starting their vocal journey",
+          tags: ["beginners", "fundamentals", "support"],
+          creatorId: 1,
+          memberCount: 128
+        },
+        {
+          name: "Head Voice Heroes",
+          description: "Mastering the upper registers and Floor 4 techniques",
+          tags: ["advanced", "head-voice", "floor-4"],
+          creatorId: 1,
+          memberCount: 32
+        },
+        {
+          name: "Daily Practice Club",
+          description: "Accountability group for consistent daily practice",
+          tags: ["general", "practice", "accountability"],
+          creatorId: 1,
+          memberCount: 89
+        },
+        {
+          name: "Rock & Pop Vocals",
+          description: "Genre-specific techniques for contemporary singers",
+          tags: ["genre", "rock", "pop", "contemporary"],
+          creatorId: 1,
+          memberCount: 67
+        },
+        {
+          name: "Vocal Health & Wellness",
+          description: "Tips and discussions about maintaining vocal health",
+          tags: ["general", "health", "wellness"],
+          creatorId: 1,
+          memberCount: 156
+        }
+      ];
+
+      const createdGroups = [];
+      for (const group of groups) {
+        const created = await storage.createGroup(group);
+        createdGroups.push(created);
+        // Auto-join user to first 3 groups
+        if (createdGroups.length <= 3) {
+          await storage.joinGroup(created.id, 1);
+        }
+      }
+
+      // Create mock challenges
+      const challenges = [
+        {
+          title: "30-Day Mix Voice Challenge",
+          description: "Master your mix voice with daily exercises focusing on smooth transitions",
+          type: "monthly",
+          targetMetric: "floor_progress",
+          targetValue: 30,
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
+          rewardPoints: 500,
+          participantCount: 28
+        },
+        {
+          title: "Weekly High Notes",
+          description: "Hit your highest notes safely with progressive exercises",
+          type: "weekly",
+          targetMetric: "pitch_accuracy",
+          targetValue: 85,
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+          rewardPoints: 150,
+          participantCount: 45
+        },
+        {
+          title: "Vibrato Mastery",
+          description: "Develop natural, controlled vibrato in 21 days",
+          type: "monthly",
+          targetMetric: "practice_time",
+          targetValue: 21,
+          startDate: new Date(),
+          endDate: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000),
+          rewardPoints: 300,
+          participantCount: 19
+        }
+      ];
+
+      for (const challenge of challenges) {
+        await storage.createChallenge(challenge);
+      }
+
+      // Create sample posts for joined groups
+      const samplePosts = [
+        {
+          userId: 1,
+          groupId: createdGroups[0].id,
+          content: "Just hit my first clean C5 in mixed voice! The elevator visualization really helped me find the right placement. Floor 3 feels so much more stable now! 🎉",
+          likesCount: 12,
+          commentsCount: 3
+        },
+        {
+          userId: 1,
+          groupId: createdGroups[1].id,
+          content: "Day 15 of practice - finally understanding the difference between chest and head voice. This app's visual feedback is a game changer!",
+          likesCount: 24,
+          commentsCount: 7
+        },
+        {
+          userId: 1,
+          groupId: createdGroups[0].id,
+          content: "Anyone else struggling with the transition around A4? Would love some tips on smoothing out that passaggio area.",
+          likesCount: 8,
+          commentsCount: 5
+        }
+      ];
+
+      for (const post of samplePosts) {
+        await storage.createPost(post);
+      }
+
+      // Create badges
+      const badges = [
+        {
+          name: "Floor 1 Complete",
+          description: "Mastered the fundamentals of Vocal Fry",
+          iconUrl: "🎯",
+          category: "achievement",
+          requirement: "complete_floor_1",
+          points: 100
+        },
+        {
+          name: "Mix Voice Master",
+          description: "Achieved smooth transitions in Floor 3",
+          iconUrl: "🎵",
+          category: "achievement",
+          requirement: "complete_floor_3",
+          points: 300
+        },
+        {
+          name: "Community Leader",
+          description: "Created 5 popular posts",
+          iconUrl: "👥",
+          category: "social",
+          requirement: "popular_posts_5",
+          points: 200
+        },
+        {
+          name: "Practice Streak",
+          description: "7 days of consecutive practice",
+          iconUrl: "🔥",
+          category: "practice",
+          requirement: "practice_streak_7",
+          points: 150
+        },
+        {
+          name: "Challenge Champion",
+          description: "Completed 3 challenges",
+          iconUrl: "🏆",
+          category: "special",
+          requirement: "challenges_3",
+          points: 250
+        }
+      ];
+
+      const createdBadges = [];
+      for (const badge of badges) {
+        const created = await storage.createBadge(badge);
+        createdBadges.push(created);
+      }
+
+      // Award some badges to the user
+      await storage.awardBadge(1, createdBadges[0].id); // Floor 1 Complete
+      await storage.awardBadge(1, createdBadges[3].id); // Practice Streak
+
+      res.json({ 
+        message: "Community seeded successfully",
+        groups: createdGroups.length,
+        challenges: challenges.length,
+        posts: samplePosts.length,
+        badges: createdBadges.length
+      });
+    } catch (error) {
+      console.error("Error seeding community:", error);
+      res.status(500).json({ message: "Failed to seed community data" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

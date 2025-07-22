@@ -29,6 +29,7 @@ import {
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { Plus } from "lucide-react";
 
 export default function Community() {
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
@@ -36,6 +37,12 @@ export default function Community() {
   const [reportDialog, setReportDialog] = useState<{ open: boolean; postId?: number; commentId?: number }>({ open: false });
   const [reportReason, setReportReason] = useState("spam");
   const [reportDescription, setReportDescription] = useState("");
+  const [createGroupDialog, setCreateGroupDialog] = useState(false);
+  const [newGroupForm, setNewGroupForm] = useState({
+    name: "",
+    description: "",
+    category: "general"
+  });
   const { toast } = useToast();
   const userId = 1; // TODO: Get from auth context
 
@@ -74,6 +81,11 @@ export default function Community() {
     queryKey: [`/api/users/${userId}/badges`],
   });
 
+  // Fetch all badges
+  const { data: allBadges = [] } = useQuery({
+    queryKey: ["/api/badges"],
+  });
+
   // Join group mutation
   const joinGroupMutation = useMutation({
     mutationFn: async (groupId: number) => {
@@ -84,6 +96,31 @@ export default function Community() {
       queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}/groups`] });
     },
+  });
+
+  // Create group mutation
+  const createGroupMutation = useMutation({
+    mutationFn: async (groupData: typeof newGroupForm) => {
+      const res = await apiRequest("POST", "/api/groups", {
+        ...groupData,
+        createdBy: userId,
+        memberCount: 1
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
+      toast({ title: "Group created successfully!" });
+      setCreateGroupDialog(false);
+      setNewGroupForm({ name: "", description: "", category: "general" });
+    },
+    onError: () => {
+      toast({ 
+        title: "Failed to create group", 
+        description: "Please try again",
+        variant: "destructive" 
+      });
+    }
   });
 
   // Create post mutation
@@ -177,6 +214,16 @@ export default function Community() {
         </TabsList>
 
         <TabsContent value="groups" className="space-y-4">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-semibold text-[#F3F6F6]">Vocal Groups</h2>
+            <Button
+              onClick={() => setCreateGroupDialog(true)}
+              className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+            >
+              <Plus className="w-4 h-4 mr-2" />
+              Create Group
+            </Button>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {groups.map((group: any) => (
               <Card key={group.id} className="bg-[#3A3A3A]/50 border-[#718F94]/20 hover:border-[#8BF9F5]/50 transition-colors">
@@ -343,22 +390,150 @@ export default function Community() {
 
         <TabsContent value="achievements" className="space-y-4">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {userBadges.map((userBadge: any) => (
-              <Card key={userBadge.badgeId} className="bg-[#3A3A3A]/50 border-[#718F94]/20 text-center">
-                <CardContent className="pt-6">
-                  <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-br from-[#8BF9F5] to-[#718F94] rounded-full flex items-center justify-center">
-                    <Trophy className="w-8 h-8 text-[#3A3A3A]" />
-                  </div>
-                  <h3 className="font-medium text-[#F3F6F6] mb-1">Badge {userBadge.badgeId}</h3>
-                  <p className="text-xs text-[#718F94]">
-                    {format(new Date(userBadge.awardedAt), "MMM d, yyyy")}
-                  </p>
-                </CardContent>
-              </Card>
-            ))}
+            {userBadges.map((userBadge: any) => {
+              const badge = allBadges.find((b: any) => b.id === userBadge.badgeId);
+              return (
+                <Card key={userBadge.badgeId} className="bg-[#3A3A3A]/50 border-[#718F94]/20 text-center">
+                  <CardContent className="pt-6">
+                    <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-br from-[#8BF9F5] to-[#718F94] rounded-full flex items-center justify-center text-2xl">
+                      {badge?.iconUrl || "🏆"}
+                    </div>
+                    <h3 className="font-medium text-[#F3F6F6] mb-1">{badge?.name || `Badge ${userBadge.badgeId}`}</h3>
+                    <p className="text-xs text-[#718F94] mb-2">
+                      {badge?.description || "Achievement unlocked!"}
+                    </p>
+                    <p className="text-xs text-[#718F94]/60">
+                      Earned {format(new Date(userBadge.earnedAt), "MMM d, yyyy")}
+                    </p>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Report Dialog */}
+      <Dialog open={reportDialog.open} onOpenChange={(open) => setReportDialog({ ...reportDialog, open })}>
+        <DialogContent className="bg-[#3A3A3A] border-[#718F94]/20">
+          <DialogHeader>
+            <DialogTitle className="text-[#F3F6F6]">Report Content</DialogTitle>
+            <DialogDescription className="text-[#718F94]">
+              Help us maintain a positive community
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="reason" className="text-[#F3F6F6]">Reason</Label>
+              <Select value={reportReason} onValueChange={setReportReason}>
+                <SelectTrigger className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-[#3A3A3A] border-[#718F94]/20">
+                  <SelectItem value="spam">Spam</SelectItem>
+                  <SelectItem value="harassment">Harassment</SelectItem>
+                  <SelectItem value="inappropriate">Inappropriate Content</SelectItem>
+                  <SelectItem value="other">Other</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <Label htmlFor="description" className="text-[#F3F6F6]">Additional Details</Label>
+              <Textarea
+                id="description"
+                value={reportDescription}
+                onChange={(e) => setReportDescription(e.target.value)}
+                placeholder="Please provide more context..."
+                className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setReportDialog({ open: false })}
+              className="border-[#718F94]/20 text-[#718F94] hover:bg-[#718F94]/10"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => reportContentMutation.mutate()}
+              disabled={reportContentMutation.isPending}
+              className="bg-gradient-to-r from-[#EF476F] to-[#FFA266] text-[#3A3A3A] hover:opacity-90"
+            >
+              Submit Report
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Create Group Dialog */}
+      <Dialog open={createGroupDialog} onOpenChange={setCreateGroupDialog}>
+        <DialogContent className="bg-[#3A3A3A] border-[#718F94]/20">
+          <DialogHeader>
+            <DialogTitle className="text-[#F3F6F6]">Create a New Group</DialogTitle>
+            <DialogDescription className="text-[#718F94]">
+              Start a vocal community for singers with similar interests
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="group-name" className="text-[#F3F6F6]">Group Name</Label>
+              <Input
+                id="group-name"
+                value={newGroupForm.name}
+                onChange={(e) => setNewGroupForm({ ...newGroupForm, name: e.target.value })}
+                placeholder="e.g., Mixed Voice Masters"
+                className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]"
+              />
+            </div>
+            <div>
+              <Label htmlFor="group-description" className="text-[#F3F6F6]">Description</Label>
+              <Textarea
+                id="group-description"
+                value={newGroupForm.description}
+                onChange={(e) => setNewGroupForm({ ...newGroupForm, description: e.target.value })}
+                placeholder="What is this group about?"
+                className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]"
+              />
+            </div>
+            <div>
+              <Label htmlFor="group-category" className="text-[#F3F6F6]">Category</Label>
+              <Select
+                value={newGroupForm.category}
+                onValueChange={(value) => setNewGroupForm({ ...newGroupForm, category: value })}
+              >
+                <SelectTrigger className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-[#3A3A3A] border-[#718F94]/20">
+                  <SelectItem value="general">General</SelectItem>
+                  <SelectItem value="technique">Technique</SelectItem>
+                  <SelectItem value="beginners">Beginners</SelectItem>
+                  <SelectItem value="advanced">Advanced</SelectItem>
+                  <SelectItem value="genre">Genre Specific</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setCreateGroupDialog(false)}
+              className="border-[#718F94]/20 text-[#718F94] hover:bg-[#718F94]/10"
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={() => createGroupMutation.mutate(newGroupForm)}
+              disabled={!newGroupForm.name || !newGroupForm.description || createGroupMutation.isPending}
+              className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+            >
+              Create Group
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
