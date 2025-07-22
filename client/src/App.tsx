@@ -13,8 +13,6 @@ import Lesson from "@/pages/lesson";
 import Community from "@/pages/community";
 import GroupDetail from "@/pages/group";
 import Pricing from "@/pages/pricing";
-import Discord from "@/pages/discord";
-import DiscordDemo from "@/pages/discord-demo";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,8 +28,6 @@ function Router() {
           <Route path="/community" component={Community} />
           <Route path="/group/:id" component={GroupDetail} />
           <Route path="/pricing" component={Pricing} />
-          <Route path="/discord" component={Discord} />
-          <Route path="/discord-demo" component={DiscordDemo} />
           <Route path="/admin" component={Admin} />
           <Route path="/lesson/:lessonId" component={Lesson} />
           <Route component={NotFound} />

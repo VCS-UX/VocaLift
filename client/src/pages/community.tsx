@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Link } from "wouter";
@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag } from "lucide-react";
+import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag, Bot, CheckCircle, ExternalLink, Settings, Share2, XCircle } from "lucide-react";
 import { format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
 import {
@@ -31,6 +31,40 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Plus } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { SiDiscord } from "react-icons/si";
+
+interface DiscordConnection {
+  id: number;
+  userId: number;
+  discordId: string;
+  username: string;
+  discriminator?: string;
+  avatar?: string;
+  accessToken: string;
+  refreshToken: string;
+  expiresAt: Date;
+}
+
+interface DiscordServer {
+  id: number;
+  serverId: string;
+  name: string;
+  icon?: string;
+  isActive: boolean;
+  webhookUrl?: string;
+  channelId?: string;
+}
+
+interface DiscordShareSettings {
+  id: number;
+  userId: number;
+  shareAchievements: boolean;
+  shareProgress: boolean;
+  shareSessions: boolean;
+  selectedServerId?: number | null;
+}
 
 export default function Community() {
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
@@ -48,6 +82,14 @@ export default function Community() {
   });
   const { toast } = useToast();
   const userId = 1; // TODO: Get from auth context
+  
+  // Discord state
+  const [shareSettings, setShareSettings] = useState({
+    shareAchievements: true,
+    shareProgress: true,
+    shareSessions: false,
+    selectedServerId: null as number | null
+  });
 
   // Fetch groups
   const { data: groups = [] } = useQuery({
@@ -88,6 +130,32 @@ export default function Community() {
   const { data: allBadges = [] } = useQuery({
     queryKey: ["/api/badges"],
   });
+
+  // Discord queries
+  const { data: discordConnection, isLoading: connectionLoading } = useQuery<DiscordConnection>({
+    queryKey: [`/api/discord/connection/${userId}`],
+  });
+
+  const { data: servers = [] } = useQuery<DiscordServer[]>({
+    queryKey: ["/api/discord/servers"],
+    enabled: !!discordConnection,
+  });
+
+  const { data: discordSettings } = useQuery<DiscordShareSettings>({
+    queryKey: [`/api/discord/settings/${userId}`],
+  });
+
+  // Update share settings when they load
+  useEffect(() => {
+    if (discordSettings) {
+      setShareSettings({
+        shareAchievements: discordSettings.shareAchievements,
+        shareProgress: discordSettings.shareProgress,
+        shareSessions: discordSettings.shareSessions,
+        selectedServerId: discordSettings.selectedServerId,
+      });
+    }
+  }, [discordSettings]);
 
   // Join group mutation
   const joinGroupMutation = useMutation({
@@ -185,6 +253,51 @@ export default function Community() {
     }
   });
 
+  // Discord mutations
+  const connectDiscordMutation = useMutation({
+    mutationFn: async () => {
+      window.location.href = "/api/discord/auth";
+    },
+  });
+
+  const disconnectDiscordMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("DELETE", `/api/discord/connection/${userId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/discord/connection/${userId}`] });
+      toast({ title: "Discord disconnected successfully" });
+    },
+  });
+
+  const updateSettingsMutation = useMutation({
+    mutationFn: async (newSettings: typeof shareSettings) => {
+      await apiRequest("PUT", `/api/discord/settings/${userId}`, newSettings);
+    },
+    onSuccess: () => {
+      toast({ title: "Share settings updated" });
+    },
+  });
+
+  const testShareMutation = useMutation({
+    mutationFn: async (type: string = 'achievement') => {
+      await apiRequest("POST", "/api/discord/test-share", { userId, type });
+    },
+    onSuccess: (_, type) => {
+      toast({ 
+        title: "Test sent!", 
+        description: `Check your Discord server for the test ${type} message` 
+      });
+    },
+    onError: () => {
+      toast({ 
+        title: "Test failed", 
+        description: "Make sure Discord is connected and a server is selected",
+        variant: "destructive" 
+      });
+    },
+  });
+
   const isUserInGroup = (groupId: number) => {
     return userGroups.some((group: any) => group.id === groupId);
   };
@@ -202,7 +315,7 @@ export default function Community() {
       </div>
 
       <Tabs defaultValue="groups" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4 bg-[#3A3A3A]/50 border border-[#718F94]/20">
+        <TabsList className="grid w-full grid-cols-5 bg-[#3A3A3A]/50 border border-[#718F94]/20">
           <TabsTrigger value="groups" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
             <Users className="w-4 h-4 mr-2" />
             Groups
@@ -218,6 +331,10 @@ export default function Community() {
           <TabsTrigger value="achievements" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
             <Trophy className="w-4 h-4 mr-2" />
             Achievements
+          </TabsTrigger>
+          <TabsTrigger value="discord" className="data-[state=active]:bg-[#7289DA]/20 data-[state=active]:text-[#7289DA]">
+            <SiDiscord className="w-4 h-4 mr-2" />
+            Discord
           </TabsTrigger>
         </TabsList>
 
@@ -421,6 +538,211 @@ export default function Community() {
               );
             })}
           </div>
+        </TabsContent>
+
+        <TabsContent value="discord" className="space-y-4">
+          <Card className="bg-[#3A3A3A]/50 border-[#718F94]/20">
+            <CardHeader>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <SiDiscord className="w-8 h-8 text-[#7289DA]" />
+                  <div>
+                    <CardTitle className="text-[#F3F6F6]">Discord Integration</CardTitle>
+                    <CardDescription className="text-[#718F94]">
+                      Share your vocal journey with the Discord community
+                    </CardDescription>
+                  </div>
+                </div>
+                {discordConnection && (
+                  <Badge className="bg-[#7289DA]/20 text-[#7289DA] border-[#7289DA]/50">
+                    <CheckCircle className="w-3 h-3 mr-1" />
+                    Connected
+                  </Badge>
+                )}
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              {!discordConnection ? (
+                <div className="text-center py-8">
+                  <Bot className="w-16 h-16 text-[#718F94] mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-[#F3F6F6] mb-2">
+                    Connect Your Discord Account
+                  </h3>
+                  <p className="text-[#718F94] mb-6 max-w-md mx-auto">
+                    Share your achievements, progress, and practice sessions with your Discord community automatically.
+                  </p>
+                  <Button
+                    onClick={() => connectDiscordMutation.mutate()}
+                    className="bg-[#7289DA] hover:bg-[#7289DA]/90 text-white"
+                  >
+                    <SiDiscord className="w-4 h-4 mr-2" />
+                    Connect Discord
+                  </Button>
+                </div>
+              ) : (
+                <>
+                  <div className="flex items-center space-x-4 p-4 bg-[#7289DA]/10 rounded-lg">
+                    <Avatar>
+                      <AvatarImage src={discordConnection.avatar ? `https://cdn.discordapp.com/avatars/${discordConnection.discordId}/${discordConnection.avatar}.png` : undefined} />
+                      <AvatarFallback className="bg-[#7289DA] text-white">
+                        {discordConnection.username[0].toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div className="flex-1">
+                      <p className="font-medium text-[#F3F6F6]">
+                        {discordConnection.username}
+                        {discordConnection.discriminator && `#${discordConnection.discriminator}`}
+                      </p>
+                      <p className="text-sm text-[#718F94]">Discord ID: {discordConnection.discordId}</p>
+                    </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => disconnectDiscordMutation.mutate()}
+                      className="text-[#EF476F] hover:text-[#EF476F]/80"
+                    >
+                      <XCircle className="w-4 h-4 mr-1" />
+                      Disconnect
+                    </Button>
+                  </div>
+
+                  <div className="space-y-4">
+                    <div>
+                      <Label className="text-[#F3F6F6] mb-2">Select Server</Label>
+                      <Select
+                        value={shareSettings.selectedServerId?.toString() || ""}
+                        onValueChange={(value) => {
+                          const newSettings = { ...shareSettings, selectedServerId: value ? parseInt(value) : null };
+                          setShareSettings(newSettings);
+                          updateSettingsMutation.mutate(newSettings);
+                        }}
+                      >
+                        <SelectTrigger className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]">
+                          <SelectValue placeholder="Choose a server to share to" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-[#3A3A3A] border-[#718F94]/20">
+                          {servers.map((server) => (
+                            <SelectItem key={server.id} value={server.id.toString()}>
+                              <div className="flex items-center space-x-2">
+                                {server.icon && (
+                                  <img 
+                                    src={`https://cdn.discordapp.com/icons/${server.serverId}/${server.icon}.png`} 
+                                    alt={server.name}
+                                    className="w-4 h-4 rounded-full"
+                                  />
+                                )}
+                                <span>{server.name}</span>
+                              </div>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-3">
+                      <h4 className="text-sm font-medium text-[#F3F6F6]">Share Settings</h4>
+                      
+                      <div className="flex items-center justify-between p-3 bg-[#3A3A3A] rounded-lg">
+                        <div className="space-y-1">
+                          <Label htmlFor="share-achievements" className="text-[#F3F6F6] cursor-pointer">
+                            Share Achievements
+                          </Label>
+                          <p className="text-xs text-[#718F94]">Post when you unlock new badges</p>
+                        </div>
+                        <Switch
+                          id="share-achievements"
+                          checked={shareSettings.shareAchievements}
+                          onCheckedChange={(checked) => {
+                            const newSettings = { ...shareSettings, shareAchievements: checked };
+                            setShareSettings(newSettings);
+                            updateSettingsMutation.mutate(newSettings);
+                          }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between p-3 bg-[#3A3A3A] rounded-lg">
+                        <div className="space-y-1">
+                          <Label htmlFor="share-progress" className="text-[#F3F6F6] cursor-pointer">
+                            Share Floor Progress
+                          </Label>
+                          <p className="text-xs text-[#718F94]">Post when you advance to a new floor</p>
+                        </div>
+                        <Switch
+                          id="share-progress"
+                          checked={shareSettings.shareProgress}
+                          onCheckedChange={(checked) => {
+                            const newSettings = { ...shareSettings, shareProgress: checked };
+                            setShareSettings(newSettings);
+                            updateSettingsMutation.mutate(newSettings);
+                          }}
+                        />
+                      </div>
+
+                      <div className="flex items-center justify-between p-3 bg-[#3A3A3A] rounded-lg">
+                        <div className="space-y-1">
+                          <Label htmlFor="share-sessions" className="text-[#F3F6F6] cursor-pointer">
+                            Share Practice Sessions
+                          </Label>
+                          <p className="text-xs text-[#718F94]">Post summaries after practice sessions</p>
+                        </div>
+                        <Switch
+                          id="share-sessions"
+                          checked={shareSettings.shareSessions}
+                          onCheckedChange={(checked) => {
+                            const newSettings = { ...shareSettings, shareSessions: checked };
+                            setShareSettings(newSettings);
+                            updateSettingsMutation.mutate(newSettings);
+                          }}
+                        />
+                      </div>
+                    </div>
+
+                    {shareSettings.selectedServerId && (
+                      <Alert className="bg-[#3A3A3A] border-[#718F94]/20">
+                        <Share2 className="h-4 w-4 text-[#8BF9F5]" />
+                        <AlertDescription className="text-[#718F94]">
+                          Your VocaLift activity will be automatically shared to the selected Discord server based on your preferences.
+                        </AlertDescription>
+                      </Alert>
+                    )}
+
+                    <div className="pt-4 border-t border-[#718F94]/20">
+                      <h4 className="text-sm font-medium text-[#F3F6F6] mb-3">Test Integration</h4>
+                      <div className="grid grid-cols-3 gap-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => testShareMutation.mutate('achievement')}
+                          disabled={!shareSettings.selectedServerId || testShareMutation.isPending}
+                          className="border-[#718F94]/20 text-[#8BF9F5] hover:bg-[#8BF9F5]/10"
+                        >
+                          Test Achievement
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => testShareMutation.mutate('progress')}
+                          disabled={!shareSettings.selectedServerId || testShareMutation.isPending}
+                          className="border-[#718F94]/20 text-[#8BF9F5] hover:bg-[#8BF9F5]/10"
+                        >
+                          Test Progress
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => testShareMutation.mutate('session')}
+                          disabled={!shareSettings.selectedServerId || testShareMutation.isPending}
+                          className="border-[#718F94]/20 text-[#8BF9F5] hover:bg-[#8BF9F5]/10"
+                        >
+                          Test Session
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
 

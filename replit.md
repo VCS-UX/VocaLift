@@ -155,14 +155,14 @@ The application architecture supports both development and production environmen
 - **Complete Color Migration**: Updated all components from the previous 4-color system
 - **Maintained Functionality**: All UI states remain clear with Apple-level polish
 
-### Discord Integration (January 21, 2025 - Enhanced)
+### Discord Integration (January 22, 2025 - Merged with Community)
 - **OAuth Integration**: Complete Discord authentication system with connection management
 - **Database Schema**: Added three tables for Discord integration:
   - discord_connections: Stores user Discord account connections with OAuth tokens
   - discord_servers: Manages available Discord servers for sharing
   - discord_share_settings: User preferences for what content to share
 - **Share Settings**: Granular control over sharing achievements, floor progress, and practice sessions
-- **Integration Page**: Dedicated Discord settings page at `/discord` with connection status and share preferences
+- **Integration Location**: Discord settings now integrated as a tab within the Community page
 - **API Endpoints**: Full REST API support for Discord operations including connection management and settings
 - **Visual Design**: Discord-themed UI with proper branding colors (#7289DA) integrated with VocaLift palette
 - **Webhook Integration**: Added DiscordIntegration service class with rich embed formatting
@@ -173,3 +173,9 @@ The application architecture supports both development and production environmen
   - Practice session completions
 - **Test Integration**: Multiple test buttons to verify Discord sharing before enabling auto-share
 - **Rich Embeds**: Discord shares use branded embeds with VocaLift colors and structured formatting
+
+### Community Enhancement (January 22, 2025)
+- **Discord Integration**: Merged Discord functionality into Community page as a fifth tab
+- **Group Pages**: Groups now have dedicated detail pages accessible at `/group/:id`
+- **Database Cleanup**: Removed duplicate groups, maintaining only 6 unique groups
+- **Navigation**: Streamlined navigation by consolidating Discord into Community section
