@@ -10,6 +10,7 @@ import Courses from "@/pages/courses";
 import VocalAnatomyGuide from "@/pages/vocal-anatomy-guide";
 import Admin from "@/pages/admin";
 import Lesson from "@/pages/lesson";
+import Exercise from "@/pages/exercise";
 import Community from "@/pages/community";
 import GroupDetail from "@/pages/group";
 import Pricing from "@/pages/pricing";
@@ -30,6 +31,7 @@ function Router() {
           <Route path="/pricing" component={Pricing} />
           <Route path="/admin" component={Admin} />
           <Route path="/lesson/:lessonId" component={Lesson} />
+          <Route path="/exercise/:exerciseId" component={Exercise} />
           <Route component={NotFound} />
         </Switch>
       </main>

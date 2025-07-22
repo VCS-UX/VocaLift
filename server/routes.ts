@@ -359,6 +359,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  app.patch("/api/posts/:id", async (req, res) => {
+    const id = parseInt(req.params.id);
+    try {
+      const { content, userId } = req.body;
+      
+      // Verify the user owns this post
+      const post = await storage.getPost(id);
+      if (!post) {
+        return res.status(404).json({ message: "Post not found" });
+      }
+      if (post.userId !== userId) {
+        return res.status(403).json({ message: "You can only edit your own posts" });
+      }
+      
+      const updatedPost = await storage.updatePost(id, { content });
+      res.json(updatedPost);
+    } catch (error) {
+      console.error("Update post error:", error);
+      res.status(400).json({ message: "Failed to update post" });
+    }
+  });
+
   app.delete("/api/posts/:id", async (req, res) => {
     const id = parseInt(req.params.id);
     try {

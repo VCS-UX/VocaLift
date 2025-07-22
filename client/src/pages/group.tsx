@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Users, Heart, MessageSquare, Upload, Video, Image, Lock, Crown, Star, ArrowLeft } from "lucide-react";
+import { Users, Heart, MessageSquare, Upload, Video, Image, Lock, Crown, Star, ArrowLeft, Send } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -28,6 +28,11 @@ export default function GroupDetail() {
   const [selectedMedia, setSelectedMedia] = useState<File | null>(null);
   const [mediaPreview, setMediaPreview] = useState<string | null>(null);
   const [upgradeDialog, setUpgradeDialog] = useState(false);
+  const [commentingOnPost, setCommentingOnPost] = useState<number | null>(null);
+  const [newCommentContent, setNewCommentContent] = useState("");
+  const [showCommentsFor, setShowCommentsFor] = useState<number | null>(null);
+  const [editingPost, setEditingPost] = useState<number | null>(null);
+  const [editPostContent, setEditPostContent] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const userId = 1; // TODO: Get from auth context
@@ -126,10 +131,48 @@ export default function GroupDetail() {
   // Like post mutation
   const likePostMutation = useMutation({
     mutationFn: async (postId: number) => {
-      await apiRequest("POST", `/api/posts/${postId}/like`);
+      await apiRequest("POST", `/api/posts/${postId}/like`, { userId });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId] });
+    },
+  });
+
+  // Fetch comments for a specific post
+  const { data: comments = [] } = useQuery({
+    queryKey: [`/api/posts/${showCommentsFor}/comments`],
+    enabled: !!showCommentsFor,
+    queryFn: async () => {
+      const res = await apiRequest("GET", `/api/posts/${showCommentsFor}/comments`);
+      return res.json();
+    },
+  });
+
+  // Create comment mutation
+  const createCommentMutation = useMutation({
+    mutationFn: async ({ postId, content }: { postId: number; content: string }) => {
+      return await apiRequest("POST", "/api/comments", {
+        postId,
+        userId,
+        content,
+      });
+    },
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: [`/api/posts/${variables.postId}/comments`] });
+      queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId] });
+      setNewCommentContent("");
+      setCommentingOnPost(null);
+      toast({
+        title: "Comment posted!",
+        description: "Your comment has been added.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error posting comment",
+        description: error.message,
+        variant: "destructive",
+      });
     },
   });
 

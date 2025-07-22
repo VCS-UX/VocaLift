@@ -5,7 +5,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { VimeoPlayer, extractVimeoId } from '@/components/vimeo-player';
-import { Play, Pause, CheckCircle, ArrowLeft, Clock, BookOpen } from 'lucide-react';
+import { Play, Pause, CheckCircle, ArrowLeft, Clock, BookOpen, Mic } from 'lucide-react';
+import LiveVocalAnalysis from '@/components/audio/live-vocal-analysis';
 import type { Lesson, Course } from '@shared/schema';
 
 export default function LessonPage() {
@@ -13,6 +14,9 @@ export default function LessonPage() {
   const lessonId = params?.lessonId ? parseInt(params.lessonId) : null;
   const [isCompleted, setIsCompleted] = useState(false);
   const [watchTime, setWatchTime] = useState(0);
+  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
+  const [showVocalAnalysis, setShowVocalAnalysis] = useState(false);
+  const [analysisData, setAnalysisData] = useState<any>(null);
 
   const { data: lesson, isLoading: lessonLoading } = useQuery<Lesson>({
     queryKey: ['/api/lesson', lessonId],
@@ -55,15 +59,18 @@ export default function LessonPage() {
   const vimeoId = lesson.videoUrl ? extractVimeoId(lesson.videoUrl) : null;
 
   const handleVideoPlay = () => {
+    setIsVideoPlaying(true);
     console.log('Video started playing');
   };
 
   const handleVideoPause = () => {
+    setIsVideoPlaying(false);
     console.log('Video paused');
   };
 
   const handleVideoEnd = () => {
     setIsCompleted(true);
+    setIsVideoPlaying(false);
     console.log('Video completed');
   };
 
@@ -161,6 +168,39 @@ export default function LessonPage() {
 
         {/* Sidebar */}
         <div className="space-y-6">
+          {/* Vocal Analysis Toggle */}
+          <Card className="glassmorphism">
+            <CardContent className="p-4">
+              <div className="flex items-center justify-between mb-2">
+                <h3 className="font-semibold flex items-center gap-2">
+                  <Mic className="w-4 h-4 text-[#8BF9F5]" />
+                  Practice Mode
+                </h3>
+                <Button
+                  size="sm"
+                  variant={showVocalAnalysis ? "default" : "outline"}
+                  onClick={() => setShowVocalAnalysis(!showVocalAnalysis)}
+                  className={showVocalAnalysis ? "bg-[#8BF9F5] text-black hover:bg-[#8BF9F5]/90" : ""}
+                >
+                  {showVocalAnalysis ? "Active" : "Enable"}
+                </Button>
+              </div>
+              <p className="text-sm text-[#718F94]">
+                Turn on vocal analysis to get real-time feedback while practicing with the lesson
+              </p>
+            </CardContent>
+          </Card>
+
+          {/* Live Vocal Analysis */}
+          {showVocalAnalysis && (
+            <LiveVocalAnalysis
+              isActive={showVocalAnalysis && isVideoPlaying}
+              exerciseData={lesson.exerciseData}
+              onAnalysisData={setAnalysisData}
+              className="animate-in slide-in-from-right duration-300"
+            />
+          )}
+
           {/* Course Info */}
           <Card className="glassmorphism">
             <CardHeader>

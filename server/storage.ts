@@ -745,6 +745,22 @@ export class MemStorage implements IStorage {
     return post;
   }
   
+  async updatePost(id: number, updates: Partial<Post>): Promise<Post> {
+    const post = this.posts.get(id);
+    if (!post) {
+      throw new Error("Post not found");
+    }
+    
+    const updatedPost = {
+      ...post,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    
+    this.posts.set(id, updatedPost);
+    return updatedPost;
+  }
+
   async deletePost(id: number): Promise<void> {
     this.posts.delete(id);
     

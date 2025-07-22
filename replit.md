@@ -182,3 +182,13 @@ The application architecture supports both development and production environmen
 - **Post Creation Fix**: Fixed post creation in group pages by properly including userId in API requests
 - **Group Description Preview**: Added line-clamp-2 to group descriptions for cleaner card layout
 - **Video Thumbnails**: Added Vimeo video thumbnails to course lesson items for better visual experience
+
+### Live Vocal Analysis Integration (January 22, 2025)
+- **Real-time Feedback**: Created LiveVocalAnalysis component that provides immediate visual and numerical feedback during lessons and exercises
+- **Lesson Integration**: Added "Practice Mode" toggle in lesson viewer that activates vocal analysis synchronized with video playback
+- **Exercise Page**: Built dedicated exercise page at `/exercise/:exerciseId` with guided vocal exercises and live scoring
+- **Visual Feedback**: Real-time pitch tracking, stability indicator, volume meter, and target range visualization
+- **Performance Metrics**: Tracks pitch accuracy, vocal stability, brightness, and resonance location
+- **Scoring System**: Calculates performance scores based on pitch accuracy (70%) and stability (30%)
+- **User Experience**: Non-intrusive sidebar placement in lessons, full-screen focus mode for exercises
+- **Audio Processing**: Leverages existing useAudioAnalysis hook with enhanced voice filtering for accurate vocal tracking
