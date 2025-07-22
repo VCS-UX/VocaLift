@@ -30,12 +30,6 @@ const navigationItems: NavigationItem[] = [
     path: "/community",
   },
   {
-    id: "discord",
-    label: "Discord",
-    icon: <Bot className="w-5 h-5" />,
-    path: "/discord",
-  },
-  {
     id: "dashboard",
     label: "Dashboard",
     icon: <BarChart3 className="w-5 h-5" />,
