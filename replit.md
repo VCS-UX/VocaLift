@@ -192,3 +192,6 @@ The application architecture supports both development and production environmen
 - **Scoring System**: Calculates performance scores based on pitch accuracy (70%) and stability (30%)
 - **User Experience**: Non-intrusive sidebar placement in lessons, full-screen focus mode for exercises
 - **Audio Processing**: Leverages existing useAudioAnalysis hook with enhanced voice filtering for accurate vocal tracking
+- **Anatomical Visualization**: Integrated VocalAnatomy component showing real-time resonance locations in both lesson and exercise pages
+- **Register Detection**: Automatic register identification based on pitch frequency (Chest, Chest-Mix, Mixed, Mix-Head, Head)
+- **Synchronized Display**: Anatomical view updates in real-time with vocal analysis, showing exact placement of voice in the body

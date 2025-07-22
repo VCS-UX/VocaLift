@@ -6,7 +6,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Progress } from '@/components/ui/progress';
 import LiveVocalAnalysis from '@/components/audio/live-vocal-analysis';
-import { Play, Pause, RotateCcw, CheckCircle, ArrowLeft, Target, TrendingUp } from 'lucide-react';
+import { VocalAnatomy } from '@/components/vocal-anatomy';
+import { Play, Pause, RotateCcw, CheckCircle, ArrowLeft, Target, TrendingUp, Brain } from 'lucide-react';
 import type { Exercise } from '@shared/schema';
 
 export default function ExercisePage() {
@@ -17,6 +18,7 @@ export default function ExercisePage() {
   const [completedReps, setCompletedReps] = useState(0);
   const [exerciseScore, setExerciseScore] = useState(0);
   const [analysisHistory, setAnalysisHistory] = useState<any[]>([]);
+  const [currentRegister, setCurrentRegister] = useState('Chest');
 
   const { data: exercise, isLoading } = useQuery<Exercise>({
     queryKey: ['/api/exercise', exerciseId],
@@ -80,12 +82,22 @@ export default function ExercisePage() {
     setAnalysisHistory([]);
   };
 
+  // Determine register based on pitch
+  const getRegisterFromPitch = (pitch: number) => {
+    if (pitch < 330) return 'Chest';
+    else if (pitch < 348) return 'Chest-Mix';
+    else if (pitch < 440) return 'Mixed';
+    else if (pitch < 492) return 'Mix-Head';
+    else return 'Head';
+  };
+
   const handleAnalysisData = (data: any) => {
     if (data && data.pitch > 0) {
       setAnalysisHistory(prev => [...prev, data]);
+      setCurrentRegister(getRegisterFromPitch(data.pitch));
       
       // Calculate score based on accuracy to target
-      if (exercise.targetPitch) {
+      if (exercise?.targetPitch) {
         const accuracy = 1 - Math.abs(data.pitch - exercise.targetPitch) / exercise.targetPitch;
         const stabilityScore = data.stability;
         const combinedScore = (accuracy * 0.7 + stabilityScore * 0.3) * 100;
@@ -254,6 +266,37 @@ export default function ExercisePage() {
             }}
             onAnalysisData={handleAnalysisData}
           />
+
+          {/* Anatomical Visualization */}
+          <Card className="glassmorphism">
+            <CardHeader>
+              <CardTitle className="text-lg flex items-center gap-2">
+                <Brain className="w-5 h-5 text-[#8BF9F5]" />
+                Anatomical View
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <VocalAnatomy 
+                currentRegister={currentRegister}
+                pitch={analysisHistory[analysisHistory.length - 1]?.pitch || 0}
+                isActive={isActive}
+              />
+              <div className="mt-4 space-y-2 text-sm">
+                <div className="flex items-center justify-between">
+                  <span className="text-[#718F94]">Target Register:</span>
+                  <Badge className="bg-[#FFA266]/20 text-[#FFA266]">
+                    {exercise?.targetPitch ? getRegisterFromPitch(exercise.targetPitch) : 'Free'}
+                  </Badge>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span className="text-[#718F94]">Current Register:</span>
+                  <Badge className="bg-[#8BF9F5]/20 text-[#8BF9F5]">
+                    {currentRegister}
+                  </Badge>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           {/* Exercise Tips */}
           <Card className="glassmorphism">

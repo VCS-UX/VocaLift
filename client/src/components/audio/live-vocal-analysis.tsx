@@ -50,12 +50,15 @@ export default function LiveVocalAnalysis({
 
     const updateCanvasSize = () => {
       const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * window.devicePixelRatio;
-      canvas.height = rect.height * window.devicePixelRatio;
-      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      if (rect.width > 0 && rect.height > 0) {
+        canvas.width = rect.width * window.devicePixelRatio;
+        canvas.height = rect.height * window.devicePixelRatio;
+        ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      }
     };
 
     updateCanvasSize();
+    window.addEventListener('resize', updateCanvasSize);
 
     const draw = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
@@ -112,15 +115,17 @@ export default function LiveVocalAnalysis({
       }
 
       // Draw volume meter
-      if (audioData) {
-        const volumeWidth = audioData.volume * canvas.width * 0.8;
-        const gradient = ctx.createLinearGradient(0, 0, volumeWidth, 0);
-        gradient.addColorStop(0, '#718F94');
-        gradient.addColorStop(0.5, '#8BF9F5');
-        gradient.addColorStop(1, audioData.volume > 0.8 ? '#EF476F' : '#8BF9F5');
-        
-        ctx.fillStyle = gradient;
-        ctx.fillRect(0, canvas.height - 10, volumeWidth, 8);
+      if (audioData && canvas.width > 0 && canvas.height > 0) {
+        const volumeWidth = Math.max(0, Math.min(audioData.volume * canvas.width * 0.8, canvas.width));
+        if (volumeWidth > 0) {
+          const gradient = ctx.createLinearGradient(0, 0, volumeWidth, 0);
+          gradient.addColorStop(0, '#718F94');
+          gradient.addColorStop(0.5, '#8BF9F5');
+          gradient.addColorStop(1, audioData.volume > 0.8 ? '#EF476F' : '#8BF9F5');
+          
+          ctx.fillStyle = gradient;
+          ctx.fillRect(0, canvas.height - 10, volumeWidth, 8);
+        }
       }
 
       animationRef.current = requestAnimationFrame(draw);

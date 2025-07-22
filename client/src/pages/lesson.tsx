@@ -5,8 +5,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { VimeoPlayer, extractVimeoId } from '@/components/vimeo-player';
-import { Play, Pause, CheckCircle, ArrowLeft, Clock, BookOpen, Mic } from 'lucide-react';
+import { Play, Pause, CheckCircle, ArrowLeft, Clock, BookOpen, Mic, Brain } from 'lucide-react';
 import LiveVocalAnalysis from '@/components/audio/live-vocal-analysis';
+import { VocalAnatomy } from '@/components/vocal-anatomy';
 import type { Lesson, Course } from '@shared/schema';
 
 export default function LessonPage() {
@@ -17,6 +18,7 @@ export default function LessonPage() {
   const [isVideoPlaying, setIsVideoPlaying] = useState(false);
   const [showVocalAnalysis, setShowVocalAnalysis] = useState(false);
   const [analysisData, setAnalysisData] = useState<any>(null);
+  const [currentRegister, setCurrentRegister] = useState('Chest');
 
   const { data: lesson, isLoading: lessonLoading } = useQuery<Lesson>({
     queryKey: ['/api/lesson', lessonId],
@@ -82,6 +84,23 @@ export default function LessonPage() {
   const currentLessonIndex = lessons?.findIndex(l => l.id === lesson.id) ?? -1;
   const nextLesson = lessons && currentLessonIndex < lessons.length - 1 ? lessons[currentLessonIndex + 1] : null;
   const prevLesson = lessons && currentLessonIndex > 0 ? lessons[currentLessonIndex - 1] : null;
+
+  // Determine register based on pitch
+  const getRegisterFromPitch = (pitch: number) => {
+    if (pitch < 330) return 'Chest';
+    else if (pitch < 348) return 'Chest-Mix';
+    else if (pitch < 440) return 'Mixed';
+    else if (pitch < 492) return 'Mix-Head';
+    else return 'Head';
+  };
+
+  // Update register based on analysis data
+  const handleAnalysisUpdate = (data: any) => {
+    setAnalysisData(data);
+    if (data?.pitch > 0) {
+      setCurrentRegister(getRegisterFromPitch(data.pitch));
+    }
+  };
 
   return (
     <main className="container mx-auto px-4 py-8">
@@ -196,9 +215,42 @@ export default function LessonPage() {
             <LiveVocalAnalysis
               isActive={showVocalAnalysis && isVideoPlaying}
               exerciseData={lesson.exerciseData}
-              onAnalysisData={setAnalysisData}
+              onAnalysisData={handleAnalysisUpdate}
               className="animate-in slide-in-from-right duration-300"
             />
+          )}
+
+          {/* Anatomical Visualization */}
+          {showVocalAnalysis && (
+            <Card className="glassmorphism animate-in slide-in-from-right duration-300">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg flex items-center gap-2">
+                  <Brain className="w-5 h-5 text-[#8BF9F5]" />
+                  Anatomical View
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <VocalAnatomy 
+                  currentRegister={currentRegister}
+                  pitch={analysisData?.pitch || 0}
+                  isActive={showVocalAnalysis && isVideoPlaying}
+                />
+                <div className="mt-4 space-y-2 text-sm">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[#718F94]">Current Register:</span>
+                    <Badge className="bg-[#8BF9F5]/20 text-[#8BF9F5]">
+                      {currentRegister}
+                    </Badge>
+                  </div>
+                  {analysisData?.resonanceLocation && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-[#718F94]">Resonance:</span>
+                      <span className="font-medium">{analysisData.resonanceLocation}</span>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
           )}
 
           {/* Course Info */}
