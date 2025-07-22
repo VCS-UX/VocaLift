@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -41,7 +42,9 @@ export default function Community() {
   const [newGroupForm, setNewGroupForm] = useState({
     name: "",
     description: "",
-    category: "general"
+    tags: [] as string[],
+    isPrivate: false,
+    maxMembers: 100
   });
   const { toast } = useToast();
   const userId = 1; // TODO: Get from auth context
@@ -98,30 +101,7 @@ export default function Community() {
     },
   });
 
-  // Create group mutation
-  const createGroupMutation = useMutation({
-    mutationFn: async (groupData: typeof newGroupForm) => {
-      const res = await apiRequest("POST", "/api/groups", {
-        ...groupData,
-        createdBy: userId,
-        memberCount: 1
-      });
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
-      toast({ title: "Group created successfully!" });
-      setCreateGroupDialog(false);
-      setNewGroupForm({ name: "", description: "", category: "general" });
-    },
-    onError: () => {
-      toast({ 
-        title: "Failed to create group", 
-        description: "Please try again",
-        variant: "destructive" 
-      });
-    }
-  });
+
 
   // Create post mutation
   const createPostMutation = useMutation({
@@ -172,6 +152,34 @@ export default function Community() {
       toast({ 
         title: "Failed to submit report", 
         description: "Please try again later",
+        variant: "destructive" 
+      });
+    }
+  });
+
+  const createGroupMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/groups", {
+        ...newGroupForm,
+        creatorId: userId,
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
+      toast({ title: "Group created successfully!" });
+      setCreateGroupDialog(false);
+      setNewGroupForm({
+        name: "",
+        description: "",
+        tags: [],
+        isPrivate: false,
+        maxMembers: 100
+      });
+    },
+    onError: () => {
+      toast({ 
+        title: "Failed to create group", 
+        description: "Please check your input and try again",
         variant: "destructive" 
       });
     }
@@ -237,18 +245,21 @@ export default function Community() {
                       <Users className="w-4 h-4 text-[#718F94]" />
                       <span className="text-sm text-[#718F94]">{group.memberCount} members</span>
                     </div>
-                    <Badge variant="outline" className="border-[#718F94]/50 text-[#8BF9F5]">
-                      {group.category}
-                    </Badge>
+                    {group.tags && group.tags.length > 0 && (
+                      <Badge variant="outline" className="border-[#718F94]/50 text-[#8BF9F5]">
+                        {group.tags[0]}
+                      </Badge>
+                    )}
                   </div>
                   {isUserInGroup(group.id) ? (
-                    <Button
-                      variant="outline"
-                      className="w-full border-[#8BF9F5] text-[#8BF9F5] hover:bg-[#8BF9F5]/10"
-                      onClick={() => setSelectedGroupId(group.id)}
-                    >
-                      View Group
-                    </Button>
+                    <Link href={`/group/${group.id}`}>
+                      <Button
+                        variant="outline"
+                        className="w-full border-[#8BF9F5] text-[#8BF9F5] hover:bg-[#8BF9F5]/10"
+                      >
+                        View Group
+                      </Button>
+                    </Link>
                   ) : (
                     <Button
                       className="w-full bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
@@ -497,23 +508,17 @@ export default function Community() {
                 className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]"
               />
             </div>
-            <div>
-              <Label htmlFor="group-category" className="text-[#F3F6F6]">Category</Label>
-              <Select
-                value={newGroupForm.category}
-                onValueChange={(value) => setNewGroupForm({ ...newGroupForm, category: value })}
-              >
-                <SelectTrigger className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="bg-[#3A3A3A] border-[#718F94]/20">
-                  <SelectItem value="general">General</SelectItem>
-                  <SelectItem value="technique">Technique</SelectItem>
-                  <SelectItem value="beginners">Beginners</SelectItem>
-                  <SelectItem value="advanced">Advanced</SelectItem>
-                  <SelectItem value="genre">Genre Specific</SelectItem>
-                </SelectContent>
-              </Select>
+            <div className="flex items-center space-x-2">
+              <input
+                type="checkbox"
+                id="group-private"
+                checked={newGroupForm.isPrivate}
+                onChange={(e) => setNewGroupForm({ ...newGroupForm, isPrivate: e.target.checked })}
+                className="rounded border-[#718F94]/20"
+              />
+              <Label htmlFor="group-private" className="text-[#F3F6F6] cursor-pointer">
+                Make this group private
+              </Label>
             </div>
           </div>
           <DialogFooter>

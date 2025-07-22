@@ -290,6 +290,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const members = await storage.getGroupMembers(groupId);
     res.json(members);
   });
+
+  app.get("/api/groups/:groupId/members/:userId", async (req, res) => {
+    const groupId = parseInt(req.params.groupId);
+    const userId = parseInt(req.params.userId);
+    const member = await storage.getGroupMember(groupId, userId);
+    res.json(member);
+  });
   
   app.get("/api/users/:userId/groups", async (req, res) => {
     const userId = parseInt(req.params.userId);
@@ -315,7 +322,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   app.post("/api/posts", async (req, res) => {
     try {
-      const postData = insertPostSchema.parse(req.body);
+      // Handle both JSON and multipart form data
+      let postData;
+      if (req.headers['content-type']?.includes('multipart/form-data')) {
+        // TODO: Add multer middleware for file uploads
+        postData = {
+          userId: parseInt(req.body.userId),
+          groupId: req.body.groupId ? parseInt(req.body.groupId) : null,
+          content: req.body.content,
+          mediaUrl: null, // TODO: Process uploaded file
+          mediaType: null
+        };
+      } else {
+        postData = insertPostSchema.parse(req.body);
+      }
+      
       const post = await storage.createPost(postData);
       
       // Share to Discord if enabled

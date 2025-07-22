@@ -91,6 +91,7 @@ export interface IStorage {
   joinGroup(groupId: number, userId: number): Promise<GroupMember>;
   leaveGroup(groupId: number, userId: number): Promise<void>;
   getGroupMembers(groupId: number): Promise<GroupMember[]>;
+  getGroupMember(groupId: number, userId: number): Promise<GroupMember | undefined>;
   getUserGroups(userId: number): Promise<Group[]>;
   
   // Community - Posts
@@ -707,6 +708,10 @@ export class MemStorage implements IStorage {
   async getGroupMembers(groupId: number): Promise<GroupMember[]> {
     return Array.from(this.groupMembers.values())
       .filter(member => member.groupId === groupId);
+  }
+
+  async getGroupMember(groupId: number, userId: number): Promise<GroupMember | undefined> {
+    return this.groupMembers.get(`${groupId}-${userId}`);
   }
   
   async getUserGroups(userId: number): Promise<Group[]> {
@@ -1384,6 +1389,15 @@ export class DatabaseStorage implements IStorage {
   
   async getGroupMembers(groupId: number): Promise<GroupMember[]> {
     return await db.select().from(groupMembers).where(eq(groupMembers.groupId, groupId));
+  }
+
+  async getGroupMember(groupId: number, userId: number): Promise<GroupMember | undefined> {
+    const [member] = await db.select().from(groupMembers)
+      .where(and(
+        eq(groupMembers.groupId, groupId),
+        eq(groupMembers.userId, userId)
+      ));
+    return member || undefined;
   }
   
   async getUserGroups(userId: number): Promise<Group[]> {

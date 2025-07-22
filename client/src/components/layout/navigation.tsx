@@ -14,6 +14,7 @@ export default function Navigation() {
     { name: "Courses", href: "/courses", icon: "🎓" },
     { name: "Analytics", href: "/analytics", icon: "📈" },
     { name: "Community", href: "/community", icon: "👥" },
+    { name: "Pricing", href: "/pricing", icon: "💎" },
   ];
 
   return (
