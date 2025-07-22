@@ -93,6 +93,7 @@ export default function Courses() {
                         <Button 
                           size="sm" 
                           className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-[#F3F6F6]"
+                          onClick={() => toggleCourseExpansion(course.id)}
                         >
                           Start Course
                         </Button>
