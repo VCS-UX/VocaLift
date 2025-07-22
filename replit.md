@@ -182,6 +182,15 @@ The application architecture supports both development and production environmen
 - **Post Creation Fix**: Fixed post creation in group pages by properly including userId in API requests
 - **Group Description Preview**: Added line-clamp-2 to group descriptions for cleaner card layout
 - **Video Thumbnails**: Added Vimeo video thumbnails to course lesson items for better visual experience
+- **Post Editing**: Added edit functionality for posts in both Community and Group pages
+  - Users can edit their own posts with an edit button
+  - Community page uses a dialog for editing
+  - Group page uses inline editing
+  - Proper authorization ensures only post owners see edit option
+- **Course Layout Fix**: Improved lesson item layout in courses page to prevent overflow
+  - Added responsive design with flex-col on mobile
+  - Increased padding and spacing between elements
+  - Made video thumbnails responsive with proper sizing
 
 ### Live Vocal Analysis Integration (January 22, 2025)
 - **Real-time Feedback**: Created LiveVocalAnalysis component that provides immediate visual and numerical feedback during lessons and exercises
