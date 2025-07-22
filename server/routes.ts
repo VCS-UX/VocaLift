@@ -339,17 +339,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const post = await storage.createPost(postData);
       
-      // Share to Discord if enabled
-      if (postData.groupId) {
-        const group = await storage.getGroup(postData.groupId);
-        await discordIntegration.shareNewPost(post, group);
-      } else {
-        await discordIntegration.shareNewPost(post);
+      // Share to Discord if enabled (wrapped in try-catch to not block post creation)
+      try {
+        if (postData.groupId) {
+          const group = await storage.getGroup(postData.groupId);
+          await discordIntegration.shareNewPost(post, group);
+        } else {
+          await discordIntegration.shareNewPost(post);
+        }
+      } catch (discordError) {
+        console.error("Discord share failed:", discordError);
+        // Don't fail the request if Discord sharing fails
       }
       
       res.json(post);
     } catch (error) {
-      res.status(400).json({ message: "Invalid post data" });
+      console.error("Create post error:", error);
+      res.status(400).json({ message: "Invalid post data", error: error.message });
     }
   });
   

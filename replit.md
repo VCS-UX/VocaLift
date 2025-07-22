@@ -179,3 +179,6 @@ The application architecture supports both development and production environmen
 - **Group Pages**: Groups now have dedicated detail pages accessible at `/group/:id`
 - **Database Cleanup**: Removed duplicate groups, maintaining only 6 unique groups
 - **Navigation**: Streamlined navigation by consolidating Discord into Community section
+- **Post Creation Fix**: Fixed post creation in group pages by properly including userId in API requests
+- **Group Description Preview**: Added line-clamp-2 to group descriptions for cleaner card layout
+- **Video Thumbnails**: Added Vimeo video thumbnails to course lesson items for better visual experience

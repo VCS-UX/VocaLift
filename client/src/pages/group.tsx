@@ -78,9 +78,14 @@ export default function GroupDetail() {
   // Create post mutation
   const createPostMutation = useMutation({
     mutationFn: async () => {
-      const formData = new FormData();
-      formData.append("content", newPostContent);
-      formData.append("groupId", groupId.toString());
+      // For now, send as JSON since file upload is not implemented on backend
+      const postData = {
+        userId: userId,
+        groupId: parseInt(groupId),
+        content: newPostContent,
+        mediaUrl: null,
+        mediaType: null
+      };
       
       if (selectedMedia) {
         // Check if it's Pioneer-only content
@@ -88,16 +93,14 @@ export default function GroupDetail() {
           setUpgradeDialog(true);
           throw new Error("Video uploads require Pioneer tier");
         }
-        formData.append("media", selectedMedia);
+        // TODO: Implement file upload
+        toast({
+          title: "File upload coming soon",
+          description: "Media uploads will be available in the next update.",
+        });
       }
 
-      const res = await fetch("/api/posts", {
-        method: "POST",
-        body: formData,
-      });
-      
-      if (!res.ok) throw new Error("Failed to create post");
-      return res.json();
+      return await apiRequest("POST", "/api/posts", postData);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId] });
