@@ -365,7 +365,9 @@ export default function Community() {
               <Card key={group.id} className="bg-[#3A3A3A]/50 border-[#718F94]/20 hover:border-[#8BF9F5]/50 transition-colors">
                 <CardHeader>
                   <CardTitle className="text-[#F3F6F6]">{group.name}</CardTitle>
-                  <CardDescription className="text-[#718F94]">{group.description}</CardDescription>
+                  <CardDescription className="text-[#718F94] line-clamp-2">
+                    {group.description}
+                  </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between mb-4">
