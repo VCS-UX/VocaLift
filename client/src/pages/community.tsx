@@ -432,26 +432,26 @@ export default function Community() {
       </div>
 
       <Tabs defaultValue="groups" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5 bg-[#3A3A3A]/50 border border-[#718F94]/20">
-          <TabsTrigger value="groups" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
-            <Users className="w-4 h-4 mr-2" />
-            Groups
+        <TabsList className="w-full h-auto p-1 bg-[#3A3A3A]/50 border border-[#718F94]/20 flex flex-nowrap overflow-x-auto scrollbar-thin scrollbar-thumb-[#718F94] scrollbar-track-transparent">
+          <TabsTrigger value="groups" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] flex items-center px-3 py-2 text-sm">
+            <Users className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Groups</span>
           </TabsTrigger>
-          <TabsTrigger value="feed" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
-            <MessageSquare className="w-4 h-4 mr-2" />
-            Feed
+          <TabsTrigger value="feed" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] flex items-center px-3 py-2 text-sm">
+            <MessageSquare className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Feed</span>
           </TabsTrigger>
-          <TabsTrigger value="challenges" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
-            <Target className="w-4 h-4 mr-2" />
-            Challenges
+          <TabsTrigger value="challenges" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] flex items-center px-3 py-2 text-sm">
+            <Target className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Challenges</span>
           </TabsTrigger>
-          <TabsTrigger value="achievements" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
-            <Trophy className="w-4 h-4 mr-2" />
-            Achievements
+          <TabsTrigger value="achievements" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] flex items-center px-3 py-2 text-sm">
+            <Trophy className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Achievements</span>
           </TabsTrigger>
-          <TabsTrigger value="discord" className="data-[state=active]:bg-[#7289DA]/20 data-[state=active]:text-[#7289DA]">
-            <SiDiscord className="w-4 h-4 mr-2" />
-            Discord
+          <TabsTrigger value="discord" className="flex-shrink-0 data-[state=active]:bg-[#7289DA]/20 data-[state=active]:text-[#7289DA] flex items-center px-3 py-2 text-sm">
+            <SiDiscord className="w-4 h-4 sm:mr-2" />
+            <span className="hidden sm:inline">Discord</span>
           </TabsTrigger>
         </TabsList>
 

@@ -143,10 +143,10 @@ export default function Dashboard() {
 
       {/* Main Content Tabs */}
       <Tabs defaultValue="progress" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 bg-[#3A3A3A]/60">
-          <TabsTrigger value="progress">Progress</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="achievements">Achievements</TabsTrigger>
+        <TabsList className="w-full h-auto p-1 bg-[#3A3A3A]/60 flex flex-nowrap overflow-x-auto scrollbar-thin scrollbar-thumb-[#718F94] scrollbar-track-transparent">
+          <TabsTrigger value="progress" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] px-3 py-2 text-sm">Progress</TabsTrigger>
+          <TabsTrigger value="analytics" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] px-3 py-2 text-sm">Analytics</TabsTrigger>
+          <TabsTrigger value="achievements" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] px-3 py-2 text-sm">Achievements</TabsTrigger>
         </TabsList>
 
         {/* Progress Tab */}
