@@ -180,40 +180,15 @@ export default function LessonPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="pt-0 pb-3">
-                  <div className="flex items-center gap-4">
-                    <div className="transform scale-50 -m-12 flex-shrink-0">
-                      <VocalAnatomy 
-                        currentRegister={currentRegister}
-                        pitch={analysisData?.pitch || 0}
-                        isActive={showVocalAnalysis && isVideoPlaying}
-                      />
-                    </div>
-                    <div className="flex-1 space-y-3">
-                      <div>
-                        <p className="text-xs text-[#718F94] mb-1">Current Register</p>
-                        <Badge className="bg-[#8BF9F5]/20 text-[#8BF9F5]">
-                          {currentRegister}
-                        </Badge>
-                      </div>
-                      <div>
-                        <p className="text-xs text-[#718F94] mb-1">Frequency</p>
-                        <p className="font-semibold text-[#8BF9F5]">
-                          {analysisData?.pitch ? `${Math.round(analysisData.pitch)}Hz` : '--'}
-                        </p>
-                      </div>
-                      {analysisData?.resonanceLocation && (
-                        <div>
-                          <p className="text-xs text-[#718F94] mb-1">Resonance Location</p>
-                          <p className="font-medium text-sm">{analysisData.resonanceLocation}</p>
-                        </div>
-                      )}
-                      <div className="text-xs text-[#718F94]">
-                        <p>• Chest: 130-330Hz</p>
-                        <p>• Mixed: 349-440Hz</p>
-                        <p>• Head: 493-700Hz</p>
-                      </div>
-                    </div>
-                  </div>
+                  <VocalAnatomy 
+                    currentRegister={currentRegister}
+                    pitch={analysisData?.pitch || 0}
+                    isActive={showVocalAnalysis && isVideoPlaying}
+                    onRegisterClick={(register) => {
+                      // Optional: Handle register selection
+                      console.log('Selected register:', register);
+                    }}
+                  />
                 </CardContent>
               </Card>
             </div>
