@@ -548,7 +548,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
   };
 
   return (
-    <div className="w-full">
+    <div className="w-full flex flex-col items-center">
       <div className="relative">
         <canvas
           ref={canvasRef}
@@ -595,7 +595,7 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
       </div>
       
       {/* Redesigned Legend at Bottom */}
-      <div className="ios-glass-dark rounded-xl p-4 mt-4">
+      <div className="ios-glass-dark rounded-xl p-4 mt-4 w-full max-w-[400px]">
         <h4 className="sf-pro-display font-semibold text-[#F3F6F6] mb-3 text-center">Vocal Registers</h4>
         <div className="grid grid-cols-2 gap-3">
           <div className="flex items-center space-x-3 p-2 rounded-lg bg-[#F3F6F6]/5">
