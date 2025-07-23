@@ -13,6 +13,9 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
   const [hoveredZone, setHoveredZone] = useState<string | null>(null);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [animationFrame, setAnimationFrame] = useState(0);
+  const [previousRegister, setPreviousRegister] = useState<string>(currentRegister);
+  const [transitionProgress, setTransitionProgress] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
   // Define zones for interactivity
   const zones = {
@@ -99,6 +102,29 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
     return () => clearInterval(interval);
   }, []);
 
+  // Register transition effect
+  useEffect(() => {
+    if (currentRegister !== previousRegister) {
+      setIsTransitioning(true);
+      setPreviousRegister(currentRegister);
+      
+      // Smooth transition animation
+      let progress = 0;
+      const transitionInterval = setInterval(() => {
+        progress += 0.05;
+        setTransitionProgress(progress);
+        
+        if (progress >= 1) {
+          setIsTransitioning(false);
+          setTransitionProgress(0);
+          clearInterval(transitionInterval);
+        }
+      }, 16); // ~60fps
+      
+      return () => clearInterval(transitionInterval);
+    }
+  }, [currentRegister, previousRegister]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -158,13 +184,77 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
     ctx.stroke();
     ctx.restore();
 
-    // Draw interactive zones with enhanced visuals
+    // Draw interactive zones with transition animations
     Object.entries(zones).forEach(([key, zone]) => {
       const isActiveZone = zone.register === currentRegister;
+      const wasActiveZone = zone.register === previousRegister;
       const isHovered = hoveredZone === key;
       
-      // Zone background with animation
-      if (isActive && isActiveZone) {
+      // Transition animation effects
+      if (isTransitioning && (isActiveZone || wasActiveZone)) {
+        const progress = transitionProgress;
+        const easeOut = 1 - Math.pow(1 - progress, 3); // Cubic ease-out
+        
+        // Draw transition wave effect
+        for (let i = 0; i < 5; i++) {
+          const waveOffset = (progress * 200) + (i * 40);
+          const alpha = Math.max(0, 0.8 - (i * 0.15) - progress);
+          
+          if (alpha > 0) {
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = zone.color;
+            ctx.lineWidth = 2 - (i * 0.3);
+            ctx.setLineDash([10, 10]);
+            ctx.strokeRect(
+              centerX - headWidth/2 - 10 - waveOffset,
+              zone.y,
+              headWidth + 20 + (waveOffset * 2),
+              zone.height
+            );
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+        }
+        
+        // Expanding circle effect
+        if (isActiveZone) {
+          const circleRadius = easeOut * 60;
+          const circleAlpha = Math.max(0, 0.6 - progress);
+          
+          ctx.save();
+          ctx.globalAlpha = circleAlpha;
+          ctx.strokeStyle = zone.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(centerX, zone.y + zone.height/2, circleRadius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+        
+        // Particle burst effect
+        if (isActiveZone && progress < 0.7) {
+          const particleCount = 12;
+          for (let i = 0; i < particleCount; i++) {
+            const angle = (i / particleCount) * Math.PI * 2;
+            const distance = progress * 80;
+            const particleX = centerX + Math.cos(angle) * distance;
+            const particleY = zone.y + zone.height/2 + Math.sin(angle) * distance;
+            const particleAlpha = Math.max(0, 0.8 - (progress * 1.5));
+            
+            ctx.save();
+            ctx.globalAlpha = particleAlpha;
+            ctx.fillStyle = zone.color;
+            ctx.beginPath();
+            ctx.arc(particleX, particleY, 3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+      
+      // Regular zone background with animation
+      if (isActive && isActiveZone && !isTransitioning) {
         // Animated glow effect
         const glowIntensity = Math.sin(animationFrame * Math.PI / 180) * 0.3 + 0.5;
         const gradient = ctx.createRadialGradient(
@@ -178,17 +268,24 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
         ctx.fillStyle = gradient;
         ctx.fillRect(centerX - headWidth, zone.y, headWidth * 2, zone.height);
         
-        // Pulsing border
+        // Pulsing border with breathing effect
+        const breathingScale = Math.sin(animationFrame * Math.PI / 90) * 0.1 + 1;
         ctx.strokeStyle = zone.color;
         ctx.lineWidth = 3;
         ctx.globalAlpha = glowIntensity;
-        ctx.strokeRect(centerX - headWidth/2 - 10, zone.y, headWidth + 20, zone.height);
+        ctx.strokeRect(
+          centerX - (headWidth/2 + 10) * breathingScale,
+          zone.y,
+          (headWidth + 20) * breathingScale,
+          zone.height
+        );
         ctx.globalAlpha = 1;
       }
       
-      // Hover effect
+      // Hover effect with gentle pulse
       if (isHovered) {
-        ctx.fillStyle = zone.color + '20';
+        const hoverPulse = Math.sin(animationFrame * Math.PI / 45) * 0.1 + 0.9;
+        ctx.fillStyle = zone.color + Math.round(hoverPulse * 50).toString(16);
         ctx.fillRect(centerX - headWidth/2 - 10, zone.y, headWidth + 20, zone.height);
         
         ctx.strokeStyle = zone.color;
@@ -198,18 +295,29 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
         ctx.setLineDash([]);
       }
       
-      // Zone label with enhanced styling
+      // Zone label with enhanced styling and transition effects
       ctx.save();
-      ctx.font = isActiveZone ? 'bold 14px SF Pro Display' : '13px SF Pro Display';
+      let labelAlpha = 1;
+      let labelScale = 1;
+      
+      if (isTransitioning && isActiveZone) {
+        labelScale = 1 + (transitionProgress * 0.2);
+        labelAlpha = 0.7 + (transitionProgress * 0.3);
+      }
+      
+      ctx.globalAlpha = labelAlpha;
+      ctx.font = isActiveZone ? `bold ${Math.round(14 * labelScale)}px SF Pro Display` : '13px SF Pro Display';
       ctx.fillStyle = isActiveZone && isActive ? zone.color : 
                      isHovered ? zone.color : 
                      'rgba(243, 246, 246, 0.7)';
       ctx.textAlign = 'right';
       ctx.fillText(zone.label, centerX - headWidth/2 - 15, zone.y + zone.height/2 + 5);
       
-      // Frequency range
+      // Frequency range with subtle animation
       ctx.font = '11px SF Pro Display';
-      ctx.fillStyle = 'rgba(113, 143, 148, 0.8)';
+      ctx.fillStyle = isActiveZone && isActive ? 
+                     `rgba(113, 143, 148, ${0.8 + Math.sin(animationFrame * Math.PI / 180) * 0.2})` :
+                     'rgba(113, 143, 148, 0.8)';
       ctx.fillText(zone.frequency, centerX - headWidth/2 - 15, zone.y + zone.height/2 + 20);
       ctx.restore();
     });
@@ -224,74 +332,209 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
       { name: 'Back of Head', y: 70, active: currentRegister === 'Head', icon: '💆' }
     ];
 
-    landmarks.forEach(landmark => {
+    landmarks.forEach((landmark, index) => {
       const isLandmarkActive = isActive && landmark.active;
+      const wasLandmarkActive = isActive && landmark.active && previousRegister !== currentRegister;
       
-      // Draw connection line
+      // Transition effects for landmarks
+      if (isTransitioning && isLandmarkActive) {
+        const progress = transitionProgress;
+        const delay = index * 0.1; // Stagger the animations
+        const adjustedProgress = Math.max(0, progress - delay);
+        
+        if (adjustedProgress > 0) {
+          // Ripple effect
+          const rippleRadius = adjustedProgress * 40;
+          const rippleAlpha = Math.max(0, 0.4 - adjustedProgress);
+          
+          for (let i = 0; i < 3; i++) {
+            ctx.save();
+            ctx.globalAlpha = rippleAlpha / (i + 1);
+            ctx.strokeStyle = '#8BF9F5';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(centerX, landmark.y, rippleRadius + (i * 10), 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+          }
+          
+          // Sparkle particles
+          const sparkleCount = 8;
+          for (let i = 0; i < sparkleCount; i++) {
+            const angle = (i / sparkleCount) * Math.PI * 2 + (animationFrame * Math.PI / 180);
+            const sparkleDistance = 15 + (adjustedProgress * 20);
+            const sparkleX = centerX + Math.cos(angle) * sparkleDistance;
+            const sparkleY = landmark.y + Math.sin(angle) * sparkleDistance;
+            const sparkleAlpha = Math.max(0, 0.8 - adjustedProgress);
+            
+            ctx.save();
+            ctx.globalAlpha = sparkleAlpha;
+            ctx.fillStyle = '#8BF9F5';
+            ctx.beginPath();
+            ctx.arc(sparkleX, sparkleY, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+        }
+      }
+      
+      // Draw connection line with animation
       if (isLandmarkActive) {
+        const lineProgress = isTransitioning ? Math.min(1, transitionProgress * 2) : 1;
+        const lineLength = 40 * lineProgress;
+        
         ctx.save();
         ctx.strokeStyle = '#8BF9F5';
         ctx.lineWidth = 1;
         ctx.setLineDash([2, 2]);
+        ctx.lineDashOffset = animationFrame * 0.1; // Animated dash
         ctx.beginPath();
         ctx.moveTo(centerX + headWidth/2 + 20, landmark.y);
-        ctx.lineTo(centerX + headWidth/2 + 60, landmark.y);
+        ctx.lineTo(centerX + headWidth/2 + 20 + lineLength, landmark.y);
         ctx.stroke();
         ctx.setLineDash([]);
         ctx.restore();
       }
       
-      // Draw indicator dot with glow
+      // Draw indicator dot with enhanced glow and pulse
+      const dotRadius = isLandmarkActive ? 6 : 4;
+      const pulseScale = isLandmarkActive ? 
+        1 + Math.sin(animationFrame * Math.PI / 60) * 0.3 : 1;
+      
       ctx.beginPath();
-      ctx.arc(centerX, landmark.y, isLandmarkActive ? 6 : 4, 0, Math.PI * 2);
+      ctx.arc(centerX, landmark.y, dotRadius * pulseScale, 0, Math.PI * 2);
       
       if (isLandmarkActive) {
         ctx.save();
         ctx.shadowColor = '#8BF9F5';
-        ctx.shadowBlur = 10;
+        ctx.shadowBlur = 15 * pulseScale;
         ctx.fillStyle = '#8BF9F5';
         ctx.fill();
         ctx.restore();
+        
+        // Inner bright core
+        ctx.beginPath();
+        ctx.arc(centerX, landmark.y, (dotRadius * pulseScale) * 0.6, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.globalAlpha = 0.8;
+        ctx.fill();
+        ctx.globalAlpha = 1;
       } else {
         ctx.fillStyle = 'rgba(113, 143, 148, 0.5)';
         ctx.fill();
       }
       
-      // Label with enhanced styling
+      // Label with enhanced styling and typewriter effect during transitions
       if (isLandmarkActive) {
+        const labelText = landmark.name;
+        const displayText = isTransitioning ? 
+          labelText.substring(0, Math.floor(transitionProgress * labelText.length)) : 
+          labelText;
+        
+        ctx.save();
+        ctx.shadowColor = '#8BF9F5';
+        ctx.shadowBlur = 5;
         ctx.fillStyle = '#8BF9F5';
         ctx.font = 'bold 11px SF Pro Display';
         ctx.textAlign = 'left';
-        ctx.fillText(landmark.name, centerX + headWidth/2 + 65, landmark.y + 4);
+        ctx.fillText(displayText, centerX + headWidth/2 + 65, landmark.y + 4);
+        ctx.restore();
       }
     });
 
-    // Draw frequency indicator with enhanced visuals
+    // Draw frequency indicator with enhanced visuals and transitions
     if (isActive && pitch > 0) {
       const freqY = mapPitchToY(pitch, headTop, canvas.height - 20);
       
-      // Gradient line
+      // Animated frequency trail effect
+      const trailLength = 10;
+      for (let i = 0; i < trailLength; i++) {
+        const alpha = Math.max(0, 0.8 - (i * 0.08));
+        const offset = i * 2;
+        
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.strokeStyle = '#FFA266';
+        ctx.lineWidth = Math.max(1, 3 - (i * 0.2));
+        ctx.beginPath();
+        ctx.moveTo(20, freqY + offset);
+        ctx.lineTo(canvas.width - 20, freqY + offset);
+        ctx.stroke();
+        ctx.restore();
+      }
+      
+      // Main frequency line with gradient and pulse
       const lineGradient = ctx.createLinearGradient(20, freqY, canvas.width - 20, freqY);
       lineGradient.addColorStop(0, 'transparent');
       lineGradient.addColorStop(0.1, '#FFA266');
+      lineGradient.addColorStop(0.5, isTransitioning ? '#8BF9F5' : '#FFA266');
       lineGradient.addColorStop(0.9, '#FFA266');
       lineGradient.addColorStop(1, 'transparent');
       
+      const pulseWidth = isTransitioning ? 
+        3 + Math.sin(animationFrame * Math.PI / 30) * 2 : 
+        2 + Math.sin(animationFrame * Math.PI / 90) * 0.5;
+      
       ctx.strokeStyle = lineGradient;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = pulseWidth;
       ctx.beginPath();
       ctx.moveTo(20, freqY);
       ctx.lineTo(canvas.width - 20, freqY);
       ctx.stroke();
       
-      // Frequency label with background
-      ctx.fillStyle = 'rgba(255, 162, 102, 0.2)';
-      ctx.fillRect(15, freqY - 20, 80, 25);
+      // Frequency particles
+      if (isTransitioning) {
+        const particleCount = 6;
+        for (let i = 0; i < particleCount; i++) {
+          const particleX = 20 + (i * (canvas.width - 40) / particleCount) + 
+                           Math.sin(animationFrame * Math.PI / 45 + i) * 10;
+          const particleAlpha = Math.max(0, 0.8 - Math.abs(particleX - centerX) / centerX);
+          
+          ctx.save();
+          ctx.globalAlpha = particleAlpha;
+          ctx.fillStyle = '#FFA266';
+          ctx.beginPath();
+          ctx.arc(particleX, freqY, 2, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
       
-      ctx.fillStyle = '#FFA266';
-      ctx.font = 'bold 14px SF Pro Display';
+      // Enhanced frequency label with glow effect
+      const labelBgWidth = 90;
+      const labelBgHeight = 30;
+      
+      // Glowing background
+      ctx.save();
+      ctx.shadowColor = '#FFA266';
+      ctx.shadowBlur = isTransitioning ? 20 : 10;
+      ctx.fillStyle = isTransitioning ? 
+        'rgba(255, 162, 102, 0.4)' : 
+        'rgba(255, 162, 102, 0.2)';
+      ctx.fillRect(15, freqY - 22, labelBgWidth, labelBgHeight);
+      ctx.restore();
+      
+      // Frequency text with enhanced styling
+      ctx.save();
+      ctx.shadowColor = '#FFA266';
+      ctx.shadowBlur = 5;
+      ctx.fillStyle = isTransitioning ? '#ffffff' : '#FFA266';
+      ctx.font = isTransitioning ? 
+        'bold 16px SF Pro Display' : 
+        'bold 14px SF Pro Display';
       ctx.textAlign = 'left';
-      ctx.fillText(`${Math.round(pitch)}Hz`, 25, freqY - 3);
+      ctx.fillText(`${Math.round(pitch)}Hz`, 25, freqY - 1);
+      ctx.restore();
+      
+      // Register transition indicator
+      if (isTransitioning) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(139, 249, 245, 0.8)';
+        ctx.font = '10px SF Pro Display';
+        ctx.textAlign = 'left';
+        ctx.fillText('TRANSITIONING', 25, freqY + 15);
+        ctx.restore();
+      }
     }
 
   }, [currentRegister, pitch, isActive, animationFrame, hoveredZone]);
@@ -388,15 +631,41 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
           </div>
         </div>
         
-        {/* Active Register Indicator */}
+        {/* Active Register Indicator with Transition Status */}
         {isActive && (
           <div className="mt-3 pt-3 border-t border-[#F3F6F6]/10">
             <div className="flex items-center justify-center space-x-2">
-              <div className="w-2 h-2 rounded-full bg-[#8BF9F5] animate-pulse" />
+              <motion.div 
+                className="w-2 h-2 rounded-full bg-[#8BF9F5]"
+                animate={{
+                  scale: isTransitioning ? [1, 1.5, 1] : 1,
+                  opacity: isTransitioning ? [0.7, 1, 0.7] : 1
+                }}
+                transition={{
+                  duration: isTransitioning ? 0.6 : 2,
+                  repeat: Infinity,
+                  ease: "easeInOut"
+                }}
+              />
               <span className="text-[#8BF9F5] text-sm font-medium">
-                Currently detecting: {currentRegister}
+                {isTransitioning ? 
+                  `Transitioning to: ${currentRegister}` : 
+                  `Currently detecting: ${currentRegister}`}
               </span>
             </div>
+            
+            {/* Transition Progress Bar */}
+            <AnimatePresence>
+              {isTransitioning && (
+                <motion.div
+                  initial={{ opacity: 0, scaleX: 0 }}
+                  animate={{ opacity: 1, scaleX: transitionProgress }}
+                  exit={{ opacity: 0 }}
+                  className="mt-2 h-1 bg-gradient-to-r from-[#8BF9F5] to-[#EF476F] rounded-full"
+                  style={{ transformOrigin: 'left' }}
+                />
+              )}
+            </AnimatePresence>
           </div>
         )}
       </div>
