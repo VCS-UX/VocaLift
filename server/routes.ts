@@ -40,8 +40,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       await discordIntegration.sharePracticeSession(sessionData.userId, {
         duration: sessionData.duration,
         accuracy: sessionData.accuracyScore || 0,
-        notesHit: 0, // Default value since it's not in our schema
-        floor: 1 // Default floor value
+        notesHit: sessionData.notesHit,
+        floor: sessionData.floor
       });
       
       res.json(session);
@@ -307,8 +307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Community - Posts routes
   app.get("/api/posts", async (req, res) => {
     const groupId = req.query.groupId ? parseInt(req.query.groupId as string) : undefined;
-    const userId = req.query.userId ? parseInt(req.query.userId as string) : undefined;
-    const posts = await storage.getPosts(groupId, userId);
+    const posts = await storage.getPosts(groupId);
     res.json(posts);
   });
   
@@ -340,48 +339,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const post = await storage.createPost(postData);
       
-      // Share to Discord if enabled (wrapped in try-catch to not block post creation)
-      try {
-        if (postData.groupId) {
-          const group = await storage.getGroup(postData.groupId);
-          await discordIntegration.shareNewPost(post, group);
-        } else {
-          await discordIntegration.shareNewPost(post);
-        }
-      } catch (discordError) {
-        console.error("Discord share failed:", discordError);
-        // Don't fail the request if Discord sharing fails
+      // Share to Discord if enabled
+      if (postData.groupId) {
+        const group = await storage.getGroup(postData.groupId);
+        await discordIntegration.shareNewPost(post, group);
+      } else {
+        await discordIntegration.shareNewPost(post);
       }
       
       res.json(post);
     } catch (error) {
-      console.error("Create post error:", error);
-      res.status(400).json({ message: "Invalid post data", error: error.message });
+      res.status(400).json({ message: "Invalid post data" });
     }
   });
   
-  app.patch("/api/posts/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
-    try {
-      const { content, userId } = req.body;
-      
-      // Verify the user owns this post
-      const post = await storage.getPost(id);
-      if (!post) {
-        return res.status(404).json({ message: "Post not found" });
-      }
-      if (post.userId !== userId) {
-        return res.status(403).json({ message: "You can only edit your own posts" });
-      }
-      
-      const updatedPost = await storage.updatePost(id, { content });
-      res.json(updatedPost);
-    } catch (error) {
-      console.error("Update post error:", error);
-      res.status(400).json({ message: "Failed to update post" });
-    }
-  });
-
   app.delete("/api/posts/:id", async (req, res) => {
     const id = parseInt(req.params.id);
     try {

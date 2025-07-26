@@ -724,19 +724,9 @@ export class MemStorage implements IStorage {
   }
   
   // Community - Posts
-  async getPosts(groupId?: number, userId?: number): Promise<Post[]> {
+  async getPosts(groupId?: number): Promise<Post[]> {
     const posts = Array.from(this.posts.values());
-    const filteredPosts = groupId ? posts.filter(post => post.groupId === groupId) : posts;
-    
-    // Add isLikedByUser flag if userId is provided
-    if (userId) {
-      return filteredPosts.map(post => ({
-        ...post,
-        isLikedByUser: this.postLikes.has(`${post.id}-${userId}`)
-      }));
-    }
-    
-    return filteredPosts;
+    return groupId ? posts.filter(post => post.groupId === groupId) : posts;
   }
   
   async getPost(id: number): Promise<Post | undefined> {
@@ -755,23 +745,6 @@ export class MemStorage implements IStorage {
     return post;
   }
   
-  async updatePost(id: number, updates: { content: string }): Promise<Post> {
-    const [updatedPost] = await db
-      .update(posts)
-      .set({
-        content: updates.content,
-        updatedAt: new Date(),
-      })
-      .where(eq(posts.id, id))
-      .returning();
-    
-    if (!updatedPost) {
-      throw new Error("Post not found");
-    }
-    
-    return updatedPost;
-  }
-
   async deletePost(id: number): Promise<void> {
     this.posts.delete(id);
     

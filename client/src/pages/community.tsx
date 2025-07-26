@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag, Bot, CheckCircle, ExternalLink, Settings, Share2, XCircle, Edit, Send } from "lucide-react";
+import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag, Bot, CheckCircle, ExternalLink, Settings, Share2, XCircle } from "lucide-react";
 import { format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
 import {
@@ -66,44 +66,6 @@ interface DiscordShareSettings {
   selectedServerId?: number | null;
 }
 
-// Comments section component
-function CommentsSection({ postId }: { postId: number }) {
-  const { data: comments = [] } = useQuery<any[]>({
-    queryKey: [`/api/posts/${postId}/comments`],
-  });
-
-  if (comments.length === 0) {
-    return <p className="text-[#718F94] text-sm">No comments yet. Be the first to comment!</p>;
-  }
-
-  return (
-    <div className="space-y-2">
-      {comments.map((comment: any) => (
-        <div key={comment.id} className="bg-[#3A3A3A]/30 rounded-lg p-3">
-          <div className="flex items-start gap-2">
-            <Avatar className="w-8 h-8">
-              <AvatarFallback className="bg-[#718F94] text-[#3A3A3A] text-xs">
-                U{comment.userId}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-[#F3F6F6]">
-                  User {comment.userId}
-                </span>
-                <span className="text-xs text-[#718F94]">
-                  {format(new Date(comment.createdAt), "MMM d, h:mm a")}
-                </span>
-              </div>
-              <p className="text-sm text-[#F3F6F6] mt-1">{comment.content}</p>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default function Community() {
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [newPostContent, setNewPostContent] = useState("");
@@ -129,12 +91,6 @@ export default function Community() {
     selectedServerId: null as number | null
   });
 
-  const [editDialogOpen, setEditDialogOpen] = useState(false);
-  const [editingPost, setEditingPost] = useState<any>(null);
-  const [editContent, setEditContent] = useState("");
-  const [showCommentsFor, setShowCommentsFor] = useState<number | null>(null);
-  const [newComment, setNewComment] = useState("");
-
   // Fetch groups
   const { data: groups = [] } = useQuery({
     queryKey: ["/api/groups"],
@@ -157,11 +113,9 @@ export default function Community() {
 
   // Fetch posts for selected group
   const { data: posts = [] } = useQuery({
-    queryKey: ["/api/posts", selectedGroupId, userId],
+    queryKey: ["/api/posts", selectedGroupId],
     queryFn: async () => {
-      const url = selectedGroupId 
-        ? `/api/posts?groupId=${selectedGroupId}&userId=${userId}` 
-        : `/api/posts?userId=${userId}`;
+      const url = selectedGroupId ? `/api/posts?groupId=${selectedGroupId}` : "/api/posts";
       const res = await apiRequest("GET", url);
       return res.json();
     },
@@ -242,66 +196,6 @@ export default function Community() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts", selectedGroupId] });
       setNewPostContent("");
-    },
-  });
-
-  const updatePostMutation = useMutation({
-    mutationFn: async ({ id, content }: { id: number; content: string }) => {
-      const response = await apiRequest("PATCH", `/api/posts/${id}`, { content, userId });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      setEditDialogOpen(false);
-      setEditingPost(null);
-      toast({
-        title: "Post updated",
-        description: "Your post has been successfully updated.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Failed to update post",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
-    },
-  });
-
-  const likePostMutation = useMutation({
-    mutationFn: async (postId: number) => {
-      await apiRequest("POST", `/api/posts/${postId}/like`, { userId });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts", selectedGroupId, userId] });
-    },
-  });
-
-  const unlikePostMutation = useMutation({
-    mutationFn: async (postId: number) => {
-      await apiRequest("POST", `/api/posts/${postId}/unlike`, { userId });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts", selectedGroupId, userId] });
-    },
-  });
-
-  const createCommentMutation = useMutation({
-    mutationFn: async ({ postId, content }: { postId: number; content: string }) => {
-      return await apiRequest("POST", "/api/comments", {
-        postId,
-        userId,
-        content,
-      });
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: [`/api/posts/${variables.postId}/comments`] });
-      queryClient.invalidateQueries({ queryKey: ["/api/posts"] });
-      setNewComment("");
-      toast({
-        title: "Comment posted!",
-        description: "Your comment has been added.",
-      });
     },
   });
 
@@ -471,9 +365,7 @@ export default function Community() {
               <Card key={group.id} className="bg-[#3A3A3A]/50 border-[#718F94]/20 hover:border-[#8BF9F5]/50 transition-colors">
                 <CardHeader>
                   <CardTitle className="text-[#F3F6F6]">{group.name}</CardTitle>
-                  <CardDescription className="text-[#718F94] line-clamp-2">
-                    {group.description}
-                  </CardDescription>
+                  <CardDescription className="text-[#718F94]">{group.description}</CardDescription>
                 </CardHeader>
                 <CardContent>
                   <div className="flex items-center justify-between mb-4">
@@ -539,44 +431,20 @@ export default function Community() {
             {posts.map((post: any) => (
               <Card key={post.id} className="bg-[#3A3A3A]/50 border-[#718F94]/20">
                 <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <Avatar>
-                        <AvatarFallback className="bg-[#718F94] text-[#3A3A3A]">
-                          {post.userId === 1 ? "DU" : "U"}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <p className="text-sm font-medium text-[#F3F6F6]">
-                          {post.userId === 1 ? "Demo User" : `User ${post.userId}`}
-                        </p>
-                        <p className="text-xs text-[#718F94]">
-                          {format(new Date(post.createdAt), "MMM d, yyyy")}
-                        </p>
-                      </div>
+                  <div className="flex items-center space-x-3">
+                    <Avatar>
+                      <AvatarFallback className="bg-[#718F94] text-[#3A3A3A]">
+                        {post.userId === 1 ? "DU" : "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className="text-sm font-medium text-[#F3F6F6]">
+                        {post.userId === 1 ? "Demo User" : `User ${post.userId}`}
+                      </p>
+                      <p className="text-xs text-[#718F94]">
+                        {format(new Date(post.createdAt), "MMM d, yyyy")}
+                      </p>
                     </div>
-                    {post.userId === userId && (
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" className="text-[#718F94]">
-                            <MoreVertical className="w-4 h-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent className="bg-[#3A3A3A] border-[#718F94]/20">
-                          <DropdownMenuItem
-                            className="text-[#F3F6F6] hover:bg-[#718F94]/10 cursor-pointer"
-                            onClick={() => {
-                              setEditingPost(post);
-                              setEditContent(post.content);
-                              setEditDialogOpen(true);
-                            }}
-                          >
-                            <Edit className="w-4 h-4 mr-2" />
-                            Edit
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    )}
                   </div>
                 </CardHeader>
                 <CardContent>
@@ -585,58 +453,20 @@ export default function Community() {
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => {
-                        if (post.isLikedByUser) {
-                          unlikePostMutation.mutate(post.id);
-                        } else {
-                          likePostMutation.mutate(post.id);
-                        }
-                      }}
-                      className={`${post.isLikedByUser ? 'text-[#EF476F]' : 'text-[#718F94]'} hover:text-[#EF476F]`}
+                      className="text-[#718F94] hover:text-[#EF476F]"
                     >
-                      <Heart className={`w-4 h-4 mr-1 ${post.isLikedByUser ? 'fill-current' : ''}`} />
-                      {post.likesCount || 0}
+                      <Heart className="w-4 h-4 mr-1" />
+                      {post.likesCount}
                     </Button>
                     <Button
                       variant="ghost"
                       size="sm"
-                      onClick={() => setShowCommentsFor(showCommentsFor === post.id ? null : post.id)}
                       className="text-[#718F94] hover:text-[#8BF9F5]"
                     >
                       <MessageSquare className="w-4 h-4 mr-1" />
-                      {post.commentsCount || 0}
+                      {post.commentsCount}
                     </Button>
                   </div>
-                  
-                  {/* Comments Section */}
-                  {showCommentsFor === post.id && (
-                    <div className="mt-4 space-y-3">
-                      <div className="flex gap-2">
-                        <Input
-                          placeholder="Add a comment..."
-                          value={newComment}
-                          onChange={(e) => setNewComment(e.target.value)}
-                          className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] placeholder:text-[#718F94]/50"
-                          onKeyPress={(e) => {
-                            if (e.key === 'Enter' && newComment.trim()) {
-                              createCommentMutation.mutate({ postId: post.id, content: newComment });
-                            }
-                          }}
-                        />
-                        <Button
-                          size="sm"
-                          onClick={() => createCommentMutation.mutate({ postId: post.id, content: newComment })}
-                          disabled={!newComment.trim() || createCommentMutation.isPending}
-                          className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
-                        >
-                          <Send className="w-4 h-4" />
-                        </Button>
-                      </div>
-                      
-                      {/* Display existing comments */}
-                      <CommentsSection postId={post.id} />
-                    </div>
-                  )}
                 </CardContent>
               </Card>
             ))}
@@ -1038,50 +868,6 @@ export default function Community() {
               className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
             >
               Create Group
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Edit Post Dialog */}
-      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
-        <DialogContent className="bg-[#3A3A3A] border-[#718F94]/20">
-          <DialogHeader>
-            <DialogTitle className="text-[#F3F6F6]">Edit Post</DialogTitle>
-            <DialogDescription className="text-[#718F94]">
-              Make changes to your post
-            </DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="edit-content" className="text-[#F3F6F6]">Content</Label>
-              <Textarea
-                id="edit-content"
-                value={editContent}
-                onChange={(e) => setEditContent(e.target.value)}
-                placeholder="Update your post..."
-                className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] min-h-[100px]"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setEditDialogOpen(false)}
-              className="border-[#718F94]/20 text-[#718F94] hover:bg-[#718F94]/10"
-            >
-              Cancel
-            </Button>
-            <Button
-              onClick={() => {
-                if (editingPost) {
-                  updatePostMutation.mutate({ id: editingPost.id, content: editContent });
-                }
-              }}
-              disabled={!editContent || updatePostMutation.isPending}
-              className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
-            >
-              Save Changes
             </Button>
           </DialogFooter>
         </DialogContent>

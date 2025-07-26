@@ -5,9 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { VimeoPlayer, extractVimeoId } from '@/components/vimeo-player';
-import { Play, Pause, CheckCircle, ArrowLeft, Clock, BookOpen, Mic, Brain } from 'lucide-react';
-import LiveVocalAnalysis from '@/components/audio/live-vocal-analysis';
-import { VocalAnatomy } from '@/components/vocal-anatomy';
+import { Play, Pause, CheckCircle, ArrowLeft, Clock, BookOpen } from 'lucide-react';
 import type { Lesson, Course } from '@shared/schema';
 
 export default function LessonPage() {
@@ -15,10 +13,6 @@ export default function LessonPage() {
   const lessonId = params?.lessonId ? parseInt(params.lessonId) : null;
   const [isCompleted, setIsCompleted] = useState(false);
   const [watchTime, setWatchTime] = useState(0);
-  const [isVideoPlaying, setIsVideoPlaying] = useState(false);
-  const [showVocalAnalysis, setShowVocalAnalysis] = useState(false);
-  const [analysisData, setAnalysisData] = useState<any>(null);
-  const [currentRegister, setCurrentRegister] = useState('Chest');
 
   const { data: lesson, isLoading: lessonLoading } = useQuery<Lesson>({
     queryKey: ['/api/lesson', lessonId],
@@ -61,18 +55,15 @@ export default function LessonPage() {
   const vimeoId = lesson.videoUrl ? extractVimeoId(lesson.videoUrl) : null;
 
   const handleVideoPlay = () => {
-    setIsVideoPlaying(true);
     console.log('Video started playing');
   };
 
   const handleVideoPause = () => {
-    setIsVideoPlaying(false);
     console.log('Video paused');
   };
 
   const handleVideoEnd = () => {
     setIsCompleted(true);
-    setIsVideoPlaying(false);
     console.log('Video completed');
   };
 
@@ -84,23 +75,6 @@ export default function LessonPage() {
   const currentLessonIndex = lessons?.findIndex(l => l.id === lesson.id) ?? -1;
   const nextLesson = lessons && currentLessonIndex < lessons.length - 1 ? lessons[currentLessonIndex + 1] : null;
   const prevLesson = lessons && currentLessonIndex > 0 ? lessons[currentLessonIndex - 1] : null;
-
-  // Determine register based on pitch
-  const getRegisterFromPitch = (pitch: number) => {
-    if (pitch < 330) return 'Chest';
-    else if (pitch < 348) return 'Chest-Mix';
-    else if (pitch < 440) return 'Mixed';
-    else if (pitch < 492) return 'Mix-Head';
-    else return 'Head';
-  };
-
-  // Update register based on analysis data
-  const handleAnalysisUpdate = (data: any) => {
-    setAnalysisData(data);
-    if (data?.pitch > 0) {
-      setCurrentRegister(getRegisterFromPitch(data.pitch));
-    }
-  };
 
   return (
     <main className="container mx-auto px-4 py-8">
@@ -133,9 +107,8 @@ export default function LessonPage() {
       </Card>
 
       <div className="grid lg:grid-cols-3 gap-6">
-        {/* Main Content */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Video Player */}
+        {/* Video Player */}
+        <div className="lg:col-span-2">
           <Card className="glassmorphism">
             <CardContent className="p-6">
               {vimeoId ? (
@@ -156,47 +129,6 @@ export default function LessonPage() {
                 </div>
               )}
 
-            </CardContent>
-          </Card>
-
-          {/* Live Analysis Section - Right under video */}
-          {showVocalAnalysis && (
-            <div className="grid md:grid-cols-2 gap-4 animate-in slide-in-from-bottom duration-300">
-              {/* Live Vocal Analysis */}
-              <LiveVocalAnalysis
-                isActive={showVocalAnalysis && isVideoPlaying}
-                exerciseData={lesson.exerciseData}
-                lessonId={lessonId || undefined}
-                onAnalysisData={handleAnalysisUpdate}
-                className="h-full"
-              />
-
-              {/* Anatomical Visualization */}
-              <Card className="glassmorphism h-full">
-                <CardHeader className="py-3">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <Brain className="w-4 h-4 text-[#8BF9F5]" />
-                    Anatomical View
-                  </CardTitle>
-                </CardHeader>
-                <CardContent className="pt-0 pb-3">
-                  <VocalAnatomy 
-                    currentRegister={currentRegister}
-                    pitch={analysisData?.pitch || 0}
-                    isActive={showVocalAnalysis && isVideoPlaying}
-                    onRegisterClick={(register) => {
-                      // Optional: Handle register selection
-                      console.log('Selected register:', register);
-                    }}
-                  />
-                </CardContent>
-              </Card>
-            </div>
-          )}
-
-          {/* Lesson Details Card */}
-          <Card className="glassmorphism">
-            <CardContent className="p-6">
               {/* Lesson Description */}
               <div className="mb-6">
                 <h3 className="text-lg font-semibold mb-3">About This Lesson</h3>
@@ -229,31 +161,6 @@ export default function LessonPage() {
 
         {/* Sidebar */}
         <div className="space-y-6">
-          {/* Vocal Analysis Toggle */}
-          <Card className="glassmorphism">
-            <CardContent className="p-4">
-              <div className="flex items-center justify-between mb-2">
-                <h3 className="font-semibold flex items-center gap-2">
-                  <Mic className="w-4 h-4 text-[#8BF9F5]" />
-                  Practice Mode
-                </h3>
-                <Button
-                  size="sm"
-                  variant={showVocalAnalysis ? "default" : "outline"}
-                  onClick={() => setShowVocalAnalysis(!showVocalAnalysis)}
-                  className={showVocalAnalysis ? "bg-[#8BF9F5] text-black hover:bg-[#8BF9F5]/90" : ""}
-                >
-                  {showVocalAnalysis ? "Active" : "Enable"}
-                </Button>
-              </div>
-              <p className="text-sm text-[#718F94]">
-                Turn on vocal analysis to get real-time feedback while practicing with the lesson
-              </p>
-            </CardContent>
-          </Card>
-
-
-
           {/* Course Info */}
           <Card className="glassmorphism">
             <CardHeader>

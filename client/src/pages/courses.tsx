@@ -105,68 +105,26 @@ export default function Courses() {
                   
                   {/* Expanded lessons */}
                   {expandedCourse === course.id && canAccessCourse(course) && (
-                    <div className="border-t border-gray-700 pt-4 mt-4">
-                      <h4 className="font-semibold mb-3 text-[#F3F6F6]">Course Content</h4>
-                      <div className="space-y-3 max-w-full overflow-hidden">
+                    <div className="border-t border-gray-700 pt-4">
+                      <h4 className="font-semibold mb-3">Course Content</h4>
+                      <div className="space-y-2">
                         {lessons?.map((lesson) => (
-                          <div key={lesson.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 bg-[#3A3A3A]/50 rounded-lg hover:bg-gray-700/50 transition-colors">
-                            <div className="flex items-center gap-3 w-full sm:w-auto">
-                              {/* Video Thumbnail */}
-                              {lesson.videoUrl && (
-                                <div className="relative w-20 h-12 sm:w-24 sm:h-14 rounded-md overflow-hidden bg-[#3A3A3A] flex-shrink-0">
-                                  {(() => {
-                                    // Extract Vimeo video ID from URL
-                                    const vimeoMatch = lesson.videoUrl.match(/vimeo\.com\/(\d+)/);
-                                    const videoId = vimeoMatch ? vimeoMatch[1] : null;
-                                    
-                                    if (videoId) {
-                                      return (
-                                        <>
-                                          <img 
-                                            src={`https://vumbnail.com/${videoId}.jpg`}
-                                            alt={lesson.title}
-                                            className="w-full h-full object-cover"
-                                            onError={(e) => {
-                                              e.currentTarget.style.display = 'none';
-                                              e.currentTarget.nextElementSibling?.classList.remove('hidden');
-                                            }}
-                                          />
-                                          <div className="hidden w-full h-full bg-gradient-to-br from-[#8BF9F5]/20 to-[#EF476F]/20 flex items-center justify-center">
-                                            <Video className="w-6 h-6 text-[#718F94]" />
-                                          </div>
-                                        </>
-                                      );
-                                    }
-                                    return (
-                                      <div className="w-full h-full bg-gradient-to-br from-[#8BF9F5]/20 to-[#EF476F]/20 flex items-center justify-center">
-                                        <Video className="w-6 h-6 text-[#718F94]" />
-                                      </div>
-                                    );
-                                  })()}
-                                  <div className="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
-                                    <Play className="w-6 h-6 text-white drop-shadow-lg" />
-                                  </div>
-                                </div>
-                              )}
-                              
-                              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] flex items-center justify-center flex-shrink-0">
+                          <div key={lesson.id} className="flex items-center justify-between p-3 bg-[#3A3A3A]/50 rounded-lg hover:bg-gray-700/50 transition-colors">
+                            <div className="flex items-center space-x-3">
+                              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] flex items-center justify-center">
                                 <span className="text-xs font-bold text-[#F3F6F6]">{lesson.orderIndex}</span>
                               </div>
+                              <div>
+                                <p className="font-medium text-sm">{lesson.title}</p>
+                                <p className="text-xs text-[#718F94]">{lesson.description}</p>
+                              </div>
                             </div>
-                            
-                            <div className="flex-1 min-w-0">
-                              <p className="font-medium text-sm text-[#F3F6F6] mb-1">{lesson.title}</p>
-                              <p className="text-xs text-[#718F94]">{lesson.description}</p>
-                            </div>
-                            
                             <Button 
                               size="sm" 
                               variant="ghost"
                               onClick={() => window.location.href = `/lesson/${lesson.id}`}
-                              className="flex-shrink-0 self-end sm:self-auto"
                             >
                               <Play className="w-4 h-4" />
-                              <span className="ml-1 hidden sm:inline">Play</span>
                             </Button>
                           </div>
                         ))}

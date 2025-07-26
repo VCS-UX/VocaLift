@@ -8,7 +8,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Users, Heart, MessageSquare, Upload, Video, Image, Lock, Crown, Star, ArrowLeft, Send, Edit, MoreVertical } from "lucide-react";
+import { Users, Heart, MessageSquare, Upload, Video, Image, Lock, Crown, Star, ArrowLeft } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -21,44 +21,6 @@ const TIERS = {
   pioneer: { name: "Pioneer", price: 399, color: "bg-[#FFA266]", badge: "✨" }
 };
 
-// Comments section component
-function CommentsSection({ postId }: { postId: number }) {
-  const { data: comments = [] } = useQuery({
-    queryKey: [`/api/posts/${postId}/comments`],
-  });
-
-  if (comments.length === 0) {
-    return <p className="text-[#718F94] text-sm mt-2">No comments yet. Be the first to comment!</p>;
-  }
-
-  return (
-    <div className="space-y-2 mt-3">
-      {comments.map((comment: any) => (
-        <div key={comment.id} className="bg-[#3A3A3A]/30 rounded-lg p-3">
-          <div className="flex items-start gap-2">
-            <Avatar className="w-8 h-8">
-              <AvatarFallback className="bg-[#718F94] text-[#3A3A3A] text-xs">
-                U{comment.userId}
-              </AvatarFallback>
-            </Avatar>
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-medium text-[#F3F6F6]">
-                  User {comment.userId}
-                </span>
-                <span className="text-xs text-[#718F94]">
-                  {format(new Date(comment.createdAt), "MMM d, h:mm a")}
-                </span>
-              </div>
-              <p className="text-sm text-[#F3F6F6] mt-1">{comment.content}</p>
-            </div>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-}
-
 export default function GroupDetail() {
   const { id } = useParams();
   const groupId = parseInt(id as string);
@@ -66,11 +28,6 @@ export default function GroupDetail() {
   const [selectedMedia, setSelectedMedia] = useState<File | null>(null);
   const [mediaPreview, setMediaPreview] = useState<string | null>(null);
   const [upgradeDialog, setUpgradeDialog] = useState(false);
-  const [commentingOnPost, setCommentingOnPost] = useState<number | null>(null);
-  const [newCommentContent, setNewCommentContent] = useState("");
-  const [showCommentsFor, setShowCommentsFor] = useState<number | null>(null);
-  const [editingPost, setEditingPost] = useState<number | null>(null);
-  const [editPostContent, setEditPostContent] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const userId = 1; // TODO: Get from auth context
@@ -87,9 +44,9 @@ export default function GroupDetail() {
 
   // Fetch group posts
   const { data: posts = [] } = useQuery({
-    queryKey: ["/api/posts", groupId, userId],
+    queryKey: ["/api/posts", groupId],
     queryFn: async () => {
-      const res = await apiRequest("GET", `/api/posts?groupId=${groupId}&userId=${userId}`);
+      const res = await apiRequest("GET", `/api/posts?groupId=${groupId}`);
       return res.json();
     },
   });
@@ -121,14 +78,9 @@ export default function GroupDetail() {
   // Create post mutation
   const createPostMutation = useMutation({
     mutationFn: async () => {
-      // For now, send as JSON since file upload is not implemented on backend
-      const postData = {
-        userId: userId,
-        groupId: groupId,
-        content: newPostContent,
-        mediaUrl: null,
-        mediaType: null
-      };
+      const formData = new FormData();
+      formData.append("content", newPostContent);
+      formData.append("groupId", groupId.toString());
       
       if (selectedMedia) {
         // Check if it's Pioneer-only content
@@ -136,14 +88,16 @@ export default function GroupDetail() {
           setUpgradeDialog(true);
           throw new Error("Video uploads require Pioneer tier");
         }
-        // TODO: Implement file upload
-        toast({
-          title: "File upload coming soon",
-          description: "Media uploads will be available in the next update.",
-        });
+        formData.append("media", selectedMedia);
       }
 
-      return await apiRequest("POST", "/api/posts", postData);
+      const res = await fetch("/api/posts", {
+        method: "POST",
+        body: formData,
+      });
+      
+      if (!res.ok) throw new Error("Failed to create post");
+      return res.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId] });
@@ -166,85 +120,13 @@ export default function GroupDetail() {
     },
   });
 
-  // Update post mutation
-  const updatePostMutation = useMutation({
-    mutationFn: async ({ id, content }: { id: number; content: string }) => {
-      const response = await apiRequest("PATCH", `/api/posts/${id}`, { content, userId });
-      return response.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId] });
-      setEditingPost(null);
-      setEditPostContent("");
-      toast({
-        title: "Post updated",
-        description: "Your post has been successfully updated.",
-      });
-    },
-    onError: () => {
-      toast({
-        title: "Failed to update post",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
-    },
-  });
-
   // Like post mutation
   const likePostMutation = useMutation({
     mutationFn: async (postId: number) => {
-      await apiRequest("POST", `/api/posts/${postId}/like`, { userId });
+      await apiRequest("POST", `/api/posts/${postId}/like`);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId, userId] });
-    },
-  });
-
-  // Unlike post mutation
-  const unlikePostMutation = useMutation({
-    mutationFn: async (postId: number) => {
-      await apiRequest("POST", `/api/posts/${postId}/unlike`, { userId });
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId, userId] });
-    },
-  });
-
-  // Fetch comments for a specific post
-  const { data: comments = [] } = useQuery({
-    queryKey: [`/api/posts/${showCommentsFor}/comments`],
-    enabled: !!showCommentsFor,
-    queryFn: async () => {
-      const res = await apiRequest("GET", `/api/posts/${showCommentsFor}/comments`);
-      return res.json();
-    },
-  });
-
-  // Create comment mutation
-  const createCommentMutation = useMutation({
-    mutationFn: async ({ postId, content }: { postId: number; content: string }) => {
-      return await apiRequest("POST", "/api/comments", {
-        postId,
-        userId,
-        content,
-      });
-    },
-    onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: [`/api/posts/${variables.postId}/comments`] });
       queryClient.invalidateQueries({ queryKey: ["/api/posts", groupId] });
-      setNewCommentContent("");
-      setCommentingOnPost(null);
-      toast({
-        title: "Comment posted!",
-        description: "Your comment has been added.",
-      });
-    },
-    onError: (error: any) => {
-      toast({
-        title: "Error posting comment",
-        description: error.message,
-        variant: "destructive",
-      });
     },
   });
 
@@ -458,57 +340,11 @@ export default function GroupDetail() {
                             </Badge>
                           )}
                         </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm text-[#718F94]">
-                            {format(new Date(post.createdAt), "MMM d, h:mm a")}
-                          </span>
-                          {post.userId === userId && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                setEditingPost(post.id);
-                                setEditPostContent(post.content);
-                              }}
-                              className="text-[#718F94] hover:text-[#8BF9F5] h-8 w-8 p-0"
-                            >
-                              <Edit className="w-4 h-4" />
-                            </Button>
-                          )}
-                        </div>
+                        <span className="text-sm text-[#718F94]">
+                          {format(new Date(post.createdAt), "MMM d, h:mm a")}
+                        </span>
                       </div>
-                      {editingPost === post.id ? (
-                        <div className="space-y-2">
-                          <Textarea
-                            value={editPostContent}
-                            onChange={(e) => setEditPostContent(e.target.value)}
-                            className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] placeholder:text-[#718F94]/50"
-                          />
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => updatePostMutation.mutate({ id: post.id, content: editPostContent })}
-                              disabled={!editPostContent || updatePostMutation.isPending}
-                              className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
-                            >
-                              Save
-                            </Button>
-                            <Button
-                              size="sm"
-                              variant="outline"
-                              onClick={() => {
-                                setEditingPost(null);
-                                setEditPostContent("");
-                              }}
-                              className="border-[#718F94]/20 text-[#718F94] hover:bg-[#718F94]/10"
-                            >
-                              Cancel
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-[#F3F6F6]">{post.content}</p>
-                      )}
+                      <p className="text-[#F3F6F6]">{post.content}</p>
                       
                       {post.mediaUrl && (
                         <div className="mt-3">
@@ -524,65 +360,17 @@ export default function GroupDetail() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => {
-                            if (post.isLikedByUser) {
-                              unlikePostMutation.mutate(post.id);
-                            } else {
-                              likePostMutation.mutate(post.id);
-                            }
-                          }}
-                          className={`${post.isLikedByUser ? 'text-[#EF476F]' : 'text-[#718F94]'} hover:text-[#EF476F]`}
-                        >
-                          <Heart className={`w-4 h-4 mr-1 ${post.isLikedByUser ? 'fill-current' : ''}`} />
-                          {post.likesCount || 0}
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          onClick={() => {
-                            if (showCommentsFor === post.id) {
-                              setShowCommentsFor(null);
-                            } else {
-                              setShowCommentsFor(post.id);
-                              setCommentingOnPost(post.id);
-                            }
-                          }}
+                          onClick={() => likePostMutation.mutate(post.id)}
                           className="text-[#718F94] hover:text-[#8BF9F5]"
                         >
+                          <Heart className="w-4 h-4 mr-1" />
+                          {post.likesCount || 0}
+                        </Button>
+                        <Button variant="ghost" size="sm" className="text-[#718F94] hover:text-[#8BF9F5]">
                           <MessageSquare className="w-4 h-4 mr-1" />
                           {post.commentsCount || 0}
                         </Button>
                       </div>
-                      
-                      {/* Comments Section */}
-                      {showCommentsFor === post.id && (
-                        <CommentsSection postId={post.id} />
-                      )}
-                      
-                      {/* Comment Input */}
-                      {commentingOnPost === post.id && (
-                        <div className="flex gap-2 mt-2">
-                          <Input
-                            placeholder="Add a comment..."
-                            value={newCommentContent}
-                            onChange={(e) => setNewCommentContent(e.target.value)}
-                            onKeyPress={(e) => {
-                              if (e.key === 'Enter' && newCommentContent.trim()) {
-                                createCommentMutation.mutate({ postId: post.id, content: newCommentContent });
-                              }
-                            }}
-                            className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] placeholder:text-[#718F94]/50"
-                          />
-                          <Button
-                            size="sm"
-                            onClick={() => createCommentMutation.mutate({ postId: post.id, content: newCommentContent })}
-                            disabled={!newCommentContent.trim() || createCommentMutation.isPending}
-                            className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
-                          >
-                            <Send className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      )}
                     </div>
                   </div>
                 </CardContent>
