@@ -322,34 +322,6 @@
     grid-template-columns: 1fr;
     gap: 16px;
   }
-
-  /* Custom scrollbar for mobile tabs */
-  .scrollbar-thin::-webkit-scrollbar {
-    height: 4px;
-  }
-
-  .scrollbar-thumb-\[#718F94\]::-webkit-scrollbar-thumb {
-    background-color: #718F94;
-    border-radius: 2px;
-  }
-
-  .scrollbar-track-transparent::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  /* Mobile-optimized tabs */
-  @media (max-width: 640px) {
-    .tabs-list-mobile {
-      -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
-    }
-    
-    /* Add padding for better touch targets on mobile */
-    [role="tab"] {
-      min-width: 60px;
-      padding: 0.5rem 0.75rem;
-    }
-  }
   
   @media (min-width: 768px) {
     .mobile-grid {

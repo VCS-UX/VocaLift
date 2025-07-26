@@ -352,10 +352,10 @@ export default function GroupDetail() {
 
         {/* Content tabs */}
         <Tabs defaultValue="posts" className="space-y-4">
-          <TabsList className="w-full h-auto p-1 bg-[#3A3A3A]/50 border border-[#718F94]/20 flex flex-nowrap overflow-x-auto scrollbar-thin scrollbar-thumb-[#718F94] scrollbar-track-transparent">
-            <TabsTrigger value="posts" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] px-3 py-2 text-sm">Posts</TabsTrigger>
-            <TabsTrigger value="media" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] px-3 py-2 text-sm">Media</TabsTrigger>
-            <TabsTrigger value="members" className="flex-shrink-0 data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5] px-3 py-2 text-sm">Members</TabsTrigger>
+          <TabsList className="bg-[#3A3A3A]/50 border border-[#718F94]/20">
+            <TabsTrigger value="posts">Posts</TabsTrigger>
+            <TabsTrigger value="media">Media</TabsTrigger>
+            <TabsTrigger value="members">Members</TabsTrigger>
           </TabsList>
 
           <TabsContent value="posts" className="space-y-4">
