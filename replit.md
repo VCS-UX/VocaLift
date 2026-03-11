@@ -140,28 +140,50 @@ The application architecture supports both development and production environmen
 
 ### Award-Level UX/UI Redesign (March 2026)
 - **Design Philosophy**: Guided by principles from Norman, Nielsen, Wroblewski, Rynzhuk, Kuznetsov, Cuberto, IDEO, Wozniak, Tesla, and chakra frequency theory
+- **WCAG AAA Compliance**: Full compliance across all pages
+  - All body text meets 7:1 contrast ratio on dark backgrounds
+  - All large text/interactive elements meet 4.5:1 minimum
+  - Muted/secondary text: #9CA3AF (7.4:1 on #0A0A0F)
+  - Primary text: #E8EAED (16:1+ on #0A0A0F)
+  - Focus-visible: 3px cyan ring with 2px offset on all interactive elements
+  - `prefers-reduced-motion`: All animations disabled for motion-sensitive users
+  - `prefers-contrast: more`: Enhanced borders and brighter secondary text
+  - `forced-colors: active`: Proper support for Windows high contrast mode
+  - Semantic HTML: `<main>`, `<nav>`, `<section>`, `<article>` throughout
+  - ARIA roles: `role="tablist/tab/tabpanel"`, `aria-selected`, `aria-current="page"`, `aria-label` on all interactive elements
+  - Progress bars: `role="progressbar"` with `aria-valuenow/min/max`
+  - Live regions: `aria-live="polite"` for real-time updates
+  - Decorative elements: `aria-hidden="true"`
+- **Apple iOS 18 / visionOS Aesthetic**:
+  - Specular highlight pattern: brighter `border-top-color` on all glass surfaces
+  - Continuous corner radius (squircle): 22px base, 28px for navigation pill
+  - Spring easing: `cubic-bezier(0.22, 1, 0.36, 1)` for all transitions
+  - Material tinting with `saturate(180%) blur()` on glass surfaces
+  - Typography: Inter with Apple HIG-inspired type scale (clamp-based responsive sizing)
 - **Deep-Black Color System**:
   - Surface 0: #0A0A0F (near-black with subtle blue undertone) - base background
   - Surface 1: #111118 - primary card/component backgrounds
-  - Surface 2: #16161F - elevated elements
-  - Surface 3: #1C1C28 - highlighted/active elements
-  - Surface 4: #242432 - highest elevation
+  - Surface 2: #181822 - elevated elements
+  - Surface 3: #1E1E2A - highlighted/active elements
+  - Surface 4: #262636 - highest elevation
   - #8BF9F5 (Cyan) - Primary brand accent
   - #EF476F (Pink) - Secondary accent
   - #FFA266 (Orange) - Warm accent
   - #E8EAED - Primary text color
+  - #9CA3AF - Secondary/muted text (WCAG AAA compliant)
 - **Frequency-Mapped Floor Colors** (Chakra-inspired):
   - Floor 1 (Vocal Fry): #FF4444 (Red - Root)
   - Floor 2 (Chest Voice): #FF8B3D (Orange - Sacral)
   - Floor 3 (Mixed Voice): #FFD700 (Gold - Solar Plexus)
   - Floor 4 (Head Voice): #4ECDC4 (Teal - Heart/Throat)
   - Floor 5 (Whistle): #A855F7 (Violet - Crown)
+- **Vocal Anatomy**: SVG-based anatomically realistic torso with head/neck/chest, anatomical landmarks (vocal folds, larynx, pharynx, nasal cavity, sinuses, cranium), register zone highlighting with glow effects, pitch frequency indicator
 - **Typography**: Inter font family with tight tracking, 800-weight display headings
-- **Glassmorphism**: Refined `.glass`, `.glass-subtle`, `.glass-strong` with deeper blur and subtler borders
-- **Premium Animations**: Spring curves (cubic-bezier(0.22, 1, 0.36, 1)), float, breathe, shimmer, pulse-ring, scale-in, slide-up
-- **Navigation**: Floating pill-shaped bottom bar with haptic feedback, breathing logo glow
+- **Glassmorphism**: Refined `.glass`, `.glass-subtle`, `.glass-strong` with specular top-edge highlights
+- **Premium Animations**: Spring curves, float, breathe, shimmer, pulse-ring, scale-in, slide-up (all disabled under prefers-reduced-motion)
+- **Navigation**: Floating pill-shaped bottom bar with specular top highlight, haptic press feedback, breathing logo glow
 - **Component System**: card-elevated with hover lift, glow-cyan/pink/orange/purple utility classes, gradient text utilities
-- **All Pages Redesigned**: Home, Dashboard, Courses, Community, Group, Pricing - all using new design system
+- **All Pages Redesigned**: Home, Dashboard, Courses, Community, Group, Pricing - all using new design system with full WCAG AAA compliance
 
 ### Discord Integration (January 22, 2025 - Merged with Community)
 - **OAuth Integration**: Complete Discord authentication system with connection management

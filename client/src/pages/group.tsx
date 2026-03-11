@@ -159,7 +159,7 @@ export default function GroupDetail() {
       <div className="min-h-screen surface-0 flex items-center justify-center px-4">
         <div className="text-center space-y-4">
           <div className="w-16 h-16 rounded-full surface-2 flex items-center justify-center mx-auto mb-6">
-            <Users className="w-8 h-8 text-[var(--brand-muted)]" />
+            <Users className="w-8 h-8 text-[var(--brand-text-secondary)]" />
           </div>
           <h1 className="title-lg text-[var(--brand-text)]">Group not found</h1>
           <p className="body-md text-[var(--brand-text-secondary)]">This group may have been removed or doesn't exist.</p>
@@ -199,7 +199,7 @@ export default function GroupDetail() {
 
         <div className="relative mobile-container pt-6 pb-8">
           <Link href="/community">
-            <button className="flex items-center gap-2 text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] transition-colors duration-300 mb-8 group">
+            <button aria-label="Back to Community" className="flex items-center gap-2 text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] transition-colors duration-300 mb-8 group">
               <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300" />
               <span className="body-md">Community</span>
             </button>
@@ -235,7 +235,7 @@ export default function GroupDetail() {
                     </div>
                     <span className="font-medium">{group.memberCount || 0} members</span>
                   </span>
-                  <span className="text-sm text-[var(--brand-muted)]">
+                  <span className="text-sm text-[var(--brand-text-secondary)]">
                     Created {format(new Date(group.createdAt), "MMM d, yyyy")}
                   </span>
                 </div>
@@ -252,6 +252,7 @@ export default function GroupDetail() {
                   }}
                   disabled={joinGroupMutation.isPending}
                   className="btn-primary px-6 py-2.5 text-sm shrink-0"
+                  aria-label={`Join ${group.name} group`}
                 >
                   Join Group
                 </Button>
@@ -262,10 +263,13 @@ export default function GroupDetail() {
       </div>
 
       <div className="mobile-container -mt-2">
-        <div className="glass-subtle p-1 flex gap-1 mb-6">
+        <nav aria-label="Group content tabs" role="tablist" className="glass-subtle p-1 flex gap-1 mb-6">
           {tabs.map((tab) => (
             <button
               key={tab.id}
+              role="tab"
+              aria-selected={activeTab === tab.id}
+              aria-controls={`tabpanel-${tab.id}`}
               onClick={() => setActiveTab(tab.id)}
               className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all duration-300 ${
                 activeTab === tab.id
@@ -275,16 +279,16 @@ export default function GroupDetail() {
             >
               {tab.label}
               {tab.count > 0 && (
-                <span className={`ml-1.5 text-xs ${activeTab === tab.id ? "text-[var(--brand-cyan)]" : "text-[var(--brand-muted)]"}`}>
+                <span className={`ml-1.5 text-xs ${activeTab === tab.id ? "text-[var(--brand-cyan)]" : "text-[var(--brand-text-secondary)]"}`}>
                   {tab.count}
                 </span>
               )}
             </button>
           ))}
-        </div>
+        </nav>
 
         {activeTab === "posts" && (
-          <div className="space-y-4 animate-slide-up">
+          <div id="tabpanel-posts" role="tabpanel" aria-label="Posts" className="space-y-4 animate-slide-up">
             {isMember && (
               <div className="glass rounded-2xl p-5 space-y-4">
                 <div className="flex items-start gap-3">
@@ -308,6 +312,7 @@ export default function GroupDetail() {
                       <video src={mediaPreview} className="w-full max-h-64 rounded-xl" controls />
                     )}
                     <button
+                      aria-label="Remove selected media"
                       className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center hover:bg-black/80 transition-colors"
                       onClick={() => {
                         setSelectedMedia(null);
@@ -328,12 +333,14 @@ export default function GroupDetail() {
                         accept="image/*,video/*"
                         onChange={handleMediaSelect}
                         className="hidden"
+                        aria-label="Upload media file"
                       />
                       <Tooltip>
                         <TooltipTrigger asChild>
                           <button
                             onClick={() => fileInputRef.current?.click()}
-                            className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--brand-muted)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/10 transition-all duration-200"
+                            aria-label="Upload image"
+                            className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/10 transition-all duration-200"
                           >
                             <Image className="w-[18px] h-[18px]" />
                           </button>
@@ -352,7 +359,8 @@ export default function GroupDetail() {
                                 fileInputRef.current?.click();
                               }
                             }}
-                            className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--brand-muted)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/10 transition-all duration-200 relative"
+                            aria-label={userTier !== "pioneer" ? "Upload video (Pioneer tier required)" : "Upload video"}
+                            className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/10 transition-all duration-200 relative"
                           >
                             <Video className="w-[18px] h-[18px]" />
                             {userTier !== "pioneer" && (
@@ -381,7 +389,7 @@ export default function GroupDetail() {
             {posts.length === 0 && (
               <div className="text-center py-16">
                 <div className="w-14 h-14 rounded-2xl surface-2 flex items-center justify-center mx-auto mb-4">
-                  <MessageSquare className="w-7 h-7 text-[var(--brand-muted)]" />
+                  <MessageSquare className="w-7 h-7 text-[var(--brand-text-secondary)]" />
                 </div>
                 <p className="body-md text-[var(--brand-text-secondary)]">No posts yet. Be the first to share!</p>
               </div>
@@ -408,7 +416,7 @@ export default function GroupDetail() {
                           </Badge>
                         )}
                       </div>
-                      <span className="text-xs text-[var(--brand-muted)]">
+                      <span className="text-xs text-[var(--brand-text-secondary)]">
                         {format(new Date(post.createdAt), "MMM d, h:mm a")}
                       </span>
                     </div>
@@ -427,12 +435,13 @@ export default function GroupDetail() {
                     <div className="flex items-center gap-1 pt-2">
                       <button
                         onClick={() => likePostMutation.mutate(post.id)}
+                        aria-label={`Like post, ${post.likesCount || 0} likes`}
                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-[var(--brand-text-secondary)] hover:text-[var(--brand-pink)] hover:bg-[var(--brand-pink)]/10 transition-all duration-200 active:scale-95"
                       >
                         <Heart className="w-4 h-4" />
                         <span>{post.likesCount || 0}</span>
                       </button>
-                      <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/10 transition-all duration-200 active:scale-95">
+                      <button aria-label={`Comments, ${post.commentsCount || 0} comments`} className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/10 transition-all duration-200 active:scale-95">
                         <MessageSquare className="w-4 h-4" />
                         <span>{post.commentsCount || 0}</span>
                       </button>
@@ -445,11 +454,11 @@ export default function GroupDetail() {
         )}
 
         {activeTab === "media" && (
-          <div className="animate-slide-up">
+          <div id="tabpanel-media" role="tabpanel" aria-label="Media" className="animate-slide-up">
             {mediaPosts.length === 0 ? (
               <div className="text-center py-16">
                 <div className="w-14 h-14 rounded-2xl surface-2 flex items-center justify-center mx-auto mb-4">
-                  <Image className="w-7 h-7 text-[var(--brand-muted)]" />
+                  <Image className="w-7 h-7 text-[var(--brand-text-secondary)]" />
                 </div>
                 <p className="body-md text-[var(--brand-text-secondary)]">No media shared yet.</p>
               </div>
@@ -496,10 +505,10 @@ export default function GroupDetail() {
         )}
 
         {activeTab === "members" && (
-          <div className="animate-slide-up">
+          <div id="tabpanel-members" role="tabpanel" aria-label="Members" className="animate-slide-up">
             <div className="glass rounded-2xl p-8 text-center">
               <div className="w-14 h-14 rounded-2xl surface-2 flex items-center justify-center mx-auto mb-4">
-                <Users className="w-7 h-7 text-[var(--brand-muted)]" />
+                <Users className="w-7 h-7 text-[var(--brand-text-secondary)]" />
               </div>
               <p className="body-md text-[var(--brand-text-secondary)]">Member list coming soon...</p>
             </div>
@@ -533,7 +542,7 @@ export default function GroupDetail() {
                     <span className="text-gradient-warm text-lg font-bold">Pioneer</span>
                     <div className="text-right">
                       <span className="text-2xl font-bold text-[var(--brand-text)]">$399</span>
-                      <span className="text-sm text-[var(--brand-muted)]">/mo</span>
+                      <span className="text-sm text-[var(--brand-text-secondary)]">/mo</span>
                     </div>
                   </div>
                   <div className="space-y-3">

@@ -295,13 +295,17 @@ export default function Community() {
           </div>
         </div>
 
-        <div className="my-6 glass rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+        <div className="my-6 glass rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar" role="tablist" aria-label="Community sections">
           {tabs.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`tabpanel-${tab.id}`}
+                id={`tab-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className={`relative flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-300 ${
                   isActive
@@ -332,7 +336,7 @@ export default function Community() {
         </div>
 
         {activeTab === "groups" && (
-          <div className="space-y-5 animate-scale-in">
+          <div role="tabpanel" id="tabpanel-groups" aria-labelledby="tab-groups" className="space-y-5 animate-scale-in">
             <div className="flex justify-between items-center">
               <h2 className="title-md text-[var(--brand-text)]">Vocal Groups</h2>
               <button
@@ -422,7 +426,7 @@ export default function Community() {
         )}
 
         {activeTab === "feed" && (
-          <div className="space-y-5 animate-scale-in">
+          <div role="tabpanel" id="tabpanel-feed" aria-labelledby="tab-feed" className="space-y-5 animate-scale-in">
             {selectedGroupId && (
               <div className="glass rounded-2xl p-5">
                 <div className="flex items-start gap-3">
@@ -440,10 +444,10 @@ export default function Community() {
                     />
                     <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/5">
                       <div className="flex items-center gap-2">
-                        <button className="p-2 rounded-lg hover:bg-white/5 transition-colors text-[var(--brand-text-secondary)]">
+                        <button aria-label="Attach image" className="p-2 rounded-lg hover:bg-white/5 transition-colors text-[var(--brand-text-secondary)]">
                           <Image className="w-4 h-4" />
                         </button>
-                        <button className="p-2 rounded-lg hover:bg-white/5 transition-colors text-[var(--brand-text-secondary)]">
+                        <button aria-label="Add emoji" className="p-2 rounded-lg hover:bg-white/5 transition-colors text-[var(--brand-text-secondary)]">
                           <Smile className="w-4 h-4" />
                         </button>
                       </div>
@@ -483,16 +487,16 @@ export default function Community() {
                   <p className="body-md text-[var(--brand-text)] mb-4">{post.content}</p>
 
                   <div className="flex items-center gap-1 pt-3 border-t border-white/5">
-                    <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-text-secondary)] hover:text-[var(--brand-pink)] hover:bg-[var(--brand-pink)]/5 transition-all">
+                    <button aria-label={`Like post, ${post.likesCount} likes`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-text-secondary)] hover:text-[var(--brand-pink)] hover:bg-[var(--brand-pink)]/5 transition-all">
                       <Heart className="w-4 h-4" />
                       {post.likesCount}
                     </button>
-                    <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/5 transition-all">
+                    <button aria-label={`Comment on post, ${post.commentsCount} comments`} className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/5 transition-all">
                       <MessageSquare className="w-4 h-4" />
                       {post.commentsCount}
                     </button>
                     <div className="flex-1" />
-                    <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-text-secondary)] hover:text-[var(--brand-orange)] hover:bg-[var(--brand-orange)]/5 transition-all">
+                    <button aria-label="Share post" className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-text-secondary)] hover:text-[var(--brand-orange)] hover:bg-[var(--brand-orange)]/5 transition-all">
                       <Share2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -503,7 +507,7 @@ export default function Community() {
         )}
 
         {activeTab === "challenges" && (
-          <div className="space-y-5 animate-scale-in">
+          <div role="tabpanel" id="tabpanel-challenges" aria-labelledby="tab-challenges" className="space-y-5 animate-scale-in">
             <h2 className="title-md text-[var(--brand-text)]">Active Challenges</h2>
             <div className="mobile-grid">
               {(challenges as any[]).map((challenge: any) => {
@@ -573,7 +577,7 @@ export default function Community() {
         )}
 
         {activeTab === "achievements" && (
-          <div className="space-y-5 animate-scale-in">
+          <div role="tabpanel" id="tabpanel-achievements" aria-labelledby="tab-achievements" className="space-y-5 animate-scale-in">
             <h2 className="title-md text-[var(--brand-text)]">Your Badges</h2>
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               {(allBadges as any[]).map((badge: any) => {
@@ -652,7 +656,7 @@ export default function Community() {
         )}
 
         {activeTab === "discord" && (
-          <div className="space-y-5 animate-scale-in">
+          <div role="tabpanel" id="tabpanel-discord" aria-labelledby="tab-discord" className="space-y-5 animate-scale-in">
             <div className="glass-strong rounded-2xl overflow-hidden">
               <div className="p-6">
                 <div className="flex items-center justify-between mb-6">

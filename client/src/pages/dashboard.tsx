@@ -133,13 +133,17 @@ export default function Dashboard() {
         </div>
 
         <div className="animate-slide-up" style={{ animationDelay: '0.15s' }}>
-          <div className="glass-subtle p-1 flex gap-1">
+          <div className="glass-subtle p-1 flex gap-1" role="tablist" aria-label="Dashboard sections">
             {TAB_ITEMS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.key;
               return (
                 <button
                   key={tab.key}
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-controls={`tabpanel-${tab.key}`}
+                  id={`tab-${tab.key}`}
                   onClick={() => setActiveTab(tab.key)}
                   className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-300"
                   style={{
@@ -158,14 +162,14 @@ export default function Dashboard() {
 
         <div className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
           {activeTab === "progress" && (
-            <div className="space-y-6">
+            <div role="tabpanel" id="tabpanel-progress" aria-labelledby="tab-progress" className="space-y-6">
               <div className="glass rounded-2xl p-6">
                 <div className="flex items-center gap-3 mb-6">
                   <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(139, 249, 245, 0.1)' }}>
                     <Target className="w-5 h-5" style={{ color: 'var(--brand-cyan)' }} />
                   </div>
                   <div>
-                    <h3 className="title-md" style={{ color: 'var(--brand-text)' }}>Elevator Progress</h3>
+                    <h2 className="title-md" style={{ color: 'var(--brand-text)' }}>Elevator Progress</h2>
                     <p className="caption">Your journey through the vocal registers</p>
                   </div>
                 </div>
@@ -216,9 +220,9 @@ export default function Dashboard() {
                           >
                             <div className="flex items-center justify-between">
                               <div>
-                                <h4 className="font-semibold text-sm" style={{ color: isUnlocked ? 'var(--brand-text)' : 'var(--brand-muted)' }}>
+                                <h3 className="font-semibold text-sm" style={{ color: isUnlocked ? 'var(--brand-text)' : 'var(--brand-muted)' }}>
                                   Floor {floor}: {FLOOR_NAMES[floor - 1]}
-                                </h4>
+                                </h3>
                                 {isUnlocked && floorData && (
                                   <p className="text-xs mt-0.5" style={{ color: 'var(--brand-text-secondary)' }}>
                                     {floorData.exercisesCompleted}/{floorData.totalExercises} exercises
@@ -259,7 +263,7 @@ export default function Dashboard() {
                   <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255, 162, 102, 0.1)' }}>
                     <Activity className="w-5 h-5" style={{ color: 'var(--brand-orange)' }} />
                   </div>
-                  <h3 className="title-md" style={{ color: 'var(--brand-text)' }}>Recent Sessions</h3>
+                  <h2 className="title-md" style={{ color: 'var(--brand-text)' }}>Recent Sessions</h2>
                 </div>
                 <ScrollArea className="h-[320px]">
                   <div className="space-y-2">
@@ -320,10 +324,10 @@ export default function Dashboard() {
           )}
 
           {activeTab === "analytics" && (
-            <div className="space-y-6">
+            <div role="tabpanel" id="tabpanel-analytics" aria-labelledby="tab-analytics" className="space-y-6">
               <div className="grid lg:grid-cols-2 gap-4 lg:gap-6">
                 <div className="glass rounded-2xl p-6">
-                  <h3 className="title-md mb-4" style={{ color: 'var(--brand-text)' }}>Vocal Range Evolution</h3>
+                  <h2 className="title-md mb-4" style={{ color: 'var(--brand-text)' }}>Vocal Range Evolution</h2>
                   <RangeChart data={rangeData} />
                   <div className="mt-5 grid grid-cols-3 gap-3">
                     {[
@@ -340,7 +344,7 @@ export default function Dashboard() {
                 </div>
 
                 <div className="glass rounded-2xl p-6">
-                  <h3 className="title-md mb-4" style={{ color: 'var(--brand-text)' }}>Pitch Stability Heatmap</h3>
+                  <h2 className="title-md mb-4" style={{ color: 'var(--brand-text)' }}>Pitch Stability Heatmap</h2>
                   <StabilityHeatmap />
                   <div className="mt-4 flex items-center justify-between">
                     <span className="caption">Last 30 days</span>
@@ -373,7 +377,7 @@ export default function Dashboard() {
           )}
 
           {activeTab === "achievements" && (
-            <div className="space-y-6">
+            <div role="tabpanel" id="tabpanel-achievements" aria-labelledby="tab-achievements" className="space-y-6">
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
                 {achievements.map((achievement) => {
                   const isUnlocked = !!achievement.createdAt;
@@ -405,7 +409,7 @@ export default function Dashboard() {
                         >
                           <Award className="w-7 h-7" style={{ color: isUnlocked ? 'var(--brand-orange)' : 'var(--brand-muted)' }} />
                         </div>
-                        <h4 className="font-semibold text-sm mb-1" style={{ color: 'var(--brand-text)' }}>{achievement.title}</h4>
+                        <h3 className="font-semibold text-sm mb-1" style={{ color: 'var(--brand-text)' }}>{achievement.title}</h3>
                         <p className="text-xs mb-2" style={{ color: 'var(--brand-text-secondary)' }}>{achievement.description}</p>
                         {achievement.createdAt && (
                           <p className="text-xs font-medium" style={{ color: 'var(--brand-cyan)' }}>
@@ -419,7 +423,7 @@ export default function Dashboard() {
               </div>
 
               <div className="glass rounded-2xl p-6">
-                <h3 className="title-md mb-5" style={{ color: 'var(--brand-text)' }}>Achievement Progress</h3>
+                <h2 className="title-md mb-5" style={{ color: 'var(--brand-text)' }}>Achievement Progress</h2>
                 <div className="mb-6">
                   <div className="flex justify-between mb-2">
                     <span className="caption">Total Achievements</span>

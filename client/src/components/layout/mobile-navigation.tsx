@@ -100,20 +100,21 @@ export default function MobileNavigation() {
             <div className="flex items-center space-x-2">
               <Link
                 href="/admin"
-                className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300"
+                aria-label="Settings"
+                className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 focus-visible:outline-3 focus-visible:outline-[#8BF9F5] focus-visible:outline-offset-2"
                 style={{
                   background: "rgba(255, 255, 255, 0.04)",
                   border: "1px solid rgba(255, 255, 255, 0.06)",
                 }}
               >
-                <Settings className="w-4 h-4 text-[rgba(232,234,237,0.5)]" />
+                <Settings className="w-4 h-4 text-[#9CA3AF]" />
               </Link>
             </div>
           </div>
         </div>
       </header>
 
-      <nav className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
+      <nav aria-label="Main navigation" className="fixed bottom-0 left-0 right-0 z-50 pointer-events-none">
         <div className="mobile-container pb-6 pt-2">
           <div
             className="pointer-events-auto relative overflow-hidden"
@@ -122,11 +123,12 @@ export default function MobileNavigation() {
               backdropFilter: "saturate(180%) blur(40px)",
               WebkitBackdropFilter: "saturate(180%) blur(40px)",
               border: "1px solid rgba(255, 255, 255, 0.08)",
+              borderTopColor: "rgba(255, 255, 255, 0.18)",
               borderRadius: "28px",
-              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.05) inset",
+              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.05) inset, inset 0 1px 0 0 rgba(255, 255, 255, 0.1)",
             }}
           >
-            <div className="flex justify-around items-center px-2 py-2">
+            <div className="flex justify-around items-center px-2 py-2" role="list">
               {navigationItems.map((item) => {
                 const active = isActive(item);
                 const isPressed = pressed === item.id;
@@ -134,7 +136,10 @@ export default function MobileNavigation() {
                   <Link
                     key={item.id}
                     href={item.path}
-                    className="relative flex flex-col items-center justify-center py-2 px-4 rounded-[20px] flex-1 select-none"
+                    role="listitem"
+                    aria-label={item.label}
+                    aria-current={active ? "page" : undefined}
+                    className="relative flex flex-col items-center justify-center py-2 px-4 rounded-[20px] flex-1 select-none focus-visible:outline-3 focus-visible:outline-[#8BF9F5] focus-visible:outline-offset-2"
                     style={{
                       transition: "all 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
                       transform: isPressed ? "scale(0.9)" : "scale(1)",
@@ -157,7 +162,7 @@ export default function MobileNavigation() {
                     <div
                       className="relative z-10 mb-1"
                       style={{
-                        color: active ? "#8BF9F5" : "rgba(232, 234, 237, 0.35)",
+                        color: active ? "#8BF9F5" : "#9CA3AF",
                         transition: "all 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
                         filter: active ? "drop-shadow(0 0 8px rgba(139, 249, 245, 0.4))" : "none",
                         transform: active ? "translateY(-1px)" : "translateY(0)",
@@ -169,7 +174,7 @@ export default function MobileNavigation() {
                     <span
                       className="text-[11px] relative z-10"
                       style={{
-                        color: active ? "#8BF9F5" : "rgba(232, 234, 237, 0.35)",
+                        color: active ? "#8BF9F5" : "#9CA3AF",
                         fontWeight: active ? 600 : 500,
                         transition: "all 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
                         letterSpacing: active ? "0.01em" : "0",

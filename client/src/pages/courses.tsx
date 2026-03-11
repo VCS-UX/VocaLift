@@ -30,7 +30,7 @@ export default function Courses() {
       case 'advanced':
         return { bg: 'rgba(168, 85, 247, 0.15)', text: '#A855F7', glow: 'rgba(168, 85, 247, 0.3)', label: 'Advanced' };
       default:
-        return { bg: 'rgba(107, 114, 128, 0.15)', text: '#6B7280', glow: 'rgba(107, 114, 128, 0.3)', label: level };
+        return { bg: 'rgba(156, 163, 175, 0.15)', text: '#9CA3AF', glow: 'rgba(156, 163, 175, 0.3)', label: level };
     }
   };
 
@@ -57,7 +57,7 @@ export default function Courses() {
   const courseCount = courses?.length || 0;
 
   return (
-    <main className="min-h-screen pb-32">
+    <main className="min-h-screen pb-32" aria-label="Courses page">
       <div className="mobile-container py-8">
         <div className="mobile-section">
           <h1 className="title-xl text-gradient mb-2">Courses</h1>
@@ -147,7 +147,7 @@ export default function Courses() {
                 </div>
 
                 <div className="p-5">
-                  <h3 className="title-md mb-1.5">{course.title}</h3>
+                  <h2 className="title-md mb-1.5">{course.title}</h2>
                   <p className="body-md mb-4" style={{ color: 'var(--brand-text-secondary)' }}>
                     {course.description}
                   </p>
@@ -175,6 +175,8 @@ export default function Courses() {
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => toggleCourseExpansion(course.id)}
+                          aria-label={isExpanded ? `Collapse ${course.title}` : `Expand ${course.title}`}
+                          aria-expanded={isExpanded}
                           className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300"
                           style={{
                             background: 'rgba(255, 255, 255, 0.06)',
@@ -211,10 +213,10 @@ export default function Courses() {
                 {isExpanded && accessible && (
                   <div className="px-5 pb-5 animate-slide-up">
                     <div className="pt-4" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
-                      <h4 className="title-md mb-4 flex items-center gap-2">
+                      <h3 className="title-md mb-4 flex items-center gap-2">
                         <Clock className="w-4 h-4" style={{ color: 'var(--brand-cyan)' }} />
                         Course Content
-                      </h4>
+                      </h3>
 
                       <div className="relative pl-6">
                         <div className="absolute left-[11px] top-2 bottom-2 w-[2px] rounded-full" style={{

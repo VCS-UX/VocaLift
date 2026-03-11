@@ -11,8 +11,8 @@ const TIERS = [
     price: 0,
     description: "Start your vocal journey with essential tools",
     icon: Star,
-    gradient: "from-[#6B7280] to-[#4B5563]",
-    accentColor: "rgba(107, 114, 128, 0.3)",
+    gradient: "from-[#9CA3AF] to-[#6B7280]",
+    accentColor: "rgba(156, 163, 175, 0.3)",
     features: [
       "Access to all floor exercises",
       "Basic voice analysis tools",
@@ -130,7 +130,7 @@ export default function Pricing() {
       <div className="gradient-mesh fixed inset-0 pointer-events-none opacity-60" />
 
       <div className="relative z-10">
-        <div className="text-center pt-16 pb-12 px-4">
+        <header className="text-center pt-16 pb-12 px-4">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-subtle mb-6 animate-slide-up">
             <Zap className="w-3.5 h-3.5 text-[var(--brand-orange)]" />
             <span className="caption text-[var(--brand-text-secondary)]">Unlock your full potential</span>
@@ -141,10 +141,10 @@ export default function Pricing() {
           <p className="body-lg text-[var(--brand-text-secondary)] max-w-xl mx-auto px-4">
             Join thousands of singers transforming their voices with VocaLift's revolutionary training system
           </p>
-        </div>
+        </header>
 
-        <div className="max-w-5xl mx-auto px-4 mb-20">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:items-end">
+        <section aria-label="Pricing plans" className="max-w-5xl mx-auto px-4 mb-20">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:items-end" role="list">
             {TIERS.map((tier, tierIndex) => {
               const Icon = tier.icon;
               const isCurrentTier = tier.name.toLowerCase() === currentTier;
@@ -152,8 +152,10 @@ export default function Pricing() {
               const isPioneer = tier.glow;
 
               return (
-                <div
+                <article
                   key={tier.name}
+                  role="listitem"
+                  aria-label={`${tier.name} plan - $${tier.price} per month`}
                   className={`relative animate-slide-up ${isPioneer ? 'md:-mt-6' : ''}`}
                   style={{ animationDelay: `${tierIndex * 100}ms` }}
                   onMouseEnter={() => setSelectedTier(tier.name)}
@@ -192,7 +194,7 @@ export default function Pricing() {
                           <Icon className="w-7 h-7 text-white" />
                         </div>
                         <h3 className="title-md text-[var(--brand-text)] mb-1">{tier.name}</h3>
-                        <p className="caption">{tier.description}</p>
+                        <p className="caption text-[var(--brand-text-secondary)]">{tier.description}</p>
                         <div className="mt-4 flex items-baseline justify-center gap-1">
                           <span className="text-4xl font-extrabold text-[var(--brand-text)] tracking-tight">
                             ${tier.price}
@@ -201,35 +203,36 @@ export default function Pricing() {
                         </div>
                       </div>
 
-                      <div className="space-y-3 mb-6">
+                      <ul aria-label={`${tier.name} features`} className="space-y-3 mb-6 list-none">
                         {tier.features.map((feature, index) => (
-                          <div key={index} className="flex items-start gap-2.5">
+                          <li key={index} className="flex items-start gap-2.5">
                             <div className={`w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 bg-gradient-to-br ${tier.gradient}`}
                               style={{ opacity: 0.85 }}
                             >
-                              <Check className="w-3 h-3 text-white" strokeWidth={3} />
+                              <Check className="w-3 h-3 text-white" strokeWidth={3} aria-hidden="true" />
                             </div>
                             <span className="body-md text-[var(--brand-text)]">{feature}</span>
-                          </div>
+                          </li>
                         ))}
-                      </div>
+                      </ul>
 
                       {tier.limitations.length > 0 && (
-                        <div className="space-y-2.5 mb-6 pt-4 border-t border-[rgba(255,255,255,0.06)]">
+                        <ul aria-label={`${tier.name} limitations`} className="space-y-2.5 mb-6 pt-4 border-t border-[rgba(255,255,255,0.06)] list-none">
                           {tier.limitations.map((limitation, index) => (
-                            <div key={index} className="flex items-start gap-2.5">
+                            <li key={index} className="flex items-start gap-2.5">
                               <div className="w-5 h-5 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 bg-[rgba(255,255,255,0.06)]">
-                                <X className="w-3 h-3 text-[var(--brand-text-secondary)]" strokeWidth={3} />
+                                <X className="w-3 h-3 text-[var(--brand-text-secondary)]" strokeWidth={3} aria-hidden="true" />
                               </div>
                               <span className="body-md text-[var(--brand-text-secondary)]">{limitation}</span>
-                            </div>
+                            </li>
                           ))}
-                        </div>
+                        </ul>
                       )}
 
                       <Button
                         onClick={() => handleSubscribe(tier.name, tier.price)}
                         disabled={isCurrentTier}
+                        aria-label={isCurrentTier ? `Current plan: ${tier.name}` : tier.price === 0 ? "Get started free with Dreamer plan" : `Upgrade to ${tier.name} for $${tier.price} per month`}
                         className={`w-full h-12 rounded-xl font-semibold text-sm transition-all duration-300 ${
                           isCurrentTier
                             ? 'bg-[rgba(255,255,255,0.06)] text-[var(--brand-text-secondary)] cursor-not-allowed border border-[rgba(255,255,255,0.04)]'
@@ -244,17 +247,17 @@ export default function Pricing() {
                       </Button>
                     </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        <div className="max-w-5xl mx-auto px-4 mb-20">
+        <section aria-label="Pioneer exclusive features" className="max-w-5xl mx-auto px-4 mb-20">
           <div className="text-center mb-10">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-subtle mb-4">
               <Sparkles className="w-3.5 h-3.5 text-[var(--brand-orange)]" />
-              <span className="caption">Pioneer Exclusive</span>
+              <span className="caption text-[var(--brand-text-secondary)]">Pioneer Exclusive</span>
             </div>
             <h2 className="title-lg text-gradient-warm mb-3">
               What Makes Pioneer Special?
@@ -277,14 +280,14 @@ export default function Pricing() {
                     <FeatureIcon className="w-5 h-5 text-[var(--brand-orange)]" />
                   </div>
                   <h3 className="title-md text-[var(--brand-text)] mb-2 text-sm font-semibold">{feature.title}</h3>
-                  <p className="caption leading-relaxed">{feature.description}</p>
+                  <p className="caption text-[var(--brand-text-secondary)] leading-relaxed">{feature.description}</p>
                 </div>
               );
             })}
           </div>
-        </div>
+        </section>
 
-        <div className="relative overflow-hidden">
+        <section aria-label="Call to action" className="relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-br from-[#FFA266]/8 via-[#EF476F]/5 to-[#A855F7]/8" />
           <div className="absolute inset-0 gradient-mesh opacity-40" />
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-[rgba(255,162,102,0.3)] to-transparent" />
@@ -292,7 +295,7 @@ export default function Pricing() {
           <div className="relative z-10 max-w-3xl mx-auto text-center py-20 px-6">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full glass-subtle mb-6">
               <Headphones className="w-3.5 h-3.5 text-[var(--brand-cyan)]" />
-              <span className="caption">Start training today</span>
+              <span className="caption text-[var(--brand-text-secondary)]">Start training today</span>
             </div>
             <h2 className="title-xl text-[var(--brand-text)] mb-4">
               Ready to Transform<br />
@@ -304,19 +307,19 @@ export default function Pricing() {
             </p>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <Link href="/">
-                <Button className="btn-primary h-12 px-8 text-sm gap-2">
+                <Button className="btn-primary h-12 px-8 text-sm gap-2" aria-label="Start your free trial">
                   Start Free Trial
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
                 </Button>
               </Link>
               <Link href="/community">
-                <Button className="btn-secondary h-12 px-8 text-sm gap-2">
+                <Button className="btn-secondary h-12 px-8 text-sm gap-2" aria-label="Explore the VocaLift community">
                   Explore Community
                 </Button>
               </Link>
             </div>
           </div>
-        </div>
+        </section>
       </div>
     </div>
   );

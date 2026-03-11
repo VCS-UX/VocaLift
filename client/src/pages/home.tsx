@@ -210,20 +210,20 @@ export default function Home() {
   const latestAchievement = achievements?.[0];
 
   return (
-    <div className="mobile-container space-y-6 pb-8">
-      <div className="relative overflow-hidden rounded-[24px]" style={{ background: 'var(--surface-1)' }}>
-        <div className="absolute inset-0 gradient-mesh opacity-60" />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[300px] h-[300px] rounded-full opacity-20 animate-breathe" style={{ background: `radial-gradient(circle, ${floorColors[currentFloor - 1]}40 0%, transparent 70%)` }} />
+    <main className="mobile-container space-y-6 pb-8" aria-label="VocaLift Home">
+      <section className="relative overflow-hidden rounded-[24px]" style={{ background: 'var(--surface-1)' }} aria-label="User summary">
+        <div className="absolute inset-0 gradient-mesh opacity-60" aria-hidden="true" />
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[300px] h-[300px] rounded-full opacity-20 animate-breathe" style={{ background: `radial-gradient(circle, ${floorColors[currentFloor - 1]}40 0%, transparent 70%)` }} aria-hidden="true" />
 
         <div className="relative z-10 px-6 pt-8 pb-6">
           <h1 className="title-xl text-gradient mb-1">
             Welcome back, {user?.username || 'Vocalist'}
           </h1>
-          <p className="body-md" style={{ color: 'var(--brand-text-secondary)' }}>
+          <p className="body-md" style={{ color: '#9CA3AF' }}>
             Floor {currentFloor} · {floorNames[currentFloor - 1]}
           </p>
 
-          <div className="flex gap-3 mt-5">
+          <div className="flex gap-3 mt-5" role="list" aria-label="User statistics">
             {[
               { value: user?.totalScore || 0, label: 'Score', color: '#8BF9F5' },
               { value: `F${user?.currentFloor || 3}`, label: 'Floor', color: floorColors[(user?.currentFloor || 3) - 1] },
@@ -232,25 +232,28 @@ export default function Home() {
               <div
                 key={stat.label}
                 className="flex-1 glass-subtle px-3 py-3 text-center"
+                role="listitem"
+                aria-label={`${stat.label}: ${stat.value}`}
               >
                 <div className="text-lg font-bold mono" style={{ color: stat.color }}>{stat.value}</div>
-                <div className="caption text-xs mt-0.5">{stat.label}</div>
+                <div className="text-xs mt-0.5" style={{ color: '#9CA3AF' }}>{stat.label}</div>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="relative overflow-hidden rounded-[24px]" style={{ background: 'var(--surface-1)', border: '1px solid rgba(255,255,255,0.06)' }}>
+      <section className="relative overflow-hidden rounded-[24px]" style={{ background: 'var(--surface-1)', border: '1px solid rgba(255,255,255,0.06)' }} aria-label="Voice analysis">
         <div className="relative w-full" style={{ minHeight: isRecording ? '260px' : '200px' }}>
           <canvas
             ref={canvasRef}
             className="absolute inset-0 w-full h-full"
             style={{ display: isRecording ? 'block' : 'none' }}
+            aria-hidden="true"
           />
 
           {!isRecording && (
-            <div className="absolute inset-0 vocal-visualizer flex items-center justify-center">
+            <div className="absolute inset-0 vocal-visualizer flex items-center justify-center" aria-hidden="true">
               <div className="absolute inset-0 gradient-mesh opacity-40" />
             </div>
           )}
@@ -259,8 +262,8 @@ export default function Home() {
             <div className="flex items-center justify-between w-full px-6 pt-5 mb-auto">
               <h2 className="title-md" style={{ color: 'var(--brand-text)' }}>Voice Analysis</h2>
               {isRecording && (
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-[#EF476F] animate-pulse" />
+                <div className="flex items-center gap-2" aria-live="polite">
+                  <span className="w-2 h-2 rounded-full bg-[#EF476F] animate-pulse" aria-hidden="true" />
                   <span className="text-[#EF476F] text-sm font-medium">Live</span>
                 </div>
               )}
@@ -269,12 +272,13 @@ export default function Home() {
             <div className="relative my-4">
               {isRecording && (
                 <>
-                  <span className="absolute inset-0 rounded-full animate-pulse-ring" style={{ border: `2px solid ${audioData?.colorHex || '#8BF9F5'}40` }} />
-                  <span className="absolute -inset-3 rounded-full animate-pulse-ring" style={{ border: `2px solid ${audioData?.colorHex || '#8BF9F5'}20`, animationDelay: '0.5s' }} />
+                  <span className="absolute inset-0 rounded-full animate-pulse-ring" style={{ border: `2px solid ${audioData?.colorHex || '#8BF9F5'}40` }} aria-hidden="true" />
+                  <span className="absolute -inset-3 rounded-full animate-pulse-ring" style={{ border: `2px solid ${audioData?.colorHex || '#8BF9F5'}20`, animationDelay: '0.5s' }} aria-hidden="true" />
                 </>
               )}
               <button
                 onClick={handleRecordingToggle}
+                aria-label={isRecording ? "Stop recording" : "Start voice recording"}
                 className="relative w-[72px] h-[72px] rounded-full flex items-center justify-center transition-all duration-300 active:scale-90"
                 style={{
                   background: isRecording
@@ -294,11 +298,11 @@ export default function Home() {
             </div>
 
             {!isRecording && (
-              <p className="caption text-sm mb-4">Tap to start voice analysis</p>
+              <p className="text-sm mb-4" style={{ color: '#9CA3AF' }}>Tap to start voice analysis</p>
             )}
 
             {isRecording && audioData && (
-              <div className="flex gap-4 px-6 pb-4 w-full justify-center">
+              <div className="flex gap-4 px-6 pb-4 w-full justify-center" role="status" aria-label="Live voice metrics">
                 {[
                   { value: `${Math.round(currentPitch)}Hz`, label: 'Pitch' },
                   { value: currentRegister, label: 'Register' },
@@ -306,7 +310,7 @@ export default function Home() {
                 ].map((m) => (
                   <div key={m.label} className="glass-subtle px-4 py-2 text-center min-w-[80px]">
                     <div className="text-sm font-bold" style={{ color: 'var(--brand-text)' }}>{m.value}</div>
-                    <div className="text-[10px] caption">{m.label}</div>
+                    <div className="text-[10px]" style={{ color: '#9CA3AF' }}>{m.label}</div>
                   </div>
                 ))}
               </div>
@@ -321,6 +325,7 @@ export default function Home() {
                 <h3 className="title-md text-sm" style={{ color: 'var(--brand-text)' }}>Live Resonance Map</h3>
                 <Button
                   onClick={() => setLocation('/vocal-anatomy')}
+                  aria-label="Open full vocal anatomy guide"
                   className="btn-secondary text-xs py-1 px-3 h-auto"
                 >
                   Full Guide
@@ -339,21 +344,22 @@ export default function Home() {
                 <div
                   className="w-5 h-5 rounded-full"
                   style={{ backgroundColor: audioData.colorHex, boxShadow: `0 0 12px ${audioData.colorHex}60` }}
+                  aria-hidden="true"
                 />
               </div>
 
               <div className="flex items-center gap-3 mb-3">
                 <div className="flex-1">
                   <div className="body-md font-medium" style={{ color: 'var(--brand-text)' }}>{audioData.register} Voice</div>
-                  <div className="caption text-xs">{audioData.resonanceLocation} · Floor {audioData.elevatorFloor}</div>
+                  <div className="text-xs" style={{ color: '#9CA3AF' }}>{audioData.resonanceLocation} · Floor {audioData.elevatorFloor}</div>
                 </div>
                 <div className="text-right">
                   <div className="body-md font-medium" style={{ color: 'var(--brand-text)' }}>{audioData.vocalWeight}lbs</div>
-                  <div className="caption text-xs">Weight</div>
+                  <div className="text-xs" style={{ color: '#9CA3AF' }}>Weight</div>
                 </div>
               </div>
 
-              <div className="relative h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--surface-3)' }}>
+              <div className="relative h-1.5 rounded-full overflow-hidden" style={{ background: 'var(--surface-3)' }} role="progressbar" aria-valuenow={Math.round(audioData.stability)} aria-valuemin={0} aria-valuemax={100} aria-label="Pitch stability">
                 <div
                   className="h-full transition-all duration-500 rounded-full"
                   style={{
@@ -379,14 +385,14 @@ export default function Home() {
             </div>
           </div>
         )}
-      </div>
+      </section>
 
-      <div className="rounded-[24px] p-6" style={{ background: 'var(--surface-1)', border: '1px solid rgba(255,255,255,0.06)' }}>
+      <section className="rounded-[24px] p-6" style={{ background: 'var(--surface-1)', border: '1px solid rgba(255,255,255,0.06)' }} aria-label="Elevator progress">
         <h2 className="title-md mb-5" style={{ color: 'var(--brand-text)' }}>Elevator Progress</h2>
         <div className="relative">
-          <div className="absolute left-[23px] top-4 bottom-4 w-[2px] rounded-full" style={{ background: 'rgba(255,255,255,0.06)' }} />
+          <div className="absolute left-[23px] top-4 bottom-4 w-[2px] rounded-full" style={{ background: 'rgba(255,255,255,0.06)' }} aria-hidden="true" />
 
-          <div className="space-y-1">
+          <div className="space-y-1" role="list" aria-label="Vocal register floors">
             {(floors?.slice(0, 5) || Array.from({ length: 5 }, (_, i) => ({
               id: i + 1, floor: i + 1, unlocked: i < currentFloor,
               exercisesCompleted: 0, totalExercises: 10,
@@ -399,10 +405,14 @@ export default function Home() {
               return (
                 <div
                   key={floor.id}
+                  role="listitem"
+                  aria-label={`Floor ${floor.floor}: ${floorNames[floor.floor - 1]}, ${floor.exercisesCompleted} of ${floor.totalExercises} exercises completed${isCurrent ? ', current floor' : ''}${!floor.unlocked ? ', locked' : ''}`}
                   className={`relative flex items-center gap-4 p-3 rounded-2xl transition-all duration-300 ${
                     floor.unlocked ? 'cursor-pointer hover:bg-white/[0.03] active:scale-[0.98]' : 'opacity-40 cursor-not-allowed'
                   }`}
                   onClick={() => floor.unlocked && handleFloorClick(floor.floor)}
+                  onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); floor.unlocked && handleFloorClick(floor.floor); } }}
+                  tabIndex={floor.unlocked ? 0 : -1}
                 >
                   <div
                     className="relative w-[46px] h-[46px] rounded-2xl flex items-center justify-center flex-shrink-0 transition-all duration-300"
@@ -413,25 +423,26 @@ export default function Home() {
                       border: `1px solid ${floor.unlocked ? color + '30' : 'rgba(255,255,255,0.04)'}`,
                       boxShadow: isCurrent ? `0 0 24px ${color}30, 0 0 8px ${color}20` : 'none',
                     }}
+                    aria-hidden="true"
                   >
-                    <span className="font-bold text-sm" style={{ color: floor.unlocked ? color : 'var(--brand-muted)' }}>
+                    <span className="font-bold text-sm" style={{ color: floor.unlocked ? color : '#9CA3AF' }}>
                       {floor.floor}
                     </span>
                     {isCurrent && (
-                      <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full animate-breathe" style={{ background: color, boxShadow: `0 0 8px ${color}` }} />
+                      <span className="absolute -top-1 -right-1 w-3 h-3 rounded-full animate-breathe" style={{ background: color, boxShadow: `0 0 8px ${color}` }} aria-hidden="true" />
                     )}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between mb-1">
-                      <span className="body-md font-medium" style={{ color: floor.unlocked ? 'var(--brand-text)' : 'var(--brand-muted)' }}>
+                      <span className="body-md font-medium" style={{ color: floor.unlocked ? 'var(--brand-text)' : '#9CA3AF' }}>
                         {floorNames[floor.floor - 1]}
                       </span>
-                      <span className="caption text-xs">
+                      <span className="text-xs" style={{ color: '#9CA3AF' }}>
                         {floor.exercisesCompleted}/{floor.totalExercises}
                       </span>
                     </div>
-                    <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                    <div className="h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }} role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label={`${floorNames[floor.floor - 1]} progress`}>
                       <div
                         className="h-full rounded-full transition-all duration-700"
                         style={{
@@ -446,16 +457,16 @@ export default function Home() {
                   </div>
 
                   {floor.unlocked && (
-                    <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: 'var(--brand-muted)' }} />
+                    <ChevronRight className="w-4 h-4 flex-shrink-0" style={{ color: '#9CA3AF' }} aria-hidden="true" />
                   )}
                 </div>
               );
             })}
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-2 gap-3">
+      <section className="grid grid-cols-2 gap-3" aria-label="Quick actions">
         {[
           {
             icon: BookOpen,
@@ -475,6 +486,7 @@ export default function Home() {
           <button
             key={item.title}
             onClick={item.action}
+            aria-label={`Go to ${item.title}: ${item.subtitle}`}
             className="relative group rounded-[20px] p-5 text-left transition-all duration-300 hover:-translate-y-1 active:scale-[0.97]"
             style={{
               background: 'var(--surface-1)',
@@ -487,22 +499,24 @@ export default function Home() {
                 background: `${item.color}15`,
                 boxShadow: `0 0 20px ${item.color}10`,
               }}
+              aria-hidden="true"
             >
               <item.icon className="w-5 h-5" style={{ color: item.color }} />
             </div>
             <h3 className="body-md font-semibold" style={{ color: 'var(--brand-text)' }}>{item.title}</h3>
-            <p className="caption text-xs mt-0.5">{item.subtitle}</p>
+            <p className="text-xs mt-0.5" style={{ color: '#9CA3AF' }}>{item.subtitle}</p>
             <ChevronRight
               className="absolute top-5 right-4 w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity"
-              style={{ color: 'var(--brand-muted)' }}
+              style={{ color: '#9CA3AF' }}
+              aria-hidden="true"
             />
           </button>
         ))}
-      </div>
+      </section>
 
       {latestAchievement ? (
-        <div className="relative overflow-hidden rounded-[24px] border-glow" style={{ background: 'var(--surface-1)', border: '1px solid rgba(255,255,255,0.06)' }}>
-          <div className="absolute inset-0 opacity-30">
+        <section className="relative overflow-hidden rounded-[24px] border-glow" style={{ background: 'var(--surface-1)', border: '1px solid rgba(255,255,255,0.06)' }} aria-label="Latest achievement">
+          <div className="absolute inset-0 opacity-30" aria-hidden="true">
             <div className="absolute top-0 right-0 w-40 h-40 rounded-full" style={{ background: 'radial-gradient(circle, rgba(139,249,245,0.15) 0%, transparent 70%)' }} />
             <div className="absolute bottom-0 left-0 w-32 h-32 rounded-full" style={{ background: 'radial-gradient(circle, rgba(168,85,247,0.1) 0%, transparent 70%)' }} />
           </div>
@@ -517,12 +531,13 @@ export default function Home() {
                   border: '1px solid rgba(139,249,245,0.2)',
                   boxShadow: '0 0 30px rgba(139,249,245,0.1)',
                 }}
+                aria-hidden="true"
               >
                 <Award className="w-7 h-7 text-[#8BF9F5]" />
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="body-md font-semibold" style={{ color: 'var(--brand-text)' }}>{latestAchievement.title}</h3>
-                <p className="caption text-xs mt-0.5 line-clamp-1">{latestAchievement.description}</p>
+                <p className="text-xs mt-0.5 line-clamp-1" style={{ color: '#9CA3AF' }}>{latestAchievement.description}</p>
                 <p className="text-[10px] font-medium mt-1" style={{ color: '#8BF9F5' }}>
                   {new Date(latestAchievement.createdAt).toLocaleDateString()}
                 </p>
@@ -530,35 +545,38 @@ export default function Home() {
               <Button
                 className="btn-secondary px-4 py-2 h-auto text-sm"
                 onClick={handleShareAchievement}
+                aria-label={`Share achievement: ${latestAchievement.title}`}
               >
                 Share
               </Button>
             </div>
           </div>
-        </div>
+        </section>
       ) : (
-        <div className="relative overflow-hidden rounded-[24px] border-glow" style={{ background: 'var(--surface-1)', border: '1px solid rgba(255,255,255,0.06)' }}>
-          <div className="absolute inset-0 gradient-mesh opacity-40" />
+        <section className="relative overflow-hidden rounded-[24px] border-glow" style={{ background: 'var(--surface-1)', border: '1px solid rgba(255,255,255,0.06)' }} aria-label="Getting started">
+          <div className="absolute inset-0 gradient-mesh opacity-40" aria-hidden="true" />
 
           <div className="relative z-10 p-6 text-center">
             <h2 className="title-md mb-4" style={{ color: 'var(--brand-text)' }}>Your Journey</h2>
             <div
               className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-4"
               style={{ background: 'var(--surface-3)', border: '1px solid rgba(255,255,255,0.06)' }}
+              aria-hidden="true"
             >
-              <TrendingUp className="w-7 h-7" style={{ color: 'var(--brand-muted)' }} />
+              <TrendingUp className="w-7 h-7" style={{ color: '#9CA3AF' }} />
             </div>
             <h3 className="body-md font-semibold mb-1" style={{ color: 'var(--brand-text)' }}>Start Your Vocal Journey</h3>
-            <p className="caption text-sm mb-5">Complete your first exercise to earn your first achievement</p>
+            <p className="text-sm mb-5" style={{ color: '#9CA3AF' }}>Complete your first exercise to earn your first achievement</p>
             <Button
               className="btn-primary px-8 py-2.5 h-auto"
               onClick={() => setLocation('/courses')}
+              aria-label="Start vocal training courses"
             >
               Start Training
             </Button>
           </div>
-        </div>
+        </section>
       )}
-    </div>
+    </main>
   );
 }
