@@ -17,7 +17,7 @@ import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
-    <div className="min-h-screen bg-black">
+    <div className="min-h-screen" style={{ background: 'var(--surface-0)' }}>
       <MobileNavigation />
       <main className="pt-20 pb-24">
         <Switch>

@@ -1,9 +1,7 @@
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
-import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import RangeChart from "@/components/analytics/range-chart";
 import StabilityHeatmap from "@/components/analytics/stability-heatmap";
@@ -12,29 +10,43 @@ import {
   Target, 
   Award, 
   Clock, 
-  BarChart3, 
   Trophy, 
   Flame,
   Activity,
   Music,
-  Mic,
-  Calendar,
   ChevronRight,
-  Star
+  Star,
+  Lock,
+  Zap,
+  BarChart3
 } from "lucide-react";
 import { format } from "date-fns";
-import { Link } from "wouter";
 import type { User, FloorProgress, UserProgress, Achievement } from "@shared/schema";
 
+const FLOOR_COLORS = [
+  "var(--floor-1)",
+  "var(--floor-2)",
+  "var(--floor-3)",
+  "var(--floor-4)",
+  "var(--floor-5)",
+];
+
+const FLOOR_NAMES = ["Vocal Fry", "Modal Voice", "Mixed Voice", "Head Voice", "Whistle Register"];
+
+const TAB_ITEMS = [
+  { key: "progress", label: "Progress", icon: Target },
+  { key: "analytics", label: "Analytics", icon: BarChart3 },
+  { key: "achievements", label: "Achievements", icon: Award },
+];
+
 export default function Dashboard() {
-  const userId = 1; // TODO: Get from auth context
-  
-  // Fetch user data
+  const [activeTab, setActiveTab] = useState("progress");
+  const userId = 1;
+
   const { data: user } = useQuery<User>({
     queryKey: ['/api/user', userId],
   });
 
-  // Fetch progress data
   const { data: floorProgress = [] } = useQuery<FloorProgress[]>({
     queryKey: [`/api/users/${userId}/floor-progress`],
   });
@@ -51,12 +63,16 @@ export default function Dashboard() {
     queryKey: [`/api/users/${userId}/streak`],
   });
 
-  // Fetch analytics data
   const { data: stats } = useQuery({
     queryKey: ['/api/sessions', userId, 'stats'],
   });
 
-  const { data: rangeData } = useQuery({
+  const { data: rangeData } = useQuery<{
+    lowestNote: string;
+    highestNote: string;
+    octaveSpan: number;
+    rangeHistory: Array<{ date: string; range: number }>;
+  }>({
     queryKey: ['/api/analytics', userId, 'range'],
   });
 
@@ -64,368 +80,423 @@ export default function Dashboard() {
     queryKey: [`/api/sessions/${userId}/recent`],
   });
 
-  // Calculate overall progress
   const currentFloor = user?.currentFloor || 1;
-  const totalFloors = 5;
-  const overallProgress = (currentFloor / totalFloors) * 100;
-
-  // Get current floor details
   const currentFloorData = floorProgress.find(fp => fp.floor === currentFloor);
   const floorCompletionPercent = currentFloorData 
     ? Math.round((currentFloorData.exercisesCompleted / currentFloorData.totalExercises) * 100)
     : 0;
 
+  const totalCount = achievements.length;
+
   return (
-    <main className="container mx-auto px-4 py-8">
-      {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold bg-gradient-to-r from-[#8BF9F5] to-[#FFA266] bg-clip-text text-transparent mb-2">
-          Dashboard
-        </h1>
-        <p className="text-[#718F94]">Track your progress and analyze your performance</p>
-      </div>
+    <main className="min-h-screen pb-32">
+      <div className="gradient-mesh fixed inset-0 pointer-events-none opacity-60" />
+      
+      <div className="relative z-10 mobile-container py-8 space-y-8">
+        <div className="animate-slide-up">
+          <h1 className="title-xl text-gradient mb-2">Dashboard</h1>
+          <p className="body-md" style={{ color: 'var(--brand-text-secondary)' }}>
+            Track your progress and analyze your performance
+          </p>
+        </div>
 
-      {/* Quick Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card className="bg-[#3A3A3A]/60 border-[#718F94] backdrop-blur-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-[#718F94]">Current Floor</CardTitle>
-            <Music className="h-4 w-4 text-[#8BF9F5]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-[#F3F6F6]">Floor {currentFloor}</div>
-            <Progress value={floorCompletionPercent} className="mt-2 h-2" />
-            <p className="text-xs text-[#718F94] mt-1">{floorCompletionPercent}% complete</p>
-          </CardContent>
-        </Card>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4 animate-slide-up" style={{ animationDelay: '0.1s' }}>
+          <StatCard
+            label="Current Floor"
+            value={`Floor ${currentFloor}`}
+            icon={<Music className="w-5 h-5" />}
+            color="var(--brand-cyan)"
+            sub={`${floorCompletionPercent}% complete`}
+            progress={floorCompletionPercent}
+          />
+          <StatCard
+            label="Practice Streak"
+            value={`${(streak as any)?.currentStreak || 0} days`}
+            icon={<Flame className="w-5 h-5" />}
+            color="var(--brand-pink)"
+            sub={`Best: ${(streak as any)?.longestStreak || 0} days`}
+          />
+          <StatCard
+            label="Total Score"
+            value={`${user?.totalScore || 0}`}
+            icon={<Trophy className="w-5 h-5" />}
+            color="var(--brand-orange)"
+            sub={`Top ${Math.round((user?.totalScore || 0) / 20)}%`}
+          />
+          <StatCard
+            label="Practice Time"
+            value={`${Math.floor((user?.practiceTimeMinutes || 0) / 60)}h`}
+            icon={<Clock className="w-5 h-5" />}
+            color="var(--brand-cyan)"
+            sub={`${user?.practiceTimeMinutes || 0} total min`}
+          />
+        </div>
 
-        <Card className="bg-[#3A3A3A]/60 border-[#718F94] backdrop-blur-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-[#718F94]">Practice Streak</CardTitle>
-            <Flame className="h-4 w-4 text-[#EF476F]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-[#F3F6F6]">{streak?.currentStreak || 0} days</div>
-            <p className="text-xs text-[#718F94] mt-1">
-              Best: {streak?.longestStreak || 0} days
-            </p>
-          </CardContent>
-        </Card>
+        <div className="animate-slide-up" style={{ animationDelay: '0.15s' }}>
+          <div className="glass-subtle p-1 flex gap-1">
+            {TAB_ITEMS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  onClick={() => setActiveTab(tab.key)}
+                  className="flex-1 flex items-center justify-center gap-2 py-3 px-4 rounded-xl text-sm font-medium transition-all duration-300"
+                  style={{
+                    background: isActive ? 'var(--surface-3)' : 'transparent',
+                    color: isActive ? 'var(--brand-cyan)' : 'var(--brand-text-secondary)',
+                    boxShadow: isActive ? '0 4px 20px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06)' : 'none',
+                  }}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span className="hidden sm:inline">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-        <Card className="bg-[#3A3A3A]/60 border-[#718F94] backdrop-blur-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-[#718F94]">Total Score</CardTitle>
-            <Trophy className="h-4 w-4 text-[#FFA266]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-[#F3F6F6]">{user?.totalScore || 0}</div>
-            <p className="text-xs text-[#718F94] mt-1">
-              Top {Math.round((user?.totalScore || 0) / 20)}%
-            </p>
-          </CardContent>
-        </Card>
+        <div className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
+          {activeTab === "progress" && (
+            <div className="space-y-6">
+              <div className="glass rounded-2xl p-6">
+                <div className="flex items-center gap-3 mb-6">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(139, 249, 245, 0.1)' }}>
+                    <Target className="w-5 h-5" style={{ color: 'var(--brand-cyan)' }} />
+                  </div>
+                  <div>
+                    <h3 className="title-md" style={{ color: 'var(--brand-text)' }}>Elevator Progress</h3>
+                    <p className="caption">Your journey through the vocal registers</p>
+                  </div>
+                </div>
 
-        <Card className="bg-[#3A3A3A]/60 border-[#718F94] backdrop-blur-md">
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-[#718F94]">Practice Time</CardTitle>
-            <Clock className="h-4 w-4 text-[#8BF9F5]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-[#F3F6F6]">
-              {Math.floor((user?.practiceTimeMinutes || 0) / 60)}h
-            </div>
-            <p className="text-xs text-[#718F94] mt-1">
-              {user?.practiceTimeMinutes || 0} total minutes
-            </p>
-          </CardContent>
-        </Card>
-      </div>
+                <div className="relative pl-8">
+                  <div
+                    className="absolute left-[15px] top-2 bottom-2 w-[2px] rounded-full"
+                    style={{ background: 'linear-gradient(to bottom, var(--floor-5), var(--floor-4), var(--floor-3), var(--floor-2), var(--floor-1))' }}
+                  />
 
-      {/* Main Content Tabs */}
-      <Tabs defaultValue="progress" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3 bg-[#3A3A3A]/60">
-          <TabsTrigger value="progress">Progress</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
-          <TabsTrigger value="achievements">Achievements</TabsTrigger>
-        </TabsList>
+                  <div className="space-y-4">
+                    {[5, 4, 3, 2, 1].map((floor) => {
+                      const floorData = floorProgress.find(fp => fp.floor === floor);
+                      const isUnlocked = floorData?.unlocked || false;
+                      const isCurrent = floor === currentFloor;
+                      const progress = floorData
+                        ? (floorData.exercisesCompleted / floorData.totalExercises) * 100
+                        : 0;
+                      const floorColor = FLOOR_COLORS[floor - 1];
 
-        {/* Progress Tab */}
-        <TabsContent value="progress" className="space-y-6">
-          {/* Elevator Progress */}
-          <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Target className="w-5 h-5 text-[#8BF9F5]" />
-                Elevator Progress
-              </CardTitle>
-              <CardDescription className="text-[#718F94]">
-                Your journey through the vocal registers
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {[5, 4, 3, 2, 1].map((floor) => {
-                  const floorData = floorProgress.find(fp => fp.floor === floor);
-                  const isUnlocked = floorData?.unlocked || false;
-                  const isCurrent = floor === currentFloor;
-                  const progress = floorData 
-                    ? (floorData.exercisesCompleted / floorData.totalExercises) * 100 
-                    : 0;
-
-                  return (
-                    <div key={floor} className={`p-4 rounded-lg border ${
-                      isCurrent 
-                        ? 'bg-[#8BF9F5]/10 border-[#8BF9F5]' 
-                        : isUnlocked 
-                          ? 'bg-[#3A3A3A]/40 border-[#718F94]/50' 
-                          : 'bg-[#3A3A3A]/20 border-[#718F94]/20'
-                    }`}>
-                      <div className="flex items-center justify-between mb-2">
-                        <div className="flex items-center gap-3">
-                          <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
-                            isCurrent 
-                              ? 'bg-[#8BF9F5] text-[#3A3A3A]' 
-                              : isUnlocked 
-                                ? 'bg-[#718F94] text-[#3A3A3A]' 
-                                : 'bg-[#3A3A3A] text-[#718F94]'
-                          }`}>
+                      return (
+                        <div key={floor} className="relative">
+                          <div
+                            className="absolute -left-8 top-4 w-[30px] h-[30px] rounded-full flex items-center justify-center text-xs font-bold z-10 transition-all duration-300"
+                            style={{
+                              background: isCurrent ? floorColor : isUnlocked ? `${floorColor}33` : 'var(--surface-3)',
+                              color: isCurrent ? 'var(--surface-0)' : isUnlocked ? floorColor : 'var(--brand-muted)',
+                              boxShadow: isCurrent ? `0 0 20px ${floorColor}40, 0 0 40px ${floorColor}20` : 'none',
+                              border: isUnlocked && !isCurrent ? `1px solid ${floorColor}50` : isCurrent ? 'none' : '1px solid rgba(255,255,255,0.06)',
+                            }}
+                          >
                             {floor}
                           </div>
-                          <div>
-                            <h4 className={`font-semibold ${
-                              isUnlocked ? 'text-[#F3F6F6]' : 'text-[#718F94]'
-                            }`}>
-                              Floor {floor}: {
-                                floor === 1 ? 'Vocal Fry' :
-                                floor === 2 ? 'Modal Voice' :
-                                floor === 3 ? 'Mixed Voice' :
-                                floor === 4 ? 'Head Voice' :
-                                'Whistle Register'
-                              }
-                            </h4>
-                            {isUnlocked && floorData && (
-                              <p className="text-sm text-[#718F94]">
-                                {floorData.exercisesCompleted}/{floorData.totalExercises} exercises
-                              </p>
+
+                          <div
+                            className="rounded-xl p-4 transition-all duration-300"
+                            style={{
+                              background: isCurrent
+                                ? `linear-gradient(135deg, ${floorColor}10, ${floorColor}05)`
+                                : isUnlocked
+                                  ? 'var(--surface-2)'
+                                  : 'var(--surface-1)',
+                              border: isCurrent
+                                ? `1px solid ${floorColor}40`
+                                : '1px solid rgba(255,255,255,0.04)',
+                              opacity: isUnlocked ? 1 : 0.5,
+                            }}
+                          >
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <h4 className="font-semibold text-sm" style={{ color: isUnlocked ? 'var(--brand-text)' : 'var(--brand-muted)' }}>
+                                  Floor {floor}: {FLOOR_NAMES[floor - 1]}
+                                </h4>
+                                {isUnlocked && floorData && (
+                                  <p className="text-xs mt-0.5" style={{ color: 'var(--brand-text-secondary)' }}>
+                                    {floorData.exercisesCompleted}/{floorData.totalExercises} exercises
+                                  </p>
+                                )}
+                              </div>
+                              <div className="flex items-center gap-2">
+                                {!isUnlocked && <Lock className="w-3.5 h-3.5" style={{ color: 'var(--brand-muted)' }} />}
+                                {isUnlocked && (
+                                  <span className="text-xs font-semibold mono" style={{ color: floorColor }}>
+                                    {Math.round(progress)}%
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            {isUnlocked && (
+                              <div className="mt-3 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                                <div
+                                  className="h-full rounded-full transition-all duration-700"
+                                  style={{
+                                    width: `${progress}%`,
+                                    background: `linear-gradient(90deg, ${floorColor}, ${floorColor}CC)`,
+                                    boxShadow: `0 0 8px ${floorColor}40`,
+                                  }}
+                                />
+                              </div>
                             )}
                           </div>
                         </div>
-                        {isUnlocked && (
-                          <span className="text-sm font-medium text-[#8BF9F5]">
-                            {Math.round(progress)}%
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+
+              <div className="glass rounded-2xl p-6">
+                <div className="flex items-center gap-3 mb-5">
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255, 162, 102, 0.1)' }}>
+                    <Activity className="w-5 h-5" style={{ color: 'var(--brand-orange)' }} />
+                  </div>
+                  <h3 className="title-md" style={{ color: 'var(--brand-text)' }}>Recent Sessions</h3>
+                </div>
+                <ScrollArea className="h-[320px]">
+                  <div className="space-y-2">
+                    {(recentSessions as any[]).map((session: any, i: number) => (
+                      <div
+                        key={session.id}
+                        className="flex items-center justify-between p-3.5 rounded-xl transition-all duration-300 group cursor-pointer"
+                        style={{
+                          background: 'var(--surface-2)',
+                          border: '1px solid rgba(255,255,255,0.04)',
+                        }}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(139, 249, 245, 0.08)' }}>
+                            <Mic2Icon className="w-4 h-4" style={{ color: 'var(--brand-cyan)' }} />
+                          </div>
+                          <div>
+                            <p className="font-medium text-sm" style={{ color: 'var(--brand-text)' }}>
+                              {session.title || 'Practice Session'}
+                            </p>
+                            <p className="text-xs" style={{ color: 'var(--brand-text-secondary)' }}>
+                              {format(new Date(session.createdAt), 'MMM d, yyyy')} · {session.duration}min
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="text-xs font-semibold px-2.5 py-1 rounded-lg mono"
+                            style={{
+                              background: session.accuracyScore >= 90
+                                ? 'rgba(139, 249, 245, 0.12)'
+                                : session.accuracyScore >= 70
+                                  ? 'rgba(255, 162, 102, 0.12)'
+                                  : 'rgba(239, 71, 111, 0.12)',
+                              color: session.accuracyScore >= 90
+                                ? 'var(--brand-cyan)'
+                                : session.accuracyScore >= 70
+                                  ? 'var(--brand-orange)'
+                                  : 'var(--brand-pink)',
+                            }}
+                          >
+                            {session.accuracyScore}%
                           </span>
+                          <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-60 transition-opacity" style={{ color: 'var(--brand-text-secondary)' }} />
+                        </div>
+                      </div>
+                    ))}
+                    {(recentSessions as any[]).length === 0 && (
+                      <div className="text-center py-12">
+                        <Activity className="w-10 h-10 mx-auto mb-3 opacity-30" style={{ color: 'var(--brand-muted)' }} />
+                        <p className="caption">No sessions yet. Start practicing!</p>
+                      </div>
+                    )}
+                  </div>
+                </ScrollArea>
+              </div>
+            </div>
+          )}
+
+          {activeTab === "analytics" && (
+            <div className="space-y-6">
+              <div className="grid lg:grid-cols-2 gap-4 lg:gap-6">
+                <div className="glass rounded-2xl p-6">
+                  <h3 className="title-md mb-4" style={{ color: 'var(--brand-text)' }}>Vocal Range Evolution</h3>
+                  <RangeChart data={rangeData} />
+                  <div className="mt-5 grid grid-cols-3 gap-3">
+                    {[
+                      { label: "Lowest Note", value: rangeData?.lowestNote || 'C2', color: 'var(--brand-cyan)' },
+                      { label: "Highest Note", value: rangeData?.highestNote || 'E5', color: 'var(--brand-orange)' },
+                      { label: "Octave Span", value: rangeData?.octaveSpan || 3.3, color: 'var(--brand-pink)' },
+                    ].map((item) => (
+                      <div key={item.label} className="text-center p-3 rounded-xl" style={{ background: 'var(--surface-2)' }}>
+                        <div className="text-lg font-bold mono" style={{ color: item.color }}>{item.value}</div>
+                        <div className="text-xs mt-0.5" style={{ color: 'var(--brand-text-secondary)' }}>{item.label}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="glass rounded-2xl p-6">
+                  <h3 className="title-md mb-4" style={{ color: 'var(--brand-text)' }}>Pitch Stability Heatmap</h3>
+                  <StabilityHeatmap />
+                  <div className="mt-4 flex items-center justify-between">
+                    <span className="caption">Last 30 days</span>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2.5 h-2.5 rounded-sm" style={{ background: 'hsl(152,100%,50%)' }} />
+                      <span className="caption">Excellent</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 lg:gap-4">
+                {[
+                  { label: "Total Sessions", value: (stats as any)?.totalSessions || 247, sub: "+12 this week", color: 'var(--brand-cyan)', icon: <Zap className="w-5 h-5" /> },
+                  { label: "Practice Time", value: `${Math.floor(((stats as any)?.totalPracticeTime || 5340) / 60)}h`, sub: "+4.5h this week", color: 'var(--brand-orange)', icon: <Clock className="w-5 h-5" /> },
+                  { label: "Avg Accuracy", value: `${(stats as any)?.avgAccuracy || 85}%`, sub: "+3% this month", color: 'var(--brand-cyan)', icon: <TrendingUp className="w-5 h-5" /> },
+                  { label: "Day Streak", value: (streak as any)?.currentStreak || 14, sub: "Personal best!", color: 'var(--brand-pink)', icon: <Flame className="w-5 h-5" /> },
+                ].map((item) => (
+                  <div key={item.label} className="glass rounded-2xl p-5 text-center">
+                    <div className="w-10 h-10 rounded-xl mx-auto mb-3 flex items-center justify-center" style={{ background: `${item.color}15`, color: item.color }}>
+                      {item.icon}
+                    </div>
+                    <div className="text-2xl font-bold mono mb-1" style={{ color: item.color }}>{item.value}</div>
+                    <div className="text-xs font-medium mb-1" style={{ color: 'var(--brand-text-secondary)' }}>{item.label}</div>
+                    <div className="text-xs font-medium" style={{ color: 'var(--brand-cyan)' }}>{item.sub}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {activeTab === "achievements" && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 lg:gap-4">
+                {achievements.map((achievement) => {
+                  const isUnlocked = !!achievement.createdAt;
+                  return (
+                    <div
+                      key={achievement.id}
+                      className="rounded-2xl p-5 text-center transition-all duration-500 relative overflow-hidden"
+                      style={{
+                        background: isUnlocked ? 'var(--surface-2)' : 'var(--surface-1)',
+                        border: isUnlocked ? '1px solid rgba(255, 162, 102, 0.2)' : '1px solid rgba(255,255,255,0.04)',
+                        boxShadow: isUnlocked ? '0 0 30px rgba(255, 162, 102, 0.08)' : 'none',
+                        filter: isUnlocked ? 'none' : 'grayscale(1)',
+                        opacity: isUnlocked ? 1 : 0.45,
+                      }}
+                    >
+                      {isUnlocked && (
+                        <div
+                          className="absolute inset-0 opacity-[0.03] pointer-events-none"
+                          style={{ background: 'radial-gradient(circle at 50% 30%, var(--brand-orange), transparent 70%)' }}
+                        />
+                      )}
+                      <div className="relative z-10">
+                        <div
+                          className="w-14 h-14 rounded-2xl mx-auto mb-3 flex items-center justify-center transition-all duration-300"
+                          style={{
+                            background: isUnlocked ? 'rgba(255, 162, 102, 0.12)' : 'rgba(255,255,255,0.04)',
+                            boxShadow: isUnlocked ? '0 0 20px rgba(255, 162, 102, 0.15)' : 'none',
+                          }}
+                        >
+                          <Award className="w-7 h-7" style={{ color: isUnlocked ? 'var(--brand-orange)' : 'var(--brand-muted)' }} />
+                        </div>
+                        <h4 className="font-semibold text-sm mb-1" style={{ color: 'var(--brand-text)' }}>{achievement.title}</h4>
+                        <p className="text-xs mb-2" style={{ color: 'var(--brand-text-secondary)' }}>{achievement.description}</p>
+                        {achievement.createdAt && (
+                          <p className="text-xs font-medium" style={{ color: 'var(--brand-cyan)' }}>
+                            {format(new Date(achievement.createdAt), 'MMM d, yyyy')}
+                          </p>
                         )}
                       </div>
-                      {isUnlocked && (
-                        <Progress value={progress} className="h-2" />
-                      )}
                     </div>
                   );
                 })}
               </div>
-            </CardContent>
-          </Card>
 
-          {/* Recent Sessions */}
-          <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Activity className="w-5 h-5 text-[#FFA266]" />
-                Recent Sessions
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <ScrollArea className="h-[300px]">
-                <div className="space-y-4">
-                  {recentSessions.map((session: any) => (
-                    <div key={session.id} className="flex items-center justify-between p-3 rounded-lg bg-[#3A3A3A]/40">
-                      <div>
-                        <p className="font-medium text-[#F3F6F6]">{session.title || 'Practice Session'}</p>
-                        <p className="text-sm text-[#718F94]">
-                          {format(new Date(session.createdAt), 'MMM d, yyyy')} • {session.duration}min
-                        </p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="text-[#8BF9F5] border-[#8BF9F5]">
-                          {session.accuracyScore}%
-                        </Badge>
-                        <ChevronRight className="w-4 h-4 text-[#718F94]" />
-                      </div>
+              <div className="glass rounded-2xl p-6">
+                <h3 className="title-md mb-5" style={{ color: 'var(--brand-text)' }}>Achievement Progress</h3>
+                <div className="mb-6">
+                  <div className="flex justify-between mb-2">
+                    <span className="caption">Total Achievements</span>
+                    <span className="text-sm font-semibold mono" style={{ color: 'var(--brand-text)' }}>
+                      {totalCount}
+                    </span>
+                  </div>
+                  <div className="h-2 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
+                      style={{
+                        width: totalCount ? '100%' : '0%',
+                        background: 'linear-gradient(90deg, var(--brand-cyan), var(--brand-orange))',
+                        boxShadow: '0 0 12px rgba(139, 249, 245, 0.3)',
+                      }}
+                    />
+                  </div>
+                </div>
+                <div className="grid grid-cols-3 gap-4 text-center">
+                  {[
+                    { label: "Practice", color: 'var(--brand-orange)', type: 'practice' },
+                    { label: "Social", color: 'var(--brand-cyan)', type: 'social' },
+                    { label: "Special", color: 'var(--brand-pink)', type: 'special' },
+                  ].map((tier) => (
+                    <div key={tier.label} className="p-4 rounded-xl" style={{ background: 'var(--surface-2)' }}>
+                      <Star className="w-7 h-7 mx-auto mb-2" style={{ color: tier.color }} />
+                      <p className="text-xl font-bold mono" style={{ color: 'var(--brand-text)' }}>
+                        {achievements.filter(a => a.type === tier.type).length}
+                      </p>
+                      <p className="text-xs mt-0.5" style={{ color: 'var(--brand-text-secondary)' }}>{tier.label}</p>
                     </div>
                   ))}
                 </div>
-              </ScrollArea>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        {/* Analytics Tab */}
-        <TabsContent value="analytics" className="space-y-6">
-          <div className="grid lg:grid-cols-2 gap-6">
-            {/* Vocal Range Map */}
-            <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
-              <CardHeader>
-                <CardTitle>Vocal Range Evolution</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <RangeChart data={rangeData} />
-                <div className="mt-4 grid grid-cols-3 gap-4 text-center">
-                  <div>
-                    <div className="text-lg font-bold text-[#8BF9F5]">
-                      {(rangeData as any)?.lowestNote || 'C2'}
-                    </div>
-                    <div className="text-sm text-[#718F94]">Lowest Note</div>
-                  </div>
-                  <div>
-                    <div className="text-lg font-bold text-[#FFA266]">
-                      {(rangeData as any)?.highestNote || 'E5'}
-                    </div>
-                    <div className="text-sm text-[#718F94]">Highest Note</div>
-                  </div>
-                  <div>
-                    <div className="text-lg font-bold text-[#EF476F]">
-                      {(rangeData as any)?.octaveSpan || 3.3}
-                    </div>
-                    <div className="text-sm text-[#718F94]">Octave Span</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Pitch Stability Heatmap */}
-            <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
-              <CardHeader>
-                <CardTitle>Pitch Stability Heatmap</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <StabilityHeatmap />
-                <div className="mt-4 flex items-center justify-between text-sm">
-                  <span className="text-[#718F94]">Last 30 days</span>
-                  <div className="flex items-center space-x-2">
-                    <div className="w-3 h-3 bg-[hsl(152,100%,50%)] rounded-sm"></div>
-                    <span className="text-[#718F94]">Excellent</span>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Progress Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-            <Card className="bg-[#3A3A3A]/60 border-[#718F94] text-center">
-              <CardContent className="p-6">
-                <div className="text-3xl font-bold text-[#8BF9F5] mb-2">
-                  {(stats as any)?.totalSessions || 247}
-                </div>
-                <div className="text-sm text-[#718F94]">Total Sessions</div>
-                <div className="text-xs text-[#8BF9F5] mt-1">+12 this week</div>
-              </CardContent>
-            </Card>
-            <Card className="bg-[#3A3A3A]/60 border-[#718F94] text-center">
-              <CardContent className="p-6">
-                <div className="text-3xl font-bold text-[#FFA266] mb-2">
-                  {Math.floor(((stats as any)?.totalPracticeTime || 5340) / 60)}h
-                </div>
-                <div className="text-sm text-[#718F94]">Practice Time</div>
-                <div className="text-xs text-[#8BF9F5] mt-1">+4.5h this week</div>
-              </CardContent>
-            </Card>
-            <Card className="bg-[#3A3A3A]/60 border-[#718F94] text-center">
-              <CardContent className="p-6">
-                <div className="text-3xl font-bold text-[#8BF9F5] mb-2">
-                  {(stats as any)?.avgAccuracy || 85}%
-                </div>
-                <div className="text-sm text-[#718F94]">Avg Accuracy</div>
-                <div className="text-xs text-[#8BF9F5] mt-1">+3% this month</div>
-              </CardContent>
-            </Card>
-            <Card className="bg-[#3A3A3A]/60 border-[#718F94] text-center">
-              <CardContent className="p-6">
-                <div className="text-3xl font-bold text-[#EF476F] mb-2">
-                  {(streak as any)?.currentStreak || 14}
-                </div>
-                <div className="text-sm text-[#718F94]">Day Streak</div>
-                <div className="text-xs text-[#8BF9F5] mt-1">Personal best!</div>
-              </CardContent>
-            </Card>
-          </div>
-        </TabsContent>
-
-        {/* Achievements Tab */}
-        <TabsContent value="achievements" className="space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-            {achievements.map((achievement) => (
-              <Card 
-                key={achievement.id} 
-                className={`bg-[#3A3A3A]/60 border-[#718F94] text-center transition-all ${
-                  achievement.unlockedAt ? 'opacity-100' : 'opacity-50'
-                }`}
-              >
-                <CardContent className="p-6">
-                  <div className="mb-4">
-                    <Award className={`w-12 h-12 mx-auto ${
-                      achievement.unlockedAt ? 'text-[#FFA266]' : 'text-[#718F94]'
-                    }`} />
-                  </div>
-                  <h4 className="font-semibold text-[#F3F6F6] mb-1">{achievement.name}</h4>
-                  <p className="text-xs text-[#718F94] mb-2">{achievement.description}</p>
-                  {achievement.unlockedAt && (
-                    <p className="text-xs text-[#8BF9F5]">
-                      {format(new Date(achievement.unlockedAt), 'MMM d, yyyy')}
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
-          </div>
-
-          {/* Achievement Stats */}
-          <Card className="bg-[#3A3A3A]/60 border-[#718F94]">
-            <CardHeader>
-              <CardTitle>Achievement Progress</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div>
-                  <div className="flex justify-between mb-2">
-                    <span className="text-sm text-[#718F94]">Total Achievements</span>
-                    <span className="text-sm font-medium text-[#F3F6F6]">
-                      {achievements.filter(a => a.unlockedAt).length} / {achievements.length}
-                    </span>
-                  </div>
-                  <Progress 
-                    value={(achievements.filter(a => a.unlockedAt).length / achievements.length) * 100} 
-                    className="h-2"
-                  />
-                </div>
-                <div className="grid grid-cols-3 gap-4 mt-6 text-center">
-                  <div>
-                    <Star className="w-8 h-8 mx-auto mb-2 text-[#FFA266]" />
-                    <p className="text-2xl font-bold text-[#F3F6F6]">
-                      {achievements.filter(a => a.category === 'gold').length}
-                    </p>
-                    <p className="text-xs text-[#718F94]">Gold</p>
-                  </div>
-                  <div>
-                    <Star className="w-8 h-8 mx-auto mb-2 text-[#718F94]" />
-                    <p className="text-2xl font-bold text-[#F3F6F6]">
-                      {achievements.filter(a => a.category === 'silver').length}
-                    </p>
-                    <p className="text-xs text-[#718F94]">Silver</p>
-                  </div>
-                  <div>
-                    <Star className="w-8 h-8 mx-auto mb-2 text-[#8BF9F5]" />
-                    <p className="text-2xl font-bold text-[#F3F6F6]">
-                      {achievements.filter(a => a.category === 'bronze').length}
-                    </p>
-                    <p className="text-xs text-[#718F94]">Bronze</p>
-                  </div>
-                </div>
               </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+            </div>
+          )}
+        </div>
+      </div>
     </main>
   );
+}
+
+function StatCard({ label, value, icon, color, sub, progress }: {
+  label: string;
+  value: string;
+  icon: React.ReactNode;
+  color: string;
+  sub: string;
+  progress?: number;
+}) {
+  return (
+    <div className="glass rounded-2xl p-4 relative overflow-hidden group transition-all duration-300 hover:translate-y-[-2px]"
+      style={{ border: '1px solid rgba(255,255,255,0.06)' }}
+    >
+      <div
+        className="absolute inset-0 opacity-[0.03] pointer-events-none transition-opacity duration-300 group-hover:opacity-[0.06]"
+        style={{ background: `radial-gradient(circle at 80% 20%, ${color}, transparent 70%)` }}
+      />
+      <div className="relative z-10">
+        <div className="flex items-center justify-between mb-3">
+          <span className="text-xs font-medium" style={{ color: 'var(--brand-text-secondary)' }}>{label}</span>
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}15`, color }}>
+            {icon}
+          </div>
+        </div>
+        <div className="text-xl font-bold" style={{ color: 'var(--brand-text)' }}>{value}</div>
+        {progress !== undefined && (
+          <div className="mt-2 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${progress}%`, background: color }} />
+          </div>
+        )}
+        <p className="text-xs mt-1.5" style={{ color: 'var(--brand-text-secondary)' }}>{sub}</p>
+      </div>
+    </div>
+  );
+}
+
+function Mic2Icon({ className, style }: { className?: string; style?: React.CSSProperties }) {
+  return <Music className={className} style={style} />;
 }

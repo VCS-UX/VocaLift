@@ -138,22 +138,30 @@ The application architecture supports both development and production environmen
 - **Lesson Viewer**: Dedicated lesson page with video playback, progress tracking, and course navigation
 - **Voice Analysis Enhancement**: Advanced human voice filtering with background noise suppression and vocal range validation (85-1000Hz)
 
-### Color Palette Standardization (Updated)
-- **6-Color System**: Successfully transitioned from the 4-color palette to the new 6-color system:
-  - #3A3A3A (Dark gray) - Primary background color
-  - #718F94 (Teal/gray) - Muted tones and secondary text
-  - #8BF9F5 (Cyan) - Primary brand color for interactive elements
-  - #EF476F (Pink/red) - Secondary accent for important actions  
-  - #F3F6F6 (Light gray) - Primary text color
-  - #FFA266 (Orange) - Tertiary accent color
-- **Apple-Standard Implementation**:
-  - Enhanced glassmorphism effects with saturate(180%) blur(24px)
-  - Premium button styling with gradient backgrounds and hover effects
-  - Sophisticated card components with subtle shadows and transitions
-  - Text gradient effects for visual hierarchy
-  - Gradient mesh backgrounds for depth
-- **Complete Color Migration**: Updated all components from the previous 4-color system
-- **Maintained Functionality**: All UI states remain clear with Apple-level polish
+### Award-Level UX/UI Redesign (March 2026)
+- **Design Philosophy**: Guided by principles from Norman, Nielsen, Wroblewski, Rynzhuk, Kuznetsov, Cuberto, IDEO, Wozniak, Tesla, and chakra frequency theory
+- **Deep-Black Color System**:
+  - Surface 0: #0A0A0F (near-black with subtle blue undertone) - base background
+  - Surface 1: #111118 - primary card/component backgrounds
+  - Surface 2: #16161F - elevated elements
+  - Surface 3: #1C1C28 - highlighted/active elements
+  - Surface 4: #242432 - highest elevation
+  - #8BF9F5 (Cyan) - Primary brand accent
+  - #EF476F (Pink) - Secondary accent
+  - #FFA266 (Orange) - Warm accent
+  - #E8EAED - Primary text color
+- **Frequency-Mapped Floor Colors** (Chakra-inspired):
+  - Floor 1 (Vocal Fry): #FF4444 (Red - Root)
+  - Floor 2 (Chest Voice): #FF8B3D (Orange - Sacral)
+  - Floor 3 (Mixed Voice): #FFD700 (Gold - Solar Plexus)
+  - Floor 4 (Head Voice): #4ECDC4 (Teal - Heart/Throat)
+  - Floor 5 (Whistle): #A855F7 (Violet - Crown)
+- **Typography**: Inter font family with tight tracking, 800-weight display headings
+- **Glassmorphism**: Refined `.glass`, `.glass-subtle`, `.glass-strong` with deeper blur and subtler borders
+- **Premium Animations**: Spring curves (cubic-bezier(0.22, 1, 0.36, 1)), float, breathe, shimmer, pulse-ring, scale-in, slide-up
+- **Navigation**: Floating pill-shaped bottom bar with haptic feedback, breathing logo glow
+- **Component System**: card-elevated with hover lift, glow-cyan/pink/orange/purple utility classes, gradient text utilities
+- **All Pages Redesigned**: Home, Dashboard, Courses, Community, Group, Pricing - all using new design system
 
 ### Discord Integration (January 22, 2025 - Merged with Community)
 - **OAuth Integration**: Complete Discord authentication system with connection management

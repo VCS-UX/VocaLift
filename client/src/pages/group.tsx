@@ -3,22 +3,20 @@ import { useParams, Link } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient, apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { Users, Heart, MessageSquare, Upload, Video, Image, Lock, Crown, Star, ArrowLeft } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { Users, Heart, MessageSquare, Video, Image, Lock, Crown, Star, ArrowLeft, Send, Sparkles, X, Play } from "lucide-react";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-// Subscription tiers
 const TIERS = {
-  dreamer: { name: "Dreamer", price: 0, color: "bg-[#718F94]" },
-  innovator: { name: "Innovator", price: 99, color: "bg-[#8BF9F5]" },
-  pioneer: { name: "Pioneer", price: 399, color: "bg-[#FFA266]", badge: "✨" }
+  dreamer: { name: "Dreamer", price: 0, color: "bg-[var(--brand-muted)]" },
+  innovator: { name: "Innovator", price: 99, color: "bg-[var(--brand-cyan)]" },
+  pioneer: { name: "Pioneer", price: 399, color: "bg-gradient-to-r from-[var(--brand-orange)] to-[var(--brand-pink)]", badge: "✨" }
 };
 
 export default function GroupDetail() {
@@ -28,12 +26,12 @@ export default function GroupDetail() {
   const [selectedMedia, setSelectedMedia] = useState<File | null>(null);
   const [mediaPreview, setMediaPreview] = useState<string | null>(null);
   const [upgradeDialog, setUpgradeDialog] = useState(false);
+  const [activeTab, setActiveTab] = useState("posts");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
-  const userId = 1; // TODO: Get from auth context
-  const userTier = "dreamer"; // TODO: Get from user data
+  const userId = 1;
+  const userTier = "dreamer";
 
-  // Fetch group details
   const { data: group, isLoading: groupLoading } = useQuery({
     queryKey: ["/api/groups", groupId],
     queryFn: async () => {
@@ -42,7 +40,6 @@ export default function GroupDetail() {
     },
   });
 
-  // Fetch group posts
   const { data: posts = [] } = useQuery({
     queryKey: ["/api/posts", groupId],
     queryFn: async () => {
@@ -51,7 +48,6 @@ export default function GroupDetail() {
     },
   });
 
-  // Check if user is member
   const { data: membership } = useQuery({
     queryKey: [`/api/groups/${groupId}/members/${userId}`],
     queryFn: async () => {
@@ -60,7 +56,6 @@ export default function GroupDetail() {
     },
   });
 
-  // Join group mutation
   const joinGroupMutation = useMutation({
     mutationFn: async () => {
       await apiRequest("POST", `/api/groups/${groupId}/join`);
@@ -75,7 +70,6 @@ export default function GroupDetail() {
     },
   });
 
-  // Create post mutation
   const createPostMutation = useMutation({
     mutationFn: async () => {
       const formData = new FormData();
@@ -83,7 +77,6 @@ export default function GroupDetail() {
       formData.append("groupId", groupId.toString());
       
       if (selectedMedia) {
-        // Check if it's Pioneer-only content
         if (selectedMedia.type.startsWith("video/") && userTier !== "pioneer") {
           setUpgradeDialog(true);
           throw new Error("Video uploads require Pioneer tier");
@@ -120,7 +113,6 @@ export default function GroupDetail() {
     },
   });
 
-  // Like post mutation
   const likePostMutation = useMutation({
     mutationFn: async (postId: number) => {
       await apiRequest("POST", `/api/posts/${postId}/like`);
@@ -133,7 +125,6 @@ export default function GroupDetail() {
   const handleMediaSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      // Check file size (60s video roughly 30MB)
       if (file.size > 30 * 1024 * 1024) {
         toast({
           title: "File too large",
@@ -144,8 +135,6 @@ export default function GroupDetail() {
       }
 
       setSelectedMedia(file);
-      
-      // Create preview
       const reader = new FileReader();
       reader.onloadend = () => {
         setMediaPreview(reader.result as string);
@@ -156,19 +145,29 @@ export default function GroupDetail() {
 
   if (groupLoading) {
     return (
-      <div className="min-h-screen bg-[#3A3A3A] p-8 flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-[#8BF9F5] border-t-transparent rounded-full" />
+      <div className="min-h-screen surface-0 flex items-center justify-center">
+        <div className="relative">
+          <div className="w-12 h-12 rounded-full border-2 border-[var(--brand-cyan)]/30 border-t-[var(--brand-cyan)] animate-spin" />
+          <div className="absolute inset-0 w-12 h-12 rounded-full animate-pulse-ring border border-[var(--brand-cyan)]/20" />
+        </div>
       </div>
     );
   }
 
   if (!group) {
     return (
-      <div className="min-h-screen bg-[#3A3A3A] p-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-2xl font-bold text-[#F3F6F6] mb-4">Group not found</h1>
+      <div className="min-h-screen surface-0 flex items-center justify-center px-4">
+        <div className="text-center space-y-4">
+          <div className="w-16 h-16 rounded-full surface-2 flex items-center justify-center mx-auto mb-6">
+            <Users className="w-8 h-8 text-[var(--brand-muted)]" />
+          </div>
+          <h1 className="title-lg text-[var(--brand-text)]">Group not found</h1>
+          <p className="body-md text-[var(--brand-text-secondary)]">This group may have been removed or doesn't exist.</p>
           <Link href="/community">
-            <Button variant="outline">Back to Community</Button>
+            <Button className="btn-secondary mt-4">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              Back to Community
+            </Button>
           </Link>
         </div>
       </div>
@@ -177,42 +176,71 @@ export default function GroupDetail() {
 
   const isMember = !!membership;
   const isPioneerGroup = group.name?.includes("Nick Cooper");
+  const mediaPosts = posts.filter((post: any) => post.mediaUrl);
+
+  const tabs = [
+    { id: "posts", label: "Posts", count: posts.length },
+    { id: "media", label: "Media", count: mediaPosts.length },
+    { id: "members", label: "Members", count: group.memberCount || 0 },
+  ];
 
   return (
-    <div className="min-h-screen bg-[#3A3A3A] p-8">
-      <div className="max-w-4xl mx-auto space-y-6">
-        {/* Back button */}
-        <Link href="/community">
-          <Button variant="ghost" className="text-[#718F94] hover:text-[#8BF9F5]">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Community
-          </Button>
-        </Link>
+    <div className="min-h-screen surface-0 pb-24">
+      <div className="relative overflow-hidden">
+        <div className="absolute inset-0 h-[280px]">
+          {isPioneerGroup ? (
+            <div className="w-full h-full bg-gradient-to-br from-[var(--brand-orange)]/20 via-[var(--brand-pink)]/15 to-[var(--brand-orange)]/10 animate-gradient-shift" style={{ backgroundSize: '200% 200%' }} />
+          ) : (
+            <div className="w-full h-full bg-gradient-to-br from-[var(--brand-cyan)]/15 via-[var(--surface-2)] to-[var(--brand-pink)]/10" />
+          )}
+          <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[var(--surface-0)]" />
+          <div className="absolute inset-0 gradient-mesh opacity-50" />
+        </div>
 
-        {/* Group header */}
-        <Card className="bg-[#3A3A3A]/50 border-[#718F94]/20">
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <h1 className="text-3xl font-bold text-[#F3F6F6]">{group.name}</h1>
+        <div className="relative mobile-container pt-6 pb-8">
+          <Link href="/community">
+            <button className="flex items-center gap-2 text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] transition-colors duration-300 mb-8 group">
+              <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300" />
+              <span className="body-md">Community</span>
+            </button>
+          </Link>
+
+          <div className="space-y-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="flex-1 space-y-3">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <h1 className="title-xl text-[var(--brand-text)]">{group.name}</h1>
                   {isPioneerGroup && (
-                    <Badge className="bg-gradient-to-r from-[#FFA266] to-[#EF476F] text-white">
-                      Pioneer Only ✨
-                    </Badge>
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-gradient-to-r from-[var(--brand-orange)] to-[var(--brand-pink)] text-white shadow-lg shadow-[var(--brand-orange)]/20">
+                      <Sparkles className="w-3 h-3" />
+                      Pioneer
+                    </span>
                   )}
-                  {group.isPrivate && <Lock className="w-5 h-5 text-[#718F94]" />}
+                  {group.isPrivate && (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium surface-3 text-[var(--brand-text-secondary)] border border-white/6">
+                      <Lock className="w-3 h-3" />
+                      Private
+                    </span>
+                  )}
                 </div>
-                <CardDescription className="text-[#718F94]">{group.description}</CardDescription>
-                <div className="flex items-center gap-4 text-sm text-[#718F94]">
-                  <span className="flex items-center gap-1">
-                    <Users className="w-4 h-4" />
-                    {group.memberCount || 0} members
+                <p className="body-md text-[var(--brand-text-secondary)] max-w-lg">{group.description}</p>
+                <div className="flex items-center gap-5 pt-1">
+                  <span className="flex items-center gap-2 text-sm text-[var(--brand-text-secondary)]">
+                    <div className="flex -space-x-2">
+                      {[1, 2, 3].map((i) => (
+                        <div key={i} className="w-6 h-6 rounded-full surface-3 border-2 border-[var(--surface-0)] flex items-center justify-center">
+                          <span className="text-[8px] text-[var(--brand-text-secondary)]">{i}</span>
+                        </div>
+                      ))}
+                    </div>
+                    <span className="font-medium">{group.memberCount || 0} members</span>
                   </span>
-                  <span>Created {format(new Date(group.createdAt), "MMM d, yyyy")}</span>
+                  <span className="text-sm text-[var(--brand-muted)]">
+                    Created {format(new Date(group.createdAt), "MMM d, yyyy")}
+                  </span>
                 </div>
               </div>
-              
+
               {!isMember && (
                 <Button
                   onClick={() => {
@@ -223,258 +251,333 @@ export default function GroupDetail() {
                     }
                   }}
                   disabled={joinGroupMutation.isPending}
-                  className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+                  className="btn-primary px-6 py-2.5 text-sm shrink-0"
                 >
                   Join Group
                 </Button>
               )}
             </div>
-          </CardHeader>
-        </Card>
+          </div>
+        </div>
+      </div>
 
-        {/* Content tabs */}
-        <Tabs defaultValue="posts" className="space-y-4">
-          <TabsList className="bg-[#3A3A3A]/50 border border-[#718F94]/20">
-            <TabsTrigger value="posts">Posts</TabsTrigger>
-            <TabsTrigger value="media">Media</TabsTrigger>
-            <TabsTrigger value="members">Members</TabsTrigger>
-          </TabsList>
+      <div className="mobile-container -mt-2">
+        <div className="glass-subtle p-1 flex gap-1 mb-6">
+          {tabs.map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`flex-1 py-2.5 px-4 rounded-xl text-sm font-medium transition-all duration-300 ${
+                activeTab === tab.id
+                  ? "surface-2 text-[var(--brand-text)] shadow-lg"
+                  : "text-[var(--brand-text-secondary)] hover:text-[var(--brand-text)]"
+              }`}
+            >
+              {tab.label}
+              {tab.count > 0 && (
+                <span className={`ml-1.5 text-xs ${activeTab === tab.id ? "text-[var(--brand-cyan)]" : "text-[var(--brand-muted)]"}`}>
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
 
-          <TabsContent value="posts" className="space-y-4">
-            {/* Create post */}
+        {activeTab === "posts" && (
+          <div className="space-y-4 animate-slide-up">
             {isMember && (
-              <Card className="bg-[#3A3A3A]/50 border-[#718F94]/20">
-                <CardContent className="pt-6">
-                  <div className="space-y-4">
-                    <Textarea
-                      placeholder="Share something with the group..."
-                      value={newPostContent}
-                      onChange={(e) => setNewPostContent(e.target.value)}
-                      className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] min-h-[100px]"
-                    />
-                    
-                    {mediaPreview && (
-                      <div className="relative">
-                        {selectedMedia?.type.startsWith("image/") ? (
-                          <img src={mediaPreview} alt="Preview" className="rounded-lg max-h-64 object-cover" />
-                        ) : (
-                          <video src={mediaPreview} className="rounded-lg max-h-64" controls />
+              <div className="glass rounded-2xl p-5 space-y-4">
+                <div className="flex items-start gap-3">
+                  <Avatar className="w-9 h-9 ring-2 ring-white/6">
+                    <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${userId}`} />
+                    <AvatarFallback className="surface-3 text-xs">U</AvatarFallback>
+                  </Avatar>
+                  <Textarea
+                    placeholder="Share something with the group..."
+                    value={newPostContent}
+                    onChange={(e) => setNewPostContent(e.target.value)}
+                    className="flex-1 bg-transparent border-none text-[var(--brand-text)] placeholder:text-[var(--brand-muted)] resize-none min-h-[60px] focus-visible:ring-0 p-0 text-[15px]"
+                  />
+                </div>
+
+                {mediaPreview && (
+                  <div className="relative rounded-xl overflow-hidden">
+                    {selectedMedia?.type.startsWith("image/") ? (
+                      <img src={mediaPreview} alt="Preview" className="w-full max-h-64 object-cover rounded-xl" />
+                    ) : (
+                      <video src={mediaPreview} className="w-full max-h-64 rounded-xl" controls />
+                    )}
+                    <button
+                      className="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/60 backdrop-blur-sm flex items-center justify-center hover:bg-black/80 transition-colors"
+                      onClick={() => {
+                        setSelectedMedia(null);
+                        setMediaPreview(null);
+                      }}
+                    >
+                      <X className="w-4 h-4 text-white" />
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between pt-1 border-t border-white/6">
+                  <TooltipProvider>
+                    <div className="flex gap-1 pt-3">
+                      <Input
+                        ref={fileInputRef}
+                        type="file"
+                        accept="image/*,video/*"
+                        onChange={handleMediaSelect}
+                        className="hidden"
+                      />
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => fileInputRef.current?.click()}
+                            className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--brand-muted)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/10 transition-all duration-200"
+                          >
+                            <Image className="w-[18px] h-[18px]" />
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" className="surface-3 text-[var(--brand-text)] border-white/6 text-xs">
+                          Add image
+                        </TooltipContent>
+                      </Tooltip>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <button
+                            onClick={() => {
+                              if (userTier !== "pioneer") {
+                                setUpgradeDialog(true);
+                              } else {
+                                fileInputRef.current?.click();
+                              }
+                            }}
+                            className="w-9 h-9 rounded-xl flex items-center justify-center text-[var(--brand-muted)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/10 transition-all duration-200 relative"
+                          >
+                            <Video className="w-[18px] h-[18px]" />
+                            {userTier !== "pioneer" && (
+                              <Crown className="w-2.5 h-2.5 text-[var(--brand-orange)] absolute -top-0.5 -right-0.5" />
+                            )}
+                          </button>
+                        </TooltipTrigger>
+                        <TooltipContent side="bottom" className="surface-3 text-[var(--brand-text)] border-white/6 text-xs">
+                          {userTier !== "pioneer" ? "Video (Pioneer only)" : "Add video"}
+                        </TooltipContent>
+                      </Tooltip>
+                    </div>
+                  </TooltipProvider>
+                  <Button
+                    onClick={() => createPostMutation.mutate()}
+                    disabled={!newPostContent || createPostMutation.isPending}
+                    className="btn-primary px-5 py-2 text-sm mt-3 disabled:opacity-30"
+                  >
+                    <Send className="w-4 h-4 mr-2" />
+                    Post
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {posts.length === 0 && (
+              <div className="text-center py-16">
+                <div className="w-14 h-14 rounded-2xl surface-2 flex items-center justify-center mx-auto mb-4">
+                  <MessageSquare className="w-7 h-7 text-[var(--brand-muted)]" />
+                </div>
+                <p className="body-md text-[var(--brand-text-secondary)]">No posts yet. Be the first to share!</p>
+              </div>
+            )}
+
+            {posts.map((post: any, index: number) => (
+              <div
+                key={post.id}
+                className="glass rounded-2xl p-5 transition-all duration-300 hover:border-white/10"
+                style={{ animationDelay: `${index * 0.05}s` }}
+              >
+                <div className="flex items-start gap-3">
+                  <Avatar className="w-10 h-10 ring-2 ring-white/6">
+                    <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${post.userId}`} />
+                    <AvatarFallback className="surface-3 text-xs">U{post.userId}</AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1 min-w-0 space-y-2.5">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <span className="font-semibold text-[var(--brand-text)] text-[15px]">User {post.userId}</span>
+                        {post.userId === 1 && (
+                          <Badge className={`${TIERS[userTier as keyof typeof TIERS].color} text-white text-[10px] px-2 py-0.5 rounded-full`}>
+                            {TIERS[userTier as keyof typeof TIERS].name}
+                          </Badge>
                         )}
-                        <Button
-                          size="sm"
-                          variant="destructive"
-                          className="absolute top-2 right-2"
-                          onClick={() => {
-                            setSelectedMedia(null);
-                            setMediaPreview(null);
-                          }}
-                        >
-                          Remove
-                        </Button>
+                      </div>
+                      <span className="text-xs text-[var(--brand-muted)]">
+                        {format(new Date(post.createdAt), "MMM d, h:mm a")}
+                      </span>
+                    </div>
+                    <p className="text-[var(--brand-text)] text-[15px] leading-relaxed">{post.content}</p>
+
+                    {post.mediaUrl && (
+                      <div className="mt-3 rounded-xl overflow-hidden">
+                        {post.mediaType === "image" ? (
+                          <img src={post.mediaUrl} alt="Post media" className="w-full max-h-[400px] object-cover rounded-xl" />
+                        ) : post.mediaType === "video" ? (
+                          <video src={post.mediaUrl} className="w-full max-h-[400px] rounded-xl" controls />
+                        ) : null}
                       </div>
                     )}
 
-                    <div className="flex items-center justify-between">
-                      <div className="flex gap-2">
-                        <Input
-                          ref={fileInputRef}
-                          type="file"
-                          accept="image/*,video/*"
-                          onChange={handleMediaSelect}
-                          className="hidden"
-                        />
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => fileInputRef.current?.click()}
-                          className="border-[#718F94]/20 text-[#718F94]"
-                        >
-                          <Image className="w-4 h-4 mr-2" />
-                          Image
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => {
-                            if (userTier !== "pioneer") {
-                              setUpgradeDialog(true);
-                            } else {
-                              fileInputRef.current?.click();
-                            }
-                          }}
-                          className="border-[#718F94]/20 text-[#718F94]"
-                        >
-                          <Video className="w-4 h-4 mr-2" />
-                          Video {userTier !== "pioneer" && <Crown className="w-3 h-3 ml-1 text-[#FFA266]" />}
-                        </Button>
-                      </div>
-                      <Button
-                        onClick={() => createPostMutation.mutate()}
-                        disabled={!newPostContent || createPostMutation.isPending}
-                        className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+                    <div className="flex items-center gap-1 pt-2">
+                      <button
+                        onClick={() => likePostMutation.mutate(post.id)}
+                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-[var(--brand-text-secondary)] hover:text-[var(--brand-pink)] hover:bg-[var(--brand-pink)]/10 transition-all duration-200 active:scale-95"
                       >
-                        Post
-                      </Button>
+                        <Heart className="w-4 h-4" />
+                        <span>{post.likesCount || 0}</span>
+                      </button>
+                      <button className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/10 transition-all duration-200 active:scale-95">
+                        <MessageSquare className="w-4 h-4" />
+                        <span>{post.commentsCount || 0}</span>
+                      </button>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            )}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
-            {/* Posts feed */}
-            {posts.map((post: any) => (
-              <Card key={post.id} className="bg-[#3A3A3A]/50 border-[#718F94]/20">
-                <CardContent className="pt-6">
-                  <div className="flex items-start gap-3">
-                    <Avatar className="w-10 h-10">
-                      <AvatarImage src={`https://api.dicebear.com/7.x/avataaars/svg?seed=${post.userId}`} />
-                      <AvatarFallback>U{post.userId}</AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <span className="font-medium text-[#F3F6F6]">User {post.userId}</span>
-                          {post.userId === 1 && (
-                            <Badge className={TIERS[userTier as keyof typeof TIERS].color}>
-                              {TIERS[userTier as keyof typeof TIERS].name}
-                            </Badge>
-                          )}
+        {activeTab === "media" && (
+          <div className="animate-slide-up">
+            {mediaPosts.length === 0 ? (
+              <div className="text-center py-16">
+                <div className="w-14 h-14 rounded-2xl surface-2 flex items-center justify-center mx-auto mb-4">
+                  <Image className="w-7 h-7 text-[var(--brand-muted)]" />
+                </div>
+                <p className="body-md text-[var(--brand-text-secondary)]">No media shared yet.</p>
+              </div>
+            ) : (
+              <div className="columns-2 md:columns-3 gap-3 space-y-3">
+                {mediaPosts.map((post: any) => (
+                  <div key={post.id} className="relative group break-inside-avoid rounded-xl overflow-hidden">
+                    {post.mediaType === "image" ? (
+                      <img
+                        src={post.mediaUrl}
+                        alt="Media"
+                        className="w-full object-cover rounded-xl transition-transform duration-500 group-hover:scale-105"
+                      />
+                    ) : (
+                      <div className="relative">
+                        <video
+                          src={post.mediaUrl}
+                          className="w-full object-cover rounded-xl"
+                        />
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <Play className="w-5 h-5 text-white ml-0.5" />
+                          </div>
                         </div>
-                        <span className="text-sm text-[#718F94]">
-                          {format(new Date(post.createdAt), "MMM d, h:mm a")}
+                      </div>
+                    )}
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-all duration-300 rounded-xl flex items-end p-3">
+                      <div className="flex items-center gap-4 text-white/90 text-sm">
+                        <span className="flex items-center gap-1">
+                          <Heart className="w-3.5 h-3.5" />
+                          {post.likesCount || 0}
+                        </span>
+                        <span className="flex items-center gap-1">
+                          <MessageSquare className="w-3.5 h-3.5" />
+                          {post.commentsCount || 0}
                         </span>
                       </div>
-                      <p className="text-[#F3F6F6]">{post.content}</p>
-                      
-                      {post.mediaUrl && (
-                        <div className="mt-3">
-                          {post.mediaType === "image" ? (
-                            <img src={post.mediaUrl} alt="Post media" className="rounded-lg max-h-96 object-cover" />
-                          ) : post.mediaType === "video" ? (
-                            <video src={post.mediaUrl} className="rounded-lg max-h-96 w-full" controls />
-                          ) : null}
-                        </div>
-                      )}
-
-                      <div className="flex items-center gap-4 pt-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => likePostMutation.mutate(post.id)}
-                          className="text-[#718F94] hover:text-[#8BF9F5]"
-                        >
-                          <Heart className="w-4 h-4 mr-1" />
-                          {post.likesCount || 0}
-                        </Button>
-                        <Button variant="ghost" size="sm" className="text-[#718F94] hover:text-[#8BF9F5]">
-                          <MessageSquare className="w-4 h-4 mr-1" />
-                          {post.commentsCount || 0}
-                        </Button>
-                      </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
-          </TabsContent>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
 
-          <TabsContent value="media" className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {posts
-              .filter((post: any) => post.mediaUrl)
-              .map((post: any) => (
-                <div key={post.id} className="relative group">
-                  {post.mediaType === "image" ? (
-                    <img
-                      src={post.mediaUrl}
-                      alt="Media"
-                      className="w-full aspect-square object-cover rounded-lg"
-                    />
-                  ) : (
-                    <video
-                      src={post.mediaUrl}
-                      className="w-full aspect-square object-cover rounded-lg"
-                    />
-                  )}
-                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity rounded-lg flex items-center justify-center">
-                    <div className="text-white text-center">
-                      <div className="flex items-center gap-2 text-sm">
-                        <Heart className="w-4 h-4" />
-                        {post.likesCount || 0}
-                        <MessageSquare className="w-4 h-4 ml-2" />
-                        {post.commentsCount || 0}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-          </TabsContent>
-
-          <TabsContent value="members">
-            <Card className="bg-[#3A3A3A]/50 border-[#718F94]/20">
-              <CardContent className="pt-6">
-                <p className="text-[#718F94]">Member list coming soon...</p>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-
-        {/* Upgrade dialog */}
-        <Dialog open={upgradeDialog} onOpenChange={setUpgradeDialog}>
-          <DialogContent className="bg-[#3A3A3A] border-[#718F94]/20">
-            <DialogHeader>
-              <DialogTitle className="text-[#F3F6F6] text-xl">Upgrade to Pioneer</DialogTitle>
-              <DialogDescription className="text-[#718F94] space-y-4">
-                <p>This feature requires a Pioneer subscription.</p>
-                <div className="bg-gradient-to-br from-[#FFA266]/20 to-[#EF476F]/20 p-6 rounded-lg space-y-3">
-                  <h3 className="text-[#F3F6F6] font-semibold text-lg flex items-center gap-2">
-                    Pioneer Tier <span className="text-2xl">✨</span>
-                  </h3>
-                  <p className="text-[#F3F6F6] text-2xl font-bold">$399/month</p>
-                  <ul className="space-y-2 text-[#F3F6F6]">
-                    <li className="flex items-center gap-2">
-                      <Star className="w-4 h-4 text-[#FFA266]" />
-                      Upload 60-second videos
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Star className="w-4 h-4 text-[#FFA266]" />
-                      Weekly group calls with Nick Cooper
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Star className="w-4 h-4 text-[#FFA266]" />
-                      Exclusive Pioneer-only groups
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <Star className="w-4 h-4 text-[#FFA266]" />
-                      Priority support and feedback
-                    </li>
-                  </ul>
-                </div>
-              </DialogDescription>
-            </DialogHeader>
-            <div className="flex gap-3 mt-4">
-              <Button
-                onClick={() => setUpgradeDialog(false)}
-                variant="outline"
-                className="flex-1"
-              >
-                Maybe Later
-              </Button>
-              <Button
-                onClick={() => {
-                  // TODO: Implement Stripe subscription
-                  toast({
-                    title: "Coming soon!",
-                    description: "Subscription upgrades will be available shortly.",
-                  });
-                }}
-                className="flex-1 bg-gradient-to-r from-[#FFA266] to-[#EF476F] text-white hover:opacity-90"
-              >
-                Upgrade Now
-              </Button>
+        {activeTab === "members" && (
+          <div className="animate-slide-up">
+            <div className="glass rounded-2xl p-8 text-center">
+              <div className="w-14 h-14 rounded-2xl surface-2 flex items-center justify-center mx-auto mb-4">
+                <Users className="w-7 h-7 text-[var(--brand-muted)]" />
+              </div>
+              <p className="body-md text-[var(--brand-text-secondary)]">Member list coming soon...</p>
             </div>
-          </DialogContent>
-        </Dialog>
+          </div>
+        )}
       </div>
+
+      <Dialog open={upgradeDialog} onOpenChange={setUpgradeDialog}>
+        <DialogContent className="surface-1 border-0 rounded-3xl overflow-hidden max-w-md p-0">
+          <div className="relative">
+            <div className="absolute inset-0 bg-gradient-to-br from-[var(--brand-orange)]/20 via-transparent to-[var(--brand-pink)]/20" />
+            <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-[var(--brand-orange)]/10 blur-3xl" />
+            <div className="absolute -bottom-20 -left-20 w-40 h-40 rounded-full bg-[var(--brand-pink)]/10 blur-3xl" />
+
+            <div className="relative p-8 space-y-6">
+              <DialogHeader className="space-y-3">
+                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[var(--brand-orange)] to-[var(--brand-pink)] flex items-center justify-center mx-auto shadow-lg shadow-[var(--brand-orange)]/20">
+                  <Crown className="w-8 h-8 text-white" />
+                </div>
+                <DialogTitle className="text-[var(--brand-text)] title-lg text-center">
+                  Upgrade to Pioneer
+                </DialogTitle>
+                <DialogDescription className="text-[var(--brand-text-secondary)] text-center body-md">
+                  Unlock premium features and join an exclusive community
+                </DialogDescription>
+              </DialogHeader>
+
+              <div className="rounded-2xl p-1 bg-gradient-to-br from-[var(--brand-orange)]/40 to-[var(--brand-pink)]/40 animate-gradient-shift" style={{ backgroundSize: '200% 200%' }}>
+                <div className="surface-2 rounded-[14px] p-6 space-y-4">
+                  <div className="flex items-baseline justify-between">
+                    <span className="text-gradient-warm text-lg font-bold">Pioneer</span>
+                    <div className="text-right">
+                      <span className="text-2xl font-bold text-[var(--brand-text)]">$399</span>
+                      <span className="text-sm text-[var(--brand-muted)]">/mo</span>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    {[
+                      "Upload 60-second videos",
+                      "Weekly group calls with Nick Cooper",
+                      "Exclusive Pioneer-only groups",
+                      "Priority support and feedback",
+                    ].map((feature, i) => (
+                      <div key={i} className="flex items-center gap-3">
+                        <div className="w-5 h-5 rounded-full bg-[var(--brand-orange)]/15 flex items-center justify-center shrink-0">
+                          <Star className="w-3 h-3 text-[var(--brand-orange)]" />
+                        </div>
+                        <span className="text-sm text-[var(--brand-text)]">{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex gap-3">
+                <Button
+                  onClick={() => setUpgradeDialog(false)}
+                  className="flex-1 btn-secondary py-3"
+                >
+                  Maybe Later
+                </Button>
+                <Button
+                  onClick={() => {
+                    toast({
+                      title: "Coming soon!",
+                      description: "Subscription upgrades will be available shortly.",
+                    });
+                  }}
+                  className="flex-1 bg-gradient-to-r from-[var(--brand-orange)] to-[var(--brand-pink)] text-white hover:opacity-90 py-3 rounded-xl font-semibold shadow-lg shadow-[var(--brand-orange)]/20 transition-all duration-300 hover:shadow-xl hover:shadow-[var(--brand-orange)]/30 active:scale-[0.97]"
+                >
+                  <Sparkles className="w-4 h-4 mr-2" />
+                  Upgrade Now
+                </Button>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -3,22 +3,13 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Users, Trophy, Target, MessageSquare, Heart, TrendingUp, Star, MoreVertical, Flag, Bot, CheckCircle, ExternalLink, Settings, Share2, XCircle } from "lucide-react";
+import { Users, Trophy, Target, MessageSquare, Heart, Star, Bot, CheckCircle, Share2, XCircle, Plus, Clock, Flame, Send, Image, Smile, Lock, Sparkles } from "lucide-react";
 import { format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 import {
   Dialog,
   DialogContent,
@@ -30,7 +21,6 @@ import {
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
-import { Plus } from "lucide-react";
 import { Switch } from "@/components/ui/switch";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { SiDiscord } from "react-icons/si";
@@ -66,7 +56,44 @@ interface DiscordShareSettings {
   selectedServerId?: number | null;
 }
 
+function ProgressRing({ progress, size = 56, strokeWidth = 4, color = "var(--brand-cyan)" }: { progress: number; size?: number; strokeWidth?: number; color?: string }) {
+  const radius = (size - strokeWidth) / 2;
+  const circumference = 2 * Math.PI * radius;
+  const offset = circumference - (progress / 100) * circumference;
+
+  return (
+    <div className="relative" style={{ width: size, height: size }}>
+      <svg width={size} height={size} className="transform -rotate-90">
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke="rgba(255,255,255,0.06)"
+          strokeWidth={strokeWidth}
+        />
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={radius}
+          fill="none"
+          stroke={color}
+          strokeWidth={strokeWidth}
+          strokeDasharray={circumference}
+          strokeDashoffset={offset}
+          strokeLinecap="round"
+          style={{ transition: "stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1)" }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-xs font-semibold" style={{ color }}>{progress}%</span>
+      </div>
+    </div>
+  );
+}
+
 export default function Community() {
+  const [activeTab, setActiveTab] = useState("groups");
   const [selectedGroupId, setSelectedGroupId] = useState<number | null>(null);
   const [newPostContent, setNewPostContent] = useState("");
   const [reportDialog, setReportDialog] = useState<{ open: boolean; postId?: number; commentId?: number }>({ open: false });
@@ -81,9 +108,8 @@ export default function Community() {
     maxMembers: 100
   });
   const { toast } = useToast();
-  const userId = 1; // TODO: Get from auth context
+  const userId = 1;
   
-  // Discord state
   const [shareSettings, setShareSettings] = useState({
     shareAchievements: true,
     shareProgress: true,
@@ -91,27 +117,18 @@ export default function Community() {
     selectedServerId: null as number | null
   });
 
-  // Fetch groups
-  const { data: groups = [] } = useQuery({
-    queryKey: ["/api/groups"],
-  });
+  const tabs = [
+    { id: "groups", label: "Groups", icon: Users },
+    { id: "feed", label: "Feed", icon: MessageSquare },
+    { id: "challenges", label: "Challenges", icon: Target },
+    { id: "achievements", label: "Badges", icon: Trophy },
+    { id: "discord", label: "Discord", icon: SiDiscord },
+  ];
 
-  // Fetch user's groups
-  const { data: userGroups = [] } = useQuery({
-    queryKey: [`/api/users/${userId}/groups`],
-  });
-
-  // Fetch challenges
-  const { data: challenges = [] } = useQuery({
-    queryKey: ["/api/challenges"],
-  });
-
-  // Fetch user's challenges
-  const { data: userChallenges = [] } = useQuery({
-    queryKey: [`/api/users/${userId}/challenges`],
-  });
-
-  // Fetch posts for selected group
+  const { data: groups = [] } = useQuery({ queryKey: ["/api/groups"] });
+  const { data: userGroups = [] } = useQuery({ queryKey: [`/api/users/${userId}/groups`] });
+  const { data: challenges = [] } = useQuery({ queryKey: ["/api/challenges"] });
+  const { data: userChallenges = [] } = useQuery({ queryKey: [`/api/users/${userId}/challenges`] });
   const { data: posts = [] } = useQuery({
     queryKey: ["/api/posts", selectedGroupId],
     queryFn: async () => {
@@ -120,44 +137,31 @@ export default function Community() {
       return res.json();
     },
   });
+  const { data: userBadges = [] } = useQuery({ queryKey: [`/api/users/${userId}/badges`] });
+  const { data: allBadges = [] } = useQuery({ queryKey: ["/api/badges"] });
 
-  // Fetch user's badges
-  const { data: userBadges = [] } = useQuery({
-    queryKey: [`/api/users/${userId}/badges`],
-  });
-
-  // Fetch all badges
-  const { data: allBadges = [] } = useQuery({
-    queryKey: ["/api/badges"],
-  });
-
-  // Discord queries
-  const { data: discordConnection, isLoading: connectionLoading } = useQuery<DiscordConnection>({
+  const { data: discordConnection } = useQuery<DiscordConnection>({
     queryKey: [`/api/discord/connection/${userId}`],
   });
-
   const { data: servers = [] } = useQuery<DiscordServer[]>({
     queryKey: ["/api/discord/servers"],
     enabled: !!discordConnection,
   });
-
   const { data: discordSettings } = useQuery<DiscordShareSettings>({
     queryKey: [`/api/discord/settings/${userId}`],
   });
 
-  // Update share settings when they load
   useEffect(() => {
     if (discordSettings) {
       setShareSettings({
         shareAchievements: discordSettings.shareAchievements,
         shareProgress: discordSettings.shareProgress,
         shareSessions: discordSettings.shareSessions,
-        selectedServerId: discordSettings.selectedServerId,
+        selectedServerId: discordSettings.selectedServerId ?? null,
       });
     }
   }, [discordSettings]);
 
-  // Join group mutation
   const joinGroupMutation = useMutation({
     mutationFn: async (groupId: number) => {
       const res = await apiRequest("POST", `/api/groups/${groupId}/join`, { userId });
@@ -166,31 +170,16 @@ export default function Community() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
       queryClient.invalidateQueries({ queryKey: [`/api/users/${userId}/groups`] });
-      toast({
-        title: "Joined group!",
-        description: "You are now a member of this group.",
-      });
+      toast({ title: "Joined group!", description: "You are now a member of this group." });
     },
     onError: () => {
-      toast({
-        title: "Failed to join group",
-        description: "Please try again later.",
-        variant: "destructive",
-      });
+      toast({ title: "Failed to join group", description: "Please try again later.", variant: "destructive" });
     },
   });
 
-
-
-  // Create post mutation
   const createPostMutation = useMutation({
     mutationFn: async (content: string) => {
-      const res = await apiRequest("POST", "/api/posts", {
-        userId,
-        groupId: selectedGroupId,
-        content,
-        type: "text",
-      });
+      const res = await apiRequest("POST", "/api/posts", { userId, groupId: selectedGroupId, content, type: "text" });
       return res.json();
     },
     onSuccess: () => {
@@ -199,7 +188,6 @@ export default function Community() {
     },
   });
 
-  // Join challenge mutation
   const joinChallengeMutation = useMutation({
     mutationFn: async (challengeId: number) => {
       const res = await apiRequest("POST", `/api/challenges/${challengeId}/join`, { userId });
@@ -214,11 +202,8 @@ export default function Community() {
   const reportContentMutation = useMutation({
     mutationFn: async () => {
       await apiRequest("POST", "/api/admin/reports", {
-        reporterId: userId,
-        postId: reportDialog.postId,
-        commentId: reportDialog.commentId,
-        reason: reportReason,
-        description: reportDescription,
+        reporterId: userId, postId: reportDialog.postId, commentId: reportDialog.commentId,
+        reason: reportReason, description: reportDescription,
       });
     },
     onSuccess: () => {
@@ -228,53 +213,31 @@ export default function Community() {
       setReportDescription("");
     },
     onError: () => {
-      toast({ 
-        title: "Failed to submit report", 
-        description: "Please try again later",
-        variant: "destructive" 
-      });
+      toast({ title: "Failed to submit report", description: "Please try again later", variant: "destructive" });
     }
   });
 
   const createGroupMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("POST", "/api/groups", {
-        ...newGroupForm,
-        creatorId: userId,
-      });
+      await apiRequest("POST", "/api/groups", { ...newGroupForm, creatorId: userId });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/groups"] });
       toast({ title: "Group created successfully!" });
       setCreateGroupDialog(false);
-      setNewGroupForm({
-        name: "",
-        description: "",
-        tags: [],
-        isPrivate: false,
-        maxMembers: 100
-      });
+      setNewGroupForm({ name: "", description: "", tags: [], isPrivate: false, maxMembers: 100 });
     },
     onError: () => {
-      toast({ 
-        title: "Failed to create group", 
-        description: "Please check your input and try again",
-        variant: "destructive" 
-      });
+      toast({ title: "Failed to create group", description: "Please check your input and try again", variant: "destructive" });
     }
   });
 
-  // Discord mutations
   const connectDiscordMutation = useMutation({
-    mutationFn: async () => {
-      window.location.href = "/api/discord/auth";
-    },
+    mutationFn: async () => { window.location.href = "/api/discord/auth"; },
   });
 
   const disconnectDiscordMutation = useMutation({
-    mutationFn: async () => {
-      await apiRequest("DELETE", `/api/discord/connection/${userId}`);
-    },
+    mutationFn: async () => { await apiRequest("DELETE", `/api/discord/connection/${userId}`); },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/discord/connection/${userId}`] });
       toast({ title: "Discord disconnected successfully" });
@@ -285,9 +248,7 @@ export default function Community() {
     mutationFn: async (newSettings: typeof shareSettings) => {
       await apiRequest("PUT", `/api/discord/settings/${userId}`, newSettings);
     },
-    onSuccess: () => {
-      toast({ title: "Share settings updated" });
-    },
+    onSuccess: () => { toast({ title: "Share settings updated" }); },
   });
 
   const testShareMutation = useMutation({
@@ -295,331 +256,470 @@ export default function Community() {
       await apiRequest("POST", "/api/discord/test-share", { userId, type });
     },
     onSuccess: (_, type) => {
-      toast({ 
-        title: "Test sent!", 
-        description: `Check your Discord server for the test ${type} message` 
-      });
+      toast({ title: "Test sent!", description: `Check your Discord server for the test ${type} message` });
     },
     onError: () => {
-      toast({ 
-        title: "Test failed", 
-        description: "Make sure Discord is connected and a server is selected",
-        variant: "destructive" 
-      });
+      toast({ title: "Test failed", description: "Make sure Discord is connected and a server is selected", variant: "destructive" });
     },
   });
 
-  const isUserInGroup = (groupId: number) => {
-    return userGroups.some((group: any) => group.id === groupId);
-  };
-
+  const isUserInGroup = (groupId: number) => (userGroups as any[]).some((group: any) => group.id === groupId);
   const getUserChallengeProgress = (challengeId: number) => {
-    const participant = userChallenges.find((p: any) => p.challengeId === challengeId);
+    const participant = (userChallenges as any[]).find((p: any) => p.challengeId === challengeId);
     return participant?.progress || 0;
   };
 
+  const groupColors = ["var(--floor-1)", "var(--floor-2)", "var(--floor-3)", "var(--floor-4)", "var(--floor-5)"];
+
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-[#F3F6F6] mb-2">Community</h1>
-        <p className="text-[#718F94]">Connect with fellow singers and challenge yourself</p>
-      </div>
-
-      <Tabs defaultValue="groups" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5 bg-[#3A3A3A]/50 border border-[#718F94]/20">
-          <TabsTrigger value="groups" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
-            <Users className="w-4 h-4 mr-2" />
-            Groups
-          </TabsTrigger>
-          <TabsTrigger value="feed" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
-            <MessageSquare className="w-4 h-4 mr-2" />
-            Feed
-          </TabsTrigger>
-          <TabsTrigger value="challenges" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
-            <Target className="w-4 h-4 mr-2" />
-            Challenges
-          </TabsTrigger>
-          <TabsTrigger value="achievements" className="data-[state=active]:bg-[#8BF9F5]/20 data-[state=active]:text-[#8BF9F5]">
-            <Trophy className="w-4 h-4 mr-2" />
-            Achievements
-          </TabsTrigger>
-          <TabsTrigger value="discord" className="data-[state=active]:bg-[#7289DA]/20 data-[state=active]:text-[#7289DA]">
-            <SiDiscord className="w-4 h-4 mr-2" />
-            Discord
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="groups" className="space-y-4">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-xl font-semibold text-[#F3F6F6]">Vocal Groups</h2>
-            <Button
-              onClick={() => setCreateGroupDialog(true)}
-              className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create Group
-            </Button>
+    <div className="min-h-screen pb-32">
+      <div className="mobile-container pt-8 animate-slide-up">
+        <div className="mb-2">
+          <h1 className="title-xl text-gradient mb-3">Community</h1>
+          <p className="body-md text-[var(--brand-text-secondary)] mb-4">
+            Connect with fellow singers and challenge yourself
+          </p>
+          <div className="flex items-center gap-3">
+            <div className="glass-subtle px-3 py-1.5 rounded-full flex items-center gap-1.5">
+              <Users className="w-3.5 h-3.5 text-[var(--brand-cyan)]" />
+              <span className="text-xs font-medium text-[var(--brand-text)]">{(groups as any[]).length} Groups</span>
+            </div>
+            <div className="glass-subtle px-3 py-1.5 rounded-full flex items-center gap-1.5">
+              <Target className="w-3.5 h-3.5 text-[var(--brand-orange)]" />
+              <span className="text-xs font-medium text-[var(--brand-text)]">{(challenges as any[]).length} Challenges</span>
+            </div>
+            <div className="glass-subtle px-3 py-1.5 rounded-full flex items-center gap-1.5">
+              <Trophy className="w-3.5 h-3.5 text-[var(--floor-3)]" />
+              <span className="text-xs font-medium text-[var(--brand-text)]">{(userBadges as any[]).length} Badges</span>
+            </div>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {groups.map((group: any) => (
-              <Card key={group.id} className="bg-[#3A3A3A]/50 border-[#718F94]/20 hover:border-[#8BF9F5]/50 transition-colors">
-                <CardHeader>
-                  <CardTitle className="text-[#F3F6F6]">{group.name}</CardTitle>
-                  <CardDescription className="text-[#718F94]">{group.description}</CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center space-x-2">
-                      <Users className="w-4 h-4 text-[#718F94]" />
-                      <span className="text-sm text-[#718F94]">{group.memberCount} members</span>
+        </div>
+
+        <div className="my-6 glass rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto no-scrollbar">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`relative flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs font-medium whitespace-nowrap transition-all duration-300 ${
+                  isActive
+                    ? "bg-[var(--surface-3)] text-[var(--brand-text)] shadow-lg"
+                    : "text-[var(--brand-text-secondary)] hover:text-[var(--brand-text)]"
+                }`}
+                style={isActive ? {
+                  boxShadow: tab.id === "discord"
+                    ? "0 0 20px rgba(114, 137, 218, 0.15)"
+                    : "0 0 20px rgba(139, 249, 245, 0.1)"
+                } : {}}
+              >
+                {isActive && (
+                  <div
+                    className="absolute inset-0 rounded-xl opacity-20"
+                    style={{
+                      background: tab.id === "discord"
+                        ? "linear-gradient(135deg, #7289DA, #5865F2)"
+                        : "linear-gradient(135deg, var(--brand-cyan), var(--brand-pink))"
+                    }}
+                  />
+                )}
+                <Icon className="w-3.5 h-3.5 relative z-10" />
+                <span className="relative z-10">{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {activeTab === "groups" && (
+          <div className="space-y-5 animate-scale-in">
+            <div className="flex justify-between items-center">
+              <h2 className="title-md text-[var(--brand-text)]">Vocal Groups</h2>
+              <button
+                onClick={() => setCreateGroupDialog(true)}
+                className="btn-primary px-4 py-2 rounded-xl flex items-center gap-2 text-sm font-semibold"
+              >
+                <Plus className="w-4 h-4" />
+                Create
+              </button>
+            </div>
+
+            <div className="mobile-grid">
+              {(groups as any[]).map((group: any, index: number) => {
+                const accentColor = groupColors[index % groupColors.length];
+                return (
+                  <div
+                    key={group.id}
+                    className="card-elevated overflow-hidden group"
+                  >
+                    <div className="flex">
+                      <div
+                        className="w-1 min-h-full rounded-l-[20px]"
+                        style={{ background: accentColor }}
+                      />
+                      <div className="flex-1 p-5">
+                        <div className="flex items-start justify-between mb-3">
+                          <div>
+                            <h3 className="font-semibold text-[var(--brand-text)] mb-1">{group.name}</h3>
+                            <p className="caption line-clamp-2">{group.description}</p>
+                          </div>
+                          {group.tags && group.tags.length > 0 && (
+                            <span
+                              className="text-[10px] font-semibold px-2 py-0.5 rounded-full"
+                              style={{
+                                background: `${accentColor}15`,
+                                color: accentColor,
+                                border: `1px solid ${accentColor}30`,
+                              }}
+                            >
+                              {group.tags[0]}
+                            </span>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 mb-4">
+                          <div className="flex -space-x-2">
+                            {[...Array(Math.min(3, group.memberCount || 1))].map((_, i) => (
+                              <div
+                                key={i}
+                                className="w-6 h-6 rounded-full border-2 border-[var(--surface-2)] flex items-center justify-center text-[8px] font-bold"
+                                style={{
+                                  background: `linear-gradient(135deg, ${groupColors[(index + i) % groupColors.length]}80, ${groupColors[(index + i + 1) % groupColors.length]}80)`,
+                                  color: "white",
+                                }}
+                              >
+                                {String.fromCharCode(65 + i)}
+                              </div>
+                            ))}
+                          </div>
+                          <span className="text-xs text-[var(--brand-text-secondary)]">
+                            {group.memberCount} members
+                          </span>
+                        </div>
+
+                        {isUserInGroup(group.id) ? (
+                          <Link href={`/group/${group.id}`}>
+                            <button className="w-full btn-secondary py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2 hover:border-[var(--brand-cyan)]/30 transition-all">
+                              View Group
+                            </button>
+                          </Link>
+                        ) : (
+                          <button
+                            className="w-full btn-primary py-2.5 rounded-xl text-sm font-semibold"
+                            onClick={() => joinGroupMutation.mutate(group.id)}
+                            disabled={joinGroupMutation.isPending}
+                          >
+                            Join Group
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    {group.tags && group.tags.length > 0 && (
-                      <Badge variant="outline" className="border-[#718F94]/50 text-[#8BF9F5]">
-                        {group.tags[0]}
-                      </Badge>
-                    )}
                   </div>
-                  {isUserInGroup(group.id) ? (
-                    <Link href={`/group/${group.id}`}>
-                      <Button
-                        variant="outline"
-                        className="w-full border-[#8BF9F5] text-[#8BF9F5] hover:bg-[#8BF9F5]/10"
-                      >
-                        View Group
-                      </Button>
-                    </Link>
-                  ) : (
-                    <Button
-                      className="w-full bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
-                      onClick={() => joinGroupMutation.mutate(group.id)}
-                      disabled={joinGroupMutation.isPending}
-                    >
-                      Join Group
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-            ))}
+                );
+              })}
+            </div>
           </div>
-        </TabsContent>
+        )}
 
-        <TabsContent value="feed" className="space-y-4">
-          {selectedGroupId && (
-            <Card className="bg-[#3A3A3A]/50 border-[#718F94]/20 mb-6">
-              <CardHeader>
-                <CardTitle className="text-[#F3F6F6]">Create a Post</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Textarea
-                  placeholder="Share your vocal journey..."
-                  value={newPostContent}
-                  onChange={(e) => setNewPostContent(e.target.value)}
-                  className="mb-4 bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6] placeholder:text-[#718F94]/50"
-                />
-                <Button
-                  className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
-                  onClick={() => createPostMutation.mutate(newPostContent)}
-                  disabled={!newPostContent || createPostMutation.isPending}
-                >
-                  Post
-                </Button>
-              </CardContent>
-            </Card>
-          )}
+        {activeTab === "feed" && (
+          <div className="space-y-5 animate-scale-in">
+            {selectedGroupId && (
+              <div className="glass rounded-2xl p-5">
+                <div className="flex items-start gap-3">
+                  <Avatar className="w-9 h-9 border border-white/10">
+                    <AvatarFallback className="bg-gradient-to-br from-[var(--brand-cyan)] to-[var(--brand-pink)] text-[var(--surface-0)] text-xs font-bold">
+                      DU
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="flex-1">
+                    <Textarea
+                      placeholder="Share your vocal journey..."
+                      value={newPostContent}
+                      onChange={(e) => setNewPostContent(e.target.value)}
+                      className="bg-transparent border-none text-[var(--brand-text)] placeholder:text-[var(--brand-text-secondary)] resize-none focus-visible:ring-0 p-0 min-h-[60px]"
+                    />
+                    <div className="flex items-center justify-between mt-3 pt-3 border-t border-white/5">
+                      <div className="flex items-center gap-2">
+                        <button className="p-2 rounded-lg hover:bg-white/5 transition-colors text-[var(--brand-text-secondary)]">
+                          <Image className="w-4 h-4" />
+                        </button>
+                        <button className="p-2 rounded-lg hover:bg-white/5 transition-colors text-[var(--brand-text-secondary)]">
+                          <Smile className="w-4 h-4" />
+                        </button>
+                      </div>
+                      <button
+                        className="btn-primary px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2"
+                        onClick={() => createPostMutation.mutate(newPostContent)}
+                        disabled={!newPostContent || createPostMutation.isPending}
+                      >
+                        <Send className="w-3.5 h-3.5" />
+                        Post
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
 
-          <div className="space-y-4">
-            {posts.map((post: any) => (
-              <Card key={post.id} className="bg-[#3A3A3A]/50 border-[#718F94]/20">
-                <CardHeader>
-                  <div className="flex items-center space-x-3">
-                    <Avatar>
-                      <AvatarFallback className="bg-[#718F94] text-[#3A3A3A]">
-                        {post.userId === 1 ? "DU" : "U"}
+            <div className="space-y-4">
+              {(posts as any[]).map((post: any) => (
+                <div key={post.id} className="card-elevated p-5">
+                  <div className="flex items-start gap-3 mb-4">
+                    <Avatar className="w-10 h-10 border border-white/10">
+                      <AvatarFallback className="bg-gradient-to-br from-[var(--brand-cyan)] to-[var(--brand-pink)] text-[var(--surface-0)] text-xs font-bold">
+                        {post.userId === 1 ? "DU" : "U" + post.userId}
                       </AvatarFallback>
                     </Avatar>
-                    <div>
-                      <p className="text-sm font-medium text-[#F3F6F6]">
+                    <div className="flex-1">
+                      <p className="text-sm font-semibold text-[var(--brand-text)]">
                         {post.userId === 1 ? "Demo User" : `User ${post.userId}`}
                       </p>
-                      <p className="text-xs text-[#718F94]">
+                      <p className="text-xs text-[var(--brand-text-secondary)]">
                         {format(new Date(post.createdAt), "MMM d, yyyy")}
                       </p>
                     </div>
                   </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-[#F3F6F6] mb-4">{post.content}</p>
-                  <div className="flex items-center space-x-4">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-[#718F94] hover:text-[#EF476F]"
-                    >
-                      <Heart className="w-4 h-4 mr-1" />
+
+                  <p className="body-md text-[var(--brand-text)] mb-4">{post.content}</p>
+
+                  <div className="flex items-center gap-1 pt-3 border-t border-white/5">
+                    <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-text-secondary)] hover:text-[var(--brand-pink)] hover:bg-[var(--brand-pink)]/5 transition-all">
+                      <Heart className="w-4 h-4" />
                       {post.likesCount}
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-[#718F94] hover:text-[#8BF9F5]"
-                    >
-                      <MessageSquare className="w-4 h-4 mr-1" />
+                    </button>
+                    <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-text-secondary)] hover:text-[var(--brand-cyan)] hover:bg-[var(--brand-cyan)]/5 transition-all">
+                      <MessageSquare className="w-4 h-4" />
                       {post.commentsCount}
-                    </Button>
+                    </button>
+                    <div className="flex-1" />
+                    <button className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-text-secondary)] hover:text-[var(--brand-orange)] hover:bg-[var(--brand-orange)]/5 transition-all">
+                      <Share2 className="w-4 h-4" />
+                    </button>
                   </div>
-                </CardContent>
-              </Card>
-            ))}
+                </div>
+              ))}
+            </div>
           </div>
-        </TabsContent>
+        )}
 
-        <TabsContent value="challenges" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {challenges.map((challenge: any) => {
-              const progress = getUserChallengeProgress(challenge.id);
-              const isJoined = userChallenges.some((p: any) => p.challengeId === challenge.id);
-              const daysLeft = Math.ceil((new Date(challenge.endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+        {activeTab === "challenges" && (
+          <div className="space-y-5 animate-scale-in">
+            <h2 className="title-md text-[var(--brand-text)]">Active Challenges</h2>
+            <div className="mobile-grid">
+              {(challenges as any[]).map((challenge: any) => {
+                const progress = getUserChallengeProgress(challenge.id);
+                const isJoined = (userChallenges as any[]).some((p: any) => p.challengeId === challenge.id);
+                const daysLeft = Math.ceil((new Date(challenge.endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
+                const isUrgent = daysLeft <= 3;
 
-              return (
-                <Card key={challenge.id} className="bg-[#3A3A3A]/50 border-[#718F94]/20">
-                  <CardHeader>
-                    <div className="flex justify-between items-start">
-                      <div>
-                        <CardTitle className="text-[#F3F6F6]">{challenge.title}</CardTitle>
-                        <CardDescription className="text-[#718F94]">{challenge.description}</CardDescription>
+                return (
+                  <div key={challenge.id} className="card-elevated p-5">
+                    <div className="flex items-start justify-between mb-4">
+                      <div className="flex-1 pr-3">
+                        <h3 className="font-semibold text-[var(--brand-text)] mb-1">{challenge.title}</h3>
+                        <p className="caption line-clamp-2">{challenge.description}</p>
                       </div>
-                      <Badge className="bg-[#FFA266]/20 text-[#FFA266] border-[#FFA266]/50">
-                        {challenge.rewardPoints} pts
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      <div className="flex justify-between text-sm">
-                        <span className="text-[#718F94]">{challenge.participantCount} participants</span>
-                        <span className="text-[#718F94]">{daysLeft} days left</span>
-                      </div>
-                      
-                      {isJoined && (
-                        <div className="space-y-2">
-                          <div className="flex justify-between text-sm">
-                            <span className="text-[#F3F6F6]">Your Progress</span>
-                            <span className="text-[#8BF9F5]">{progress}%</span>
-                          </div>
-                          <Progress value={progress} className="h-2" />
+                      {isJoined ? (
+                        <ProgressRing progress={progress} />
+                      ) : (
+                        <div className="w-14 h-14 rounded-full glass flex items-center justify-center">
+                          <Target className="w-6 h-6 text-[var(--brand-orange)]" />
                         </div>
                       )}
-
-                      {!isJoined && (
-                        <Button
-                          className="w-full bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
-                          onClick={() => joinChallengeMutation.mutate(challenge.id)}
-                          disabled={joinChallengeMutation.isPending}
-                        >
-                          Join Challenge
-                        </Button>
-                      )}
                     </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </TabsContent>
 
-        <TabsContent value="achievements" className="space-y-4">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {userBadges.map((userBadge: any) => {
-              const badge = allBadges.find((b: any) => b.id === userBadge.badgeId);
-              return (
-                <Card key={userBadge.badgeId} className="bg-[#3A3A3A]/50 border-[#718F94]/20 text-center">
-                  <CardContent className="pt-6">
-                    <div className="w-16 h-16 mx-auto mb-3 bg-gradient-to-br from-[#8BF9F5] to-[#718F94] rounded-full flex items-center justify-center text-2xl">
-                      {badge?.iconUrl || "🏆"}
+                    <div className="flex items-center gap-3 mb-4">
+                      <div className="flex items-center gap-1.5">
+                        <Users className="w-3.5 h-3.5 text-[var(--brand-text-secondary)]" />
+                        <span className="text-xs text-[var(--brand-text-secondary)]">{challenge.participantCount}</span>
+                      </div>
+                      <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-full ${
+                        isUrgent
+                          ? "bg-[var(--brand-pink)]/10 text-[var(--brand-pink)]"
+                          : "bg-[var(--brand-cyan)]/10 text-[var(--brand-cyan)]"
+                      }`}>
+                        {isUrgent ? <Flame className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                        <span className="text-xs font-medium">
+                          {daysLeft <= 0 ? "Ended" : `${daysLeft}d left`}
+                        </span>
+                      </div>
+                      <div className="flex-1" />
+                      <span
+                        className="text-xs font-bold px-2.5 py-1 rounded-full"
+                        style={{
+                          background: "rgba(255, 162, 102, 0.12)",
+                          color: "var(--brand-orange)",
+                          border: "1px solid rgba(255, 162, 102, 0.2)",
+                        }}
+                      >
+                        {challenge.rewardPoints} pts
+                      </span>
                     </div>
-                    <h3 className="font-medium text-[#F3F6F6] mb-1">{badge?.name || `Badge ${userBadge.badgeId}`}</h3>
-                    <p className="text-xs text-[#718F94] mb-2">
-                      {badge?.description || "Achievement unlocked!"}
-                    </p>
-                    <p className="text-xs text-[#718F94]/60">
-                      Earned {format(new Date(userBadge.earnedAt), "MMM d, yyyy")}
-                    </p>
-                  </CardContent>
-                </Card>
-              );
-            })}
-          </div>
-        </TabsContent>
 
-        <TabsContent value="discord" className="space-y-4">
-          <Card className="bg-[#3A3A3A]/50 border-[#718F94]/20">
-            <CardHeader>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <SiDiscord className="w-8 h-8 text-[#7289DA]" />
-                  <div>
-                    <CardTitle className="text-[#F3F6F6]">Discord Integration</CardTitle>
-                    <CardDescription className="text-[#718F94]">
-                      Share your vocal journey with the Discord community
-                    </CardDescription>
+                    {!isJoined && (
+                      <button
+                        className="w-full btn-primary py-2.5 rounded-xl text-sm font-semibold"
+                        onClick={() => joinChallengeMutation.mutate(challenge.id)}
+                        disabled={joinChallengeMutation.isPending}
+                      >
+                        Join Challenge
+                      </button>
+                    )}
                   </div>
-                </div>
-                {discordConnection && (
-                  <Badge className="bg-[#7289DA]/20 text-[#7289DA] border-[#7289DA]/50">
-                    <CheckCircle className="w-3 h-3 mr-1" />
-                    Connected
-                  </Badge>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              {!discordConnection ? (
-                <div className="text-center py-8">
-                  <Bot className="w-16 h-16 text-[#718F94] mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-[#F3F6F6] mb-2">
-                    Connect Your Discord Account
-                  </h3>
-                  <p className="text-[#718F94] mb-6 max-w-md mx-auto">
-                    Share your achievements, progress, and practice sessions with your Discord community automatically.
-                  </p>
-                  <Button
-                    onClick={() => connectDiscordMutation.mutate()}
-                    className="bg-[#7289DA] hover:bg-[#7289DA]/90 text-white"
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "achievements" && (
+          <div className="space-y-5 animate-scale-in">
+            <h2 className="title-md text-[var(--brand-text)]">Your Badges</h2>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              {(allBadges as any[]).map((badge: any) => {
+                const earned = (userBadges as any[]).find((ub: any) => ub.badgeId === badge.id);
+                const isUnlocked = !!earned;
+
+                return (
+                  <div
+                    key={badge.id}
+                    className={`relative rounded-2xl p-5 text-center transition-all duration-500 ${
+                      isUnlocked
+                        ? "glass glow-cyan"
+                        : "surface-2 opacity-50"
+                    }`}
+                    style={{
+                      border: isUnlocked
+                        ? "1px solid rgba(139, 249, 245, 0.15)"
+                        : "1px solid rgba(255, 255, 255, 0.04)",
+                    }}
                   >
-                    <SiDiscord className="w-4 h-4 mr-2" />
-                    Connect Discord
-                  </Button>
-                </div>
-              ) : (
-                <>
-                  <div className="flex items-center space-x-4 p-4 bg-[#7289DA]/10 rounded-lg">
-                    <Avatar>
-                      <AvatarImage src={discordConnection.avatar ? `https://cdn.discordapp.com/avatars/${discordConnection.discordId}/${discordConnection.avatar}.png` : undefined} />
-                      <AvatarFallback className="bg-[#7289DA] text-white">
-                        {discordConnection.username[0].toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div className="flex-1">
-                      <p className="font-medium text-[#F3F6F6]">
-                        {discordConnection.username}
-                        {discordConnection.discriminator && `#${discordConnection.discriminator}`}
-                      </p>
-                      <p className="text-sm text-[#718F94]">Discord ID: {discordConnection.discordId}</p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => disconnectDiscordMutation.mutate()}
-                      className="text-[#EF476F] hover:text-[#EF476F]/80"
+                    {!isUnlocked && (
+                      <div className="absolute inset-0 rounded-2xl flex items-center justify-center z-10 bg-[var(--surface-0)]/50 backdrop-blur-sm">
+                        <Lock className="w-5 h-5 text-[var(--brand-text-secondary)]" />
+                      </div>
+                    )}
+                    <div
+                      className={`w-14 h-14 mx-auto mb-3 rounded-2xl flex items-center justify-center text-2xl ${
+                        isUnlocked ? "animate-float" : ""
+                      }`}
+                      style={{
+                        background: isUnlocked
+                          ? "linear-gradient(135deg, rgba(139, 249, 245, 0.2), rgba(168, 85, 247, 0.2))"
+                          : "rgba(255, 255, 255, 0.04)",
+                      }}
                     >
-                      <XCircle className="w-4 h-4 mr-1" />
-                      Disconnect
-                    </Button>
+                      {badge.iconUrl || "🏆"}
+                    </div>
+                    <h3 className="text-sm font-semibold text-[var(--brand-text)] mb-1">
+                      {badge.name}
+                    </h3>
+                    <p className="text-[10px] text-[var(--brand-text-secondary)] mb-2 line-clamp-2">
+                      {badge.description || "Achievement unlocked!"}
+                    </p>
+                    {earned && (
+                      <p className="text-[10px] text-[var(--brand-cyan)]">
+                        {format(new Date(earned.earnedAt), "MMM d, yyyy")}
+                      </p>
+                    )}
                   </div>
+                );
+              })}
 
-                  <div className="space-y-4">
+              {(userBadges as any[]).filter((ub: any) => !(allBadges as any[]).find((b: any) => b.id === ub.badgeId)).map((userBadge: any) => (
+                <div
+                  key={userBadge.badgeId}
+                  className="glass glow-cyan rounded-2xl p-5 text-center"
+                  style={{ border: "1px solid rgba(139, 249, 245, 0.15)" }}
+                >
+                  <div
+                    className="w-14 h-14 mx-auto mb-3 rounded-2xl flex items-center justify-center text-2xl animate-float"
+                    style={{ background: "linear-gradient(135deg, rgba(139, 249, 245, 0.2), rgba(168, 85, 247, 0.2))" }}
+                  >
+                    🏆
+                  </div>
+                  <h3 className="text-sm font-semibold text-[var(--brand-text)] mb-1">
+                    Badge {userBadge.badgeId}
+                  </h3>
+                  <p className="text-[10px] text-[var(--brand-text-secondary)] mb-2">Achievement unlocked!</p>
+                  <p className="text-[10px] text-[var(--brand-cyan)]">
+                    {format(new Date(userBadge.earnedAt), "MMM d, yyyy")}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {activeTab === "discord" && (
+          <div className="space-y-5 animate-scale-in">
+            <div className="glass-strong rounded-2xl overflow-hidden">
+              <div className="p-6">
+                <div className="flex items-center justify-between mb-6">
+                  <div className="flex items-center gap-3">
+                    <div className="w-12 h-12 rounded-2xl bg-[#5865F2]/15 flex items-center justify-center">
+                      <SiDiscord className="w-6 h-6 text-[#7289DA]" />
+                    </div>
                     <div>
-                      <Label className="text-[#F3F6F6] mb-2">Select Server</Label>
+                      <h3 className="font-semibold text-[var(--brand-text)]">Discord Integration</h3>
+                      <p className="caption">Share your vocal journey with the community</p>
+                    </div>
+                  </div>
+                  {discordConnection && (
+                    <span className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-[#5865F2]/12 text-[#7289DA] border border-[#7289DA]/20">
+                      <CheckCircle className="w-3 h-3" />
+                      Connected
+                    </span>
+                  )}
+                </div>
+
+                {!discordConnection ? (
+                  <div className="text-center py-10">
+                    <div className="w-20 h-20 mx-auto mb-5 rounded-3xl bg-[#5865F2]/10 flex items-center justify-center animate-breathe">
+                      <Bot className="w-10 h-10 text-[#7289DA]/60" />
+                    </div>
+                    <h3 className="title-md text-[var(--brand-text)] mb-2">
+                      Connect Your Discord Account
+                    </h3>
+                    <p className="body-md text-[var(--brand-text-secondary)] mb-6 max-w-sm mx-auto">
+                      Share achievements, progress, and practice sessions with your Discord community automatically.
+                    </p>
+                    <button
+                      onClick={() => connectDiscordMutation.mutate()}
+                      className="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-semibold text-white transition-all hover:brightness-110 active:scale-[0.97]"
+                      style={{ background: "linear-gradient(135deg, #7289DA, #5865F2)", boxShadow: "0 4px 20px rgba(114, 137, 218, 0.3)" }}
+                    >
+                      <SiDiscord className="w-4 h-4" />
+                      Connect Discord
+                    </button>
+                  </div>
+                ) : (
+                  <div className="space-y-5">
+                    <div className="flex items-center gap-4 p-4 rounded-xl" style={{ background: "rgba(114, 137, 218, 0.06)", border: "1px solid rgba(114, 137, 218, 0.12)" }}>
+                      <Avatar className="w-10 h-10 border-2 border-[#7289DA]/30">
+                        <AvatarImage src={discordConnection.avatar ? `https://cdn.discordapp.com/avatars/${discordConnection.discordId}/${discordConnection.avatar}.png` : undefined} />
+                        <AvatarFallback className="bg-[#5865F2] text-white text-sm font-bold">
+                          {discordConnection.username[0].toUpperCase()}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div className="flex-1">
+                        <p className="font-medium text-[var(--brand-text)]">
+                          {discordConnection.username}
+                          {discordConnection.discriminator && <span className="text-[var(--brand-text-secondary)]">#{discordConnection.discriminator}</span>}
+                        </p>
+                        <p className="text-xs text-[var(--brand-text-secondary)]">ID: {discordConnection.discordId}</p>
+                      </div>
+                      <button
+                        onClick={() => disconnectDiscordMutation.mutate()}
+                        className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium text-[var(--brand-pink)] hover:bg-[var(--brand-pink)]/10 transition-colors"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        Disconnect
+                      </button>
+                    </div>
+
+                    <div>
+                      <Label className="text-[var(--brand-text)] text-sm font-medium mb-2 block">Select Server</Label>
                       <Select
                         value={shareSettings.selectedServerId?.toString() || ""}
                         onValueChange={(value) => {
@@ -628,10 +728,10 @@ export default function Community() {
                           updateSettingsMutation.mutate(newSettings);
                         }}
                       >
-                        <SelectTrigger className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]">
+                        <SelectTrigger className="bg-[var(--surface-2)] border-white/6 text-[var(--brand-text)] rounded-xl">
                           <SelectValue placeholder="Choose a server to share to" />
                         </SelectTrigger>
-                        <SelectContent className="bg-[#3A3A3A] border-[#718F94]/20">
+                        <SelectContent className="bg-[var(--surface-2)] border-white/6">
                           {servers.map((server) => (
                             <SelectItem key={server.id} value={server.id.toString()}>
                               <div className="flex items-center space-x-2">
@@ -651,129 +751,86 @@ export default function Community() {
                     </div>
 
                     <div className="space-y-3">
-                      <h4 className="text-sm font-medium text-[#F3F6F6]">Share Settings</h4>
+                      <h4 className="text-sm font-semibold text-[var(--brand-text)]">Share Settings</h4>
                       
-                      <div className="flex items-center justify-between p-3 bg-[#3A3A3A] rounded-lg">
-                        <div className="space-y-1">
-                          <Label htmlFor="share-achievements" className="text-[#F3F6F6] cursor-pointer">
-                            Share Achievements
-                          </Label>
-                          <p className="text-xs text-[#718F94]">Post when you unlock new badges</p>
+                      {[
+                        { id: "share-achievements", label: "Share Achievements", desc: "Post when you unlock new badges", key: "shareAchievements" as const, icon: Trophy, color: "var(--floor-3)" },
+                        { id: "share-progress", label: "Share Floor Progress", desc: "Post when you advance to a new floor", key: "shareProgress" as const, icon: Sparkles, color: "var(--brand-cyan)" },
+                        { id: "share-sessions", label: "Share Practice Sessions", desc: "Post summaries after practice sessions", key: "shareSessions" as const, icon: Star, color: "var(--brand-orange)" },
+                      ].map((setting) => (
+                        <div key={setting.id} className="flex items-center justify-between p-4 rounded-xl surface-2 border border-white/4">
+                          <div className="flex items-center gap-3">
+                            <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${setting.color}12` }}>
+                              <setting.icon className="w-4 h-4" style={{ color: setting.color }} />
+                            </div>
+                            <div>
+                              <Label htmlFor={setting.id} className="text-[var(--brand-text)] text-sm cursor-pointer">
+                                {setting.label}
+                              </Label>
+                              <p className="text-[10px] text-[var(--brand-text-secondary)]">{setting.desc}</p>
+                            </div>
+                          </div>
+                          <Switch
+                            id={setting.id}
+                            checked={shareSettings[setting.key]}
+                            onCheckedChange={(checked) => {
+                              const newSettings = { ...shareSettings, [setting.key]: checked };
+                              setShareSettings(newSettings);
+                              updateSettingsMutation.mutate(newSettings);
+                            }}
+                          />
                         </div>
-                        <Switch
-                          id="share-achievements"
-                          checked={shareSettings.shareAchievements}
-                          onCheckedChange={(checked) => {
-                            const newSettings = { ...shareSettings, shareAchievements: checked };
-                            setShareSettings(newSettings);
-                            updateSettingsMutation.mutate(newSettings);
-                          }}
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between p-3 bg-[#3A3A3A] rounded-lg">
-                        <div className="space-y-1">
-                          <Label htmlFor="share-progress" className="text-[#F3F6F6] cursor-pointer">
-                            Share Floor Progress
-                          </Label>
-                          <p className="text-xs text-[#718F94]">Post when you advance to a new floor</p>
-                        </div>
-                        <Switch
-                          id="share-progress"
-                          checked={shareSettings.shareProgress}
-                          onCheckedChange={(checked) => {
-                            const newSettings = { ...shareSettings, shareProgress: checked };
-                            setShareSettings(newSettings);
-                            updateSettingsMutation.mutate(newSettings);
-                          }}
-                        />
-                      </div>
-
-                      <div className="flex items-center justify-between p-3 bg-[#3A3A3A] rounded-lg">
-                        <div className="space-y-1">
-                          <Label htmlFor="share-sessions" className="text-[#F3F6F6] cursor-pointer">
-                            Share Practice Sessions
-                          </Label>
-                          <p className="text-xs text-[#718F94]">Post summaries after practice sessions</p>
-                        </div>
-                        <Switch
-                          id="share-sessions"
-                          checked={shareSettings.shareSessions}
-                          onCheckedChange={(checked) => {
-                            const newSettings = { ...shareSettings, shareSessions: checked };
-                            setShareSettings(newSettings);
-                            updateSettingsMutation.mutate(newSettings);
-                          }}
-                        />
-                      </div>
+                      ))}
                     </div>
 
                     {shareSettings.selectedServerId && (
-                      <Alert className="bg-[#3A3A3A] border-[#718F94]/20">
-                        <Share2 className="h-4 w-4 text-[#8BF9F5]" />
-                        <AlertDescription className="text-[#718F94]">
+                      <div className="p-4 rounded-xl flex items-start gap-3" style={{ background: "rgba(139, 249, 245, 0.04)", border: "1px solid rgba(139, 249, 245, 0.08)" }}>
+                        <Share2 className="w-4 h-4 text-[var(--brand-cyan)] mt-0.5 shrink-0" />
+                        <p className="text-xs text-[var(--brand-text-secondary)]">
                           Your VocaLift activity will be automatically shared to the selected Discord server based on your preferences.
-                        </AlertDescription>
-                      </Alert>
+                        </p>
+                      </div>
                     )}
 
-                    <div className="pt-4 border-t border-[#718F94]/20">
-                      <h4 className="text-sm font-medium text-[#F3F6F6] mb-3">Test Integration</h4>
+                    <div className="pt-4 border-t border-white/5">
+                      <h4 className="text-sm font-semibold text-[var(--brand-text)] mb-3">Test Integration</h4>
                       <div className="grid grid-cols-3 gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => testShareMutation.mutate('achievement')}
-                          disabled={!shareSettings.selectedServerId || testShareMutation.isPending}
-                          className="border-[#718F94]/20 text-[#8BF9F5] hover:bg-[#8BF9F5]/10"
-                        >
-                          Test Achievement
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => testShareMutation.mutate('progress')}
-                          disabled={!shareSettings.selectedServerId || testShareMutation.isPending}
-                          className="border-[#718F94]/20 text-[#8BF9F5] hover:bg-[#8BF9F5]/10"
-                        >
-                          Test Progress
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => testShareMutation.mutate('session')}
-                          disabled={!shareSettings.selectedServerId || testShareMutation.isPending}
-                          className="border-[#718F94]/20 text-[#8BF9F5] hover:bg-[#8BF9F5]/10"
-                        >
-                          Test Session
-                        </Button>
+                        {["achievement", "progress", "session"].map((type) => (
+                          <button
+                            key={type}
+                            onClick={() => testShareMutation.mutate(type)}
+                            disabled={!shareSettings.selectedServerId || testShareMutation.isPending}
+                            className="btn-secondary py-2.5 rounded-xl text-xs font-medium capitalize disabled:opacity-40"
+                          >
+                            Test {type}
+                          </button>
+                        ))}
                       </div>
                     </div>
                   </div>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
-      </Tabs>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
 
-      {/* Report Dialog */}
       <Dialog open={reportDialog.open} onOpenChange={(open) => setReportDialog({ ...reportDialog, open })}>
-        <DialogContent className="bg-[#3A3A3A] border-[#718F94]/20">
+        <DialogContent className="surface-2 border-white/6 rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-[#F3F6F6]">Report Content</DialogTitle>
-            <DialogDescription className="text-[#718F94]">
+            <DialogTitle className="text-[var(--brand-text)]">Report Content</DialogTitle>
+            <DialogDescription className="text-[var(--brand-text-secondary)]">
               Help us maintain a positive community
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="reason" className="text-[#F3F6F6]">Reason</Label>
+              <Label htmlFor="reason" className="text-[var(--brand-text)]">Reason</Label>
               <Select value={reportReason} onValueChange={setReportReason}>
-                <SelectTrigger className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]">
+                <SelectTrigger className="bg-[var(--surface-3)] border-white/6 text-[var(--brand-text)] rounded-xl">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-[#3A3A3A] border-[#718F94]/20">
+                <SelectContent className="bg-[var(--surface-3)] border-white/6">
                   <SelectItem value="spam">Spam</SelectItem>
                   <SelectItem value="harassment">Harassment</SelectItem>
                   <SelectItem value="inappropriate">Inappropriate Content</SelectItem>
@@ -782,13 +839,13 @@ export default function Community() {
               </Select>
             </div>
             <div>
-              <Label htmlFor="description" className="text-[#F3F6F6]">Additional Details</Label>
+              <Label htmlFor="description" className="text-[var(--brand-text)]">Additional Details</Label>
               <Textarea
                 id="description"
                 value={reportDescription}
                 onChange={(e) => setReportDescription(e.target.value)}
                 placeholder="Please provide more context..."
-                className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]"
+                className="bg-[var(--surface-3)] border-white/6 text-[var(--brand-text)] rounded-xl"
               />
             </div>
           </div>
@@ -796,60 +853,58 @@ export default function Community() {
             <Button
               variant="outline"
               onClick={() => setReportDialog({ open: false })}
-              className="border-[#718F94]/20 text-[#718F94] hover:bg-[#718F94]/10"
+              className="border-white/6 text-[var(--brand-text-secondary)] hover:bg-white/5 rounded-xl"
             >
               Cancel
             </Button>
-            <Button
+            <button
               onClick={() => reportContentMutation.mutate()}
               disabled={reportContentMutation.isPending}
-              className="bg-gradient-to-r from-[#EF476F] to-[#FFA266] text-[#3A3A3A] hover:opacity-90"
+              className="btn-primary px-4 py-2 rounded-xl text-sm font-semibold"
+              style={{ background: "linear-gradient(135deg, var(--brand-pink), var(--brand-orange))" }}
             >
               Submit Report
-            </Button>
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      {/* Create Group Dialog */}
       <Dialog open={createGroupDialog} onOpenChange={setCreateGroupDialog}>
-        <DialogContent className="bg-[#3A3A3A] border-[#718F94]/20">
+        <DialogContent className="surface-2 border-white/6 rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="text-[#F3F6F6]">Create a New Group</DialogTitle>
-            <DialogDescription className="text-[#718F94]">
+            <DialogTitle className="text-[var(--brand-text)]">Create a New Group</DialogTitle>
+            <DialogDescription className="text-[var(--brand-text-secondary)]">
               Start a vocal community for singers with similar interests
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4">
             <div>
-              <Label htmlFor="group-name" className="text-[#F3F6F6]">Group Name</Label>
+              <Label htmlFor="group-name" className="text-[var(--brand-text)]">Group Name</Label>
               <Input
                 id="group-name"
                 value={newGroupForm.name}
                 onChange={(e) => setNewGroupForm({ ...newGroupForm, name: e.target.value })}
                 placeholder="e.g., Mixed Voice Masters"
-                className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]"
+                className="bg-[var(--surface-3)] border-white/6 text-[var(--brand-text)] rounded-xl"
               />
             </div>
             <div>
-              <Label htmlFor="group-description" className="text-[#F3F6F6]">Description</Label>
+              <Label htmlFor="group-description" className="text-[var(--brand-text)]">Description</Label>
               <Textarea
                 id="group-description"
                 value={newGroupForm.description}
                 onChange={(e) => setNewGroupForm({ ...newGroupForm, description: e.target.value })}
                 placeholder="What is this group about?"
-                className="bg-[#3A3A3A] border-[#718F94]/20 text-[#F3F6F6]"
+                className="bg-[var(--surface-3)] border-white/6 text-[var(--brand-text)] rounded-xl"
               />
             </div>
-            <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
+            <div className="flex items-center space-x-3">
+              <Switch
                 id="group-private"
                 checked={newGroupForm.isPrivate}
-                onChange={(e) => setNewGroupForm({ ...newGroupForm, isPrivate: e.target.checked })}
-                className="rounded border-[#718F94]/20"
+                onCheckedChange={(checked) => setNewGroupForm({ ...newGroupForm, isPrivate: checked })}
               />
-              <Label htmlFor="group-private" className="text-[#F3F6F6] cursor-pointer">
+              <Label htmlFor="group-private" className="text-[var(--brand-text)] cursor-pointer text-sm">
                 Make this group private
               </Label>
             </div>
@@ -858,17 +913,17 @@ export default function Community() {
             <Button
               variant="outline"
               onClick={() => setCreateGroupDialog(false)}
-              className="border-[#718F94]/20 text-[#718F94] hover:bg-[#718F94]/10"
+              className="border-white/6 text-[var(--brand-text-secondary)] hover:bg-white/5 rounded-xl"
             >
               Cancel
             </Button>
-            <Button
-              onClick={() => createGroupMutation.mutate(newGroupForm)}
+            <button
+              onClick={() => createGroupMutation.mutate()}
               disabled={!newGroupForm.name || !newGroupForm.description || createGroupMutation.isPending}
-              className="bg-gradient-to-r from-[#8BF9F5] to-[#718F94] text-[#3A3A3A] hover:opacity-90"
+              className="btn-primary px-4 py-2 rounded-xl text-sm font-semibold disabled:opacity-40"
             >
               Create Group
-            </Button>
+            </button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
