@@ -17,106 +17,64 @@ const floorColors: Record<string, string> = {
 };
 
 const registerZones = [
-  { id: 'whistle', register: 'Whistle', label: 'Whistle', desc: 'Crown resonance', color: '#A855F7', yStart: 52, yEnd: 80 },
-  { id: 'head', register: 'Head', label: 'Head Voice', desc: 'Sinuses & cranium', color: '#4ECDC4', yStart: 80, yEnd: 135 },
-  { id: 'mixHead', register: 'Mix-Head', label: 'Passaggio', desc: 'Upper transition', color: '#89DFD8', yStart: 135, yEnd: 158 },
-  { id: 'mixed', register: 'Mixed', label: 'Mixed Voice', desc: 'Pharynx & nasal', color: '#FFD700', yStart: 158, yEnd: 210 },
-  { id: 'chestMix', register: 'Chest-Mix', label: 'Passaggio', desc: 'Lower transition', color: '#FFAB5E', yStart: 210, yEnd: 235 },
-  { id: 'chest', register: 'Chest', label: 'Chest Voice', desc: 'Chest cavity', color: '#FF8B3D', yStart: 235, yEnd: 380 },
-  { id: 'fry', register: 'Vocal Fry', label: 'Vocal Fry', desc: 'Vocal fold vibration', color: '#FF4444', yStart: 210, yEnd: 240 },
+  { id: 'whistle', register: 'Whistle', label: 'Whistle', color: '#A855F7', yStart: 38, yEnd: 65 },
+  { id: 'head', register: 'Head', label: 'Head Voice', color: '#4ECDC4', yStart: 65, yEnd: 120 },
+  { id: 'mixHead', register: 'Mix-Head', label: 'Passaggio', color: '#89DFD8', yStart: 120, yEnd: 145 },
+  { id: 'mixed', register: 'Mixed', label: 'Mixed Voice', color: '#FFD700', yStart: 145, yEnd: 205 },
+  { id: 'chestMix', register: 'Chest-Mix', label: 'Passaggio', color: '#FFAB5E', yStart: 205, yEnd: 230 },
+  { id: 'chest', register: 'Chest', label: 'Chest Voice', color: '#FF8B3D', yStart: 230, yEnd: 410 },
+  { id: 'fry', register: 'Vocal Fry', label: 'Vocal Fry', color: '#FF4444', yStart: 205, yEnd: 235 },
 ];
 
 const anatomicalLandmarks = [
-  { name: 'Crown', y: 58, x: 200 },
-  { name: 'Frontal Sinus', y: 90, x: 200 },
-  { name: 'Nasal Cavity', y: 120, x: 200 },
-  { name: 'Soft Palate', y: 142, x: 200 },
-  { name: 'Pharynx', y: 170, x: 200 },
-  { name: 'Epiglottis', y: 192, x: 200 },
-  { name: 'Larynx', y: 215, x: 200 },
-  { name: 'Vocal Folds', y: 228, x: 200 },
-  { name: 'Trachea', y: 260, x: 200 },
-  { name: 'Bronchi', y: 295, x: 200 },
-  { name: 'Lungs', y: 330, x: 200 },
+  { name: 'Crown', y: 45, x: 200, side: 'right' as const },
+  { name: 'Frontal Sinus', y: 78, x: 200, side: 'right' as const },
+  { name: 'Nasal Cavity', y: 115, x: 200, side: 'right' as const },
+  { name: 'Soft Palate', y: 138, x: 200, side: 'left' as const },
+  { name: 'Pharynx', y: 170, x: 200, side: 'left' as const },
+  { name: 'Epiglottis', y: 195, x: 200, side: 'right' as const },
+  { name: 'Larynx', y: 215, x: 200, side: 'left' as const },
+  { name: 'Vocal Folds', y: 228, x: 200, side: 'right' as const },
+  { name: 'Trachea', y: 265, x: 200, side: 'left' as const },
+  { name: 'Bronchi', y: 305, x: 200, side: 'right' as const },
+  { name: 'Lungs', y: 350, x: 200, side: 'left' as const },
 ];
 
-const BODY_SILHOUETTE = `
-  M 200 55
-  C 220 55, 237 62, 240 80
-  C 243 95, 243 108, 240 120
-  C 238 130, 235 137, 230 142
-  C 227 147, 224 148, 222 150
-  C 220 153, 219 155, 218 158
-  L 217 165
-  C 216 170, 215 175, 215 180
-  C 215 186, 214 192, 213 198
-  C 212 204, 212 208, 212 212
-  C 212 218, 213 222, 214 228
-  C 215 234, 218 240, 225 248
-  C 240 260, 265 270, 285 278
-  C 300 284, 310 290, 318 298
-  C 325 305, 330 315, 332 325
-  L 335 390
-  C 335 395, 333 400, 328 400
-  L 72 400
-  C 67 400, 65 395, 65 390
-  L 68 325
-  C 70 315, 75 305, 82 298
-  C 90 290, 100 284, 115 278
-  C 135 270, 160 260, 175 248
-  C 182 240, 185 234, 186 228
-  C 187 222, 188 218, 188 212
-  C 188 208, 188 204, 187 198
-  C 186 192, 185 186, 185 180
-  C 185 175, 184 170, 183 165
-  L 182 158
-  C 181 155, 180 153, 178 150
-  C 176 148, 173 147, 170 142
-  C 165 137, 162 130, 160 120
-  C 157 108, 157 95, 160 80
-  C 163 62, 180 55, 200 55 Z
-`;
-
-const BODY_RIGHT_HALF = `
-  M 200 55
-  C 220 55, 237 62, 240 80
-  C 243 95, 243 108, 240 120
-  C 238 130, 235 137, 230 142
-  C 227 147, 224 148, 222 150
-  C 220 153, 219 155, 218 158
-  L 217 165
-  C 216 170, 215 175, 215 180
-  C 215 186, 214 192, 213 198
-  C 212 204, 212 208, 212 212
-  C 212 218, 213 222, 214 228
-  C 215 234, 218 240, 225 248
-  C 240 260, 265 270, 285 278
-  C 300 284, 310 290, 318 298
-  C 325 305, 330 315, 332 325
-  L 335 400
-  L 200 400
-  Z
-`;
-
-const BODY_LEFT_HALF = `
-  M 200 55
-  C 180 55, 163 62, 160 80
-  C 157 95, 157 108, 160 120
-  C 162 130, 165 137, 170 142
-  C 173 147, 176 148, 178 150
-  C 180 153, 181 155, 182 158
-  L 183 165
-  C 184 170, 185 175, 185 180
-  C 185 186, 186 192, 187 198
-  C 188 204, 188 208, 188 212
-  C 188 218, 187 222, 186 228
-  C 185 234, 182 240, 175 248
-  C 160 260, 135 270, 115 278
-  C 100 284, 90 290, 82 298
-  C 75 305, 70 315, 68 325
-  L 65 400
-  L 200 400
-  Z
+const TORSO = `
+  M 200 38
+  C 215 38, 230 42, 242 50
+  C 254 58, 262 72, 264 88
+  C 266 100, 264 112, 258 122
+  C 254 128, 248 132, 242 136
+  C 236 140, 230 143, 226 146
+  C 222 150, 220 152, 218 155
+  C 215 160, 214 164, 214 168
+  L 214 178
+  C 214 184, 214 190, 215 196
+  C 216 200, 218 204, 220 208
+  C 224 214, 230 220, 240 228
+  C 258 240, 278 250, 298 260
+  C 312 268, 322 276, 330 286
+  C 336 294, 340 304, 342 316
+  C 344 328, 344 340, 344 360
+  L 344 430
+  L 56 430
+  L 56 360
+  C 56 340, 56 328, 58 316
+  C 60 304, 64 294, 70 286
+  C 78 276, 88 268, 102 260
+  C 122 250, 142 240, 160 228
+  C 170 220, 176 214, 180 208
+  C 182 204, 184 200, 185 196
+  C 186 190, 186 184, 186 178
+  L 186 168
+  C 186 164, 185 160, 182 155
+  C 180 152, 178 150, 174 146
+  C 170 143, 164 140, 158 136
+  C 152 132, 146 128, 142 122
+  C 136 112, 134 100, 136 88
+  C 138 72, 146 58, 158 50
+  C 170 42, 185 38, 200 38 Z
 `;
 
 export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = false }: VocalAnatomyProps) {
@@ -132,306 +90,198 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
 
   const pitchY = useMemo(() => {
     if (pitch <= 0) return null;
-    const minPitch = 80;
-    const maxPitch = 1200;
-    const normalized = Math.max(0, Math.min(1, (pitch - minPitch) / (maxPitch - minPitch)));
-    return 380 - (normalized * 320);
+    const normalized = Math.max(0, Math.min(1, (pitch - 80) / (1200 - 80)));
+    return 410 - (normalized * 370);
   }, [pitch]);
 
   const activeColor = floorColors[currentRegister] || '#8BF9F5';
 
   return (
-    <div className="w-full" role="img" aria-label={`Vocal resonance map showing ${isActive ? `active ${currentRegister} register` : 'vocal registers on an androgynous human torso'}`}>
+    <div className="w-full" role="img" aria-label={`Vocal resonance map showing ${isActive ? `active ${currentRegister} register` : 'vocal registers on a human torso'}`}>
       <div className="relative mb-4">
         <svg
-          viewBox="0 0 400 430"
+          viewBox="0 0 400 460"
           className="w-full h-auto"
           style={{ maxWidth: '400px', margin: '0 auto', display: 'block' }}
           aria-hidden="true"
         >
           <defs>
-            <linearGradient id="skinTone" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="rgba(180, 170, 160, 0.07)" />
-              <stop offset="50%" stopColor="rgba(170, 160, 150, 0.05)" />
-              <stop offset="100%" stopColor="rgba(160, 150, 140, 0.03)" />
+            <linearGradient id="skinFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="rgba(190, 180, 170, 0.06)" />
+              <stop offset="40%" stopColor="rgba(180, 170, 160, 0.04)" />
+              <stop offset="100%" stopColor="rgba(170, 160, 150, 0.025)" />
             </linearGradient>
-
             <linearGradient id="outlineGrad" x1="0.3" y1="0" x2="0.7" y2="1">
-              <stop offset="0%" stopColor="rgba(232, 234, 237, 0.5)" />
-              <stop offset="50%" stopColor="rgba(232, 234, 237, 0.3)" />
-              <stop offset="100%" stopColor="rgba(232, 234, 237, 0.15)" />
+              <stop offset="0%" stopColor="rgba(232, 234, 237, 0.45)" />
+              <stop offset="40%" stopColor="rgba(232, 234, 237, 0.3)" />
+              <stop offset="100%" stopColor="rgba(232, 234, 237, 0.12)" />
             </linearGradient>
-
-            <linearGradient id="internalGrad" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="rgba(139, 249, 245, 0.06)" />
-              <stop offset="100%" stopColor="rgba(139, 249, 245, 0.02)" />
-            </linearGradient>
-
-            <radialGradient id="headShading" cx="50%" cy="40%" r="50%">
-              <stop offset="0%" stopColor="rgba(200, 190, 180, 0.06)" />
+            <radialGradient id="headGlow" cx="50%" cy="35%" r="45%">
+              <stop offset="0%" stopColor="rgba(200, 195, 190, 0.05)" />
               <stop offset="100%" stopColor="transparent" />
             </radialGradient>
-
-            <radialGradient id="chestShading" cx="50%" cy="35%" r="55%">
-              <stop offset="0%" stopColor="rgba(180, 170, 160, 0.04)" />
+            <radialGradient id="chestGlow" cx="50%" cy="40%" r="50%">
+              <stop offset="0%" stopColor="rgba(180, 175, 170, 0.035)" />
               <stop offset="100%" stopColor="transparent" />
             </radialGradient>
-
             <filter id="zoneglow" x="-50%" y="-50%" width="200%" height="200%">
-              <feGaussianBlur stdDeviation="12" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
+              <feGaussianBlur stdDeviation="14" result="blur" />
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
             </filter>
-
             <filter id="softglow" x="-50%" y="-50%" width="200%" height="200%">
               <feGaussianBlur stdDeviation="3" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
+              <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
             </filter>
-
-            <filter id="innerglow" x="-20%" y="-20%" width="140%" height="140%">
-              <feGaussianBlur stdDeviation="6" result="blur" />
-              <feMerge>
-                <feMergeNode in="blur" />
-                <feMergeNode in="SourceGraphic" />
-              </feMerge>
-            </filter>
-
-            <clipPath id="bodyClip">
-              <path d={BODY_SILHOUETTE} />
-            </clipPath>
-
-            <clipPath id="rightHalf">
-              <path d={BODY_RIGHT_HALF} />
-            </clipPath>
-
-            <clipPath id="leftHalf">
-              <path d={BODY_LEFT_HALF} />
-            </clipPath>
+            <clipPath id="bodyClip"><path d={TORSO} /></clipPath>
           </defs>
 
-          <path d={BODY_SILHOUETTE} fill="url(#skinTone)" />
+          <path d={TORSO} fill="url(#skinFill)" />
 
           <g clipPath="url(#bodyClip)">
             {isActive && activeZones.map(zone => (
               <g key={zone.id}>
                 <rect
-                  x="60"
-                  y={zone.yStart}
-                  width="280"
-                  height={zone.yEnd - zone.yStart}
+                  x="50" y={zone.yStart}
+                  width="300" height={zone.yEnd - zone.yStart}
                   fill={zone.color}
-                  opacity={zone.register === currentRegister ? 0.18 : 0.06}
+                  opacity={zone.register === currentRegister ? 0.16 : 0.05}
                   filter="url(#zoneglow)"
                   className={zone.register === currentRegister ? 'animate-zone-pulse' : ''}
                 />
                 {zone.register === currentRegister && (
                   <>
-                    <line
-                      x1="60" y1={zone.yStart}
-                      x2="340" y2={zone.yStart}
-                      stroke={zone.color} strokeWidth="0.5" opacity="0.3"
-                    />
-                    <line
-                      x1="60" y1={zone.yEnd}
-                      x2="340" y2={zone.yEnd}
-                      stroke={zone.color} strokeWidth="0.5" opacity="0.3"
-                    />
+                    <line x1="50" y1={zone.yStart} x2="350" y2={zone.yStart} stroke={zone.color} strokeWidth="0.5" opacity="0.25" />
+                    <line x1="50" y1={zone.yEnd} x2="350" y2={zone.yEnd} stroke={zone.color} strokeWidth="0.5" opacity="0.25" />
                   </>
                 )}
               </g>
             ))}
-
-            <ellipse cx="200" cy="85" rx="30" ry="25" fill="url(#headShading)" />
-            <ellipse cx="200" cy="320" rx="60" ry="55" fill="url(#chestShading)" />
+            <ellipse cx="200" cy="80" rx="45" ry="35" fill="url(#headGlow)" />
+            <ellipse cx="200" cy="340" rx="80" ry="70" fill="url(#chestGlow)" />
           </g>
 
-          <path
-            d={BODY_SILHOUETTE}
-            fill="none"
-            stroke="url(#outlineGrad)"
-            strokeWidth="1.8"
-            strokeLinejoin="round"
-          />
+          <path d={TORSO} fill="none" stroke="url(#outlineGrad)" strokeWidth="1.5" strokeLinejoin="round" />
 
-          <g opacity="0.18" stroke="rgba(232,234,237,1)" fill="none">
-            <ellipse cx="190" cy="100" rx="5" ry="6.5" strokeWidth="0.7" />
-            <ellipse cx="210" cy="100" rx="5" ry="6.5" strokeWidth="0.7" />
-            <circle cx="190" cy="100" r="2" fill="rgba(232,234,237,0.08)" stroke="none" />
-            <circle cx="210" cy="100" r="2" fill="rgba(232,234,237,0.08)" stroke="none" />
-          </g>
-
-          <g opacity="0.14" stroke="rgba(232,234,237,1)" fill="none">
-            <path d="M 196 118 L 198 125 L 200 118 L 202 125 L 204 118" strokeWidth="0.6" />
-            <path d="M 195 130 Q 200 135, 205 130" strokeWidth="0.6" />
+          <g opacity="0.2" stroke="rgba(232,234,237,1)" fill="none">
+            <ellipse cx="188" cy="92" rx="7" ry="8" strokeWidth="0.7" />
+            <ellipse cx="212" cy="92" rx="7" ry="8" strokeWidth="0.7" />
+            <circle cx="188" cy="92" r="2.5" fill="rgba(232,234,237,0.06)" stroke="none" />
+            <circle cx="212" cy="92" r="2.5" fill="rgba(232,234,237,0.06)" stroke="none" />
           </g>
 
           <g opacity="0.12" stroke="rgba(232,234,237,1)" fill="none">
-            <ellipse cx="186" cy="75" rx="10" ry="4" strokeWidth="0.5" strokeDasharray="1.5,1.5" />
-            <ellipse cx="214" cy="75" rx="10" ry="4" strokeWidth="0.5" strokeDasharray="1.5,1.5" />
-          </g>
-
-          <g opacity="0.12" stroke="rgba(232,234,237,1)" fill="none">
-            <path d="M 196 110 L 196 115 Q 196 118, 198 118 L 202 118 Q 204 118, 204 115 L 204 110" strokeWidth="0.5" />
-            <line x1="200" y1="110" x2="200" y2="118" strokeWidth="0.3" />
-          </g>
-
-          <g opacity="0.13" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.6">
-            <path d="M 194 135 Q 190 140, 190 148 Q 190 155, 195 158" />
-            <path d="M 206 135 Q 210 140, 210 148 Q 210 155, 205 158" />
-            <ellipse cx="200" cy="148" rx="10" ry="12" strokeWidth="0.5" strokeDasharray="2,2" />
-          </g>
-
-          <g opacity="0.15" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.6">
-            <path d="M 195 168 Q 192 175, 192 185 Q 192 195, 200 200" />
-            <path d="M 205 168 Q 208 175, 208 185 Q 208 195, 200 200" />
-          </g>
-
-          <g opacity="0.18" stroke="rgba(232,234,237,1)" fill="none">
-            <path d="M 193 210 L 193 215 Q 193 220, 200 220 Q 207 220, 207 215 L 207 210" strokeWidth="0.7" />
-            <path d="M 196 215 Q 200 218, 204 215" strokeWidth="0.5" />
-            <line x1="200" y1="212" x2="200" y2="218" strokeWidth="0.4" strokeDasharray="1,1" />
+            <path d="M 194 72 Q 190 72, 187 74 Q 183 76, 182 80" strokeWidth="0.5" />
+            <path d="M 206 72 Q 210 72, 213 74 Q 217 76, 218 80" strokeWidth="0.5" />
           </g>
 
           <g opacity="0.15" stroke="rgba(232,234,237,1)" fill="none">
-            <ellipse cx="200" cy="228" rx="5" ry="2.5" strokeWidth="0.8" />
-            <line x1="195" y1="228" x2="197" y2="225" strokeWidth="0.5" />
-            <line x1="205" y1="228" x2="203" y2="225" strokeWidth="0.5" />
-            <path d="M 196 230 Q 200 233, 204 230" strokeWidth="0.4" />
+            <path d="M 196 108 L 197 116 L 200 108 L 203 116 L 204 108" strokeWidth="0.6" />
+            <ellipse cx="200" cy="111" rx="4" ry="6" strokeWidth="0.4" strokeDasharray="1.5,1.5" />
+          </g>
+
+          <g opacity="0.12" stroke="rgba(232,234,237,1)" fill="none">
+            <path d="M 193 128 Q 200 133, 207 128" strokeWidth="0.6" />
+          </g>
+
+          <g opacity="0.14" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.5">
+            <ellipse cx="187" cy="72" rx="12" ry="5" strokeDasharray="2,2" />
+            <ellipse cx="213" cy="72" rx="12" ry="5" strokeDasharray="2,2" />
+          </g>
+
+          <g opacity="0.1" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.5">
+            <path d="M 194 108 L 194 115 Q 194 120, 197 120 L 203 120 Q 206 120, 206 115 L 206 108" />
+            <line x1="200" y1="108" x2="200" y2="120" strokeWidth="0.3" />
           </g>
 
           <g opacity="0.12" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.5">
-            <line x1="200" y1="235" x2="200" y2="280" strokeDasharray="3,2" />
-            <path d="M 198 240 L 198 275" strokeWidth="0.3" strokeDasharray="2,3" />
-            <path d="M 202 240 L 202 275" strokeWidth="0.3" strokeDasharray="2,3" />
-
-            <path d="M 200 280 Q 185 285, 170 295 Q 155 310, 145 330" strokeWidth="0.5" />
-            <path d="M 200 280 Q 215 285, 230 295 Q 245 310, 255 330" strokeWidth="0.5" />
+            <path d="M 192 130 Q 188 136, 188 145 Q 188 155, 194 162" />
+            <path d="M 208 130 Q 212 136, 212 145 Q 212 155, 206 162" />
+            <ellipse cx="200" cy="148" rx="12" ry="15" strokeWidth="0.4" strokeDasharray="2,2.5" />
           </g>
 
-          <g opacity="0.08" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.4">
-            <path d="M 150 300 Q 170 290, 190 295 Q 200 298, 210 295 Q 230 290, 250 300" />
-            <path d="M 140 320 Q 165 305, 190 310 Q 200 312, 210 310 Q 235 305, 260 320" />
-            <path d="M 135 340 Q 160 325, 190 330 Q 200 332, 210 330 Q 240 325, 265 340" />
-            <path d="M 130 360 Q 155 345, 190 350 Q 200 352, 210 350 Q 245 345, 270 360" />
+          <g opacity="0.13" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.5">
+            <path d="M 194 165 Q 190 174, 190 185 Q 190 198, 200 205" />
+            <path d="M 206 165 Q 210 174, 210 185 Q 210 198, 200 205" />
+            <ellipse cx="200" cy="185" rx="10" ry="18" strokeWidth="0.35" strokeDasharray="2,3" />
           </g>
 
-          <g opacity="0.06" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.4">
-            <ellipse cx="160" cy="320" rx="40" ry="55" />
-            <ellipse cx="240" cy="320" rx="40" ry="55" />
+          <g opacity="0.18" stroke="rgba(232,234,237,1)" fill="none">
+            <path d="M 192 210 Q 192 215, 192 218 Q 192 224, 200 224 Q 208 224, 208 218 Q 208 215, 208 210" strokeWidth="0.7" />
+            <path d="M 195 218 Q 200 222, 205 218" strokeWidth="0.5" />
+            <line x1="200" y1="213" x2="200" y2="220" strokeWidth="0.3" strokeDasharray="1,1.5" />
           </g>
 
-          <g opacity="0.05" fill="rgba(232,234,237,0.03)" stroke="none">
-            <ellipse cx="160" cy="320" rx="35" ry="48" />
-            <ellipse cx="240" cy="320" rx="35" ry="48" />
+          <g opacity="0.16" stroke="rgba(232,234,237,1)" fill="none">
+            <ellipse cx="200" cy="228" rx="6" ry="3" strokeWidth="0.7" />
+            <line x1="194" y1="228" x2="196" y2="224" strokeWidth="0.5" />
+            <line x1="206" y1="228" x2="204" y2="224" strokeWidth="0.5" />
+            <path d="M 195 231 Q 200 234, 205 231" strokeWidth="0.4" />
           </g>
 
-          <g opacity="0.06" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.3">
-            <line x1="185" y1="260" x2="180" y2="390" />
-            <line x1="215" y1="260" x2="220" y2="390" />
+          <g opacity="0.11" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.5">
+            <line x1="200" y1="236" x2="200" y2="295" strokeDasharray="3,2.5" />
+            <line x1="197" y1="240" x2="197" y2="290" strokeWidth="0.25" strokeDasharray="2,3.5" />
+            <line x1="203" y1="240" x2="203" y2="290" strokeWidth="0.25" strokeDasharray="2,3.5" />
           </g>
 
-          <g opacity="0.1" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.4">
-            <path d="M 170 260 Q 168 265, 168 270 Q 168 275, 172 278" />
-            <path d="M 230 260 Q 232 265, 232 270 Q 232 275, 228 278" />
+          <g opacity="0.11" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.5">
+            <path d="M 200 295 Q 182 302, 165 315 Q 148 330, 135 355" />
+            <path d="M 200 295 Q 218 302, 235 315 Q 252 330, 265 355" />
+          </g>
+
+          <g opacity="0.07" fill="rgba(232,234,237,0.025)" stroke="rgba(232,234,237,1)" strokeWidth="0.35">
+            <ellipse cx="155" cy="345" rx="48" ry="62" />
+            <ellipse cx="245" cy="345" rx="48" ry="62" />
+          </g>
+
+          <g opacity="0.06" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.35">
+            <path d="M 130 310 Q 155 298, 185 303 Q 200 306, 215 303 Q 245 298, 270 310" />
+            <path d="M 120 335 Q 150 318, 185 324 Q 200 327, 215 324 Q 250 318, 280 335" />
+            <path d="M 115 360 Q 148 342, 185 348 Q 200 351, 215 348 Q 252 342, 285 360" />
+            <path d="M 112 385 Q 148 368, 185 373 Q 200 376, 215 373 Q 252 368, 288 385" />
+            <path d="M 110 408 Q 148 392, 185 397 Q 200 400, 215 397 Q 252 392, 290 408" />
+          </g>
+
+          <g opacity="0.05" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.25">
+            <line x1="183" y1="260" x2="177" y2="420" />
+            <line x1="217" y1="260" x2="223" y2="420" />
+          </g>
+
+          <g opacity="0.08" stroke="rgba(232,234,237,1)" fill="none" strokeWidth="0.35">
+            <path d="M 168 264 Q 165 270, 165 278 Q 165 284, 170 288" />
+            <path d="M 232 264 Q 235 270, 235 278 Q 235 284, 230 288" />
           </g>
 
           {isActive && pitchY !== null && (
             <g>
-              <line
-                x1="55" y1={pitchY}
-                x2="345" y2={pitchY}
-                stroke={activeColor}
-                strokeWidth="1"
-                strokeDasharray="6,4"
-                opacity="0.5"
-              />
-              <rect
-                x="345"
-                y={pitchY - 10}
-                width="50"
-                height="20"
-                rx="6"
-                fill={activeColor}
-                opacity="0.12"
-              />
-              <text
-                x="370"
-                y={pitchY + 4}
-                textAnchor="middle"
-                fill={activeColor}
-                fontSize="10"
-                fontWeight="600"
-                fontFamily="Inter, system-ui, sans-serif"
-              >
-                {Math.round(pitch)}Hz
-              </text>
+              <line x1="50" y1={pitchY} x2="350" y2={pitchY} stroke={activeColor} strokeWidth="1" strokeDasharray="6,4" opacity="0.45" />
+              <rect x="350" y={pitchY - 10} width="48" height="20" rx="6" fill={activeColor} opacity="0.12" />
+              <text x="374" y={pitchY + 4} textAnchor="middle" fill={activeColor} fontSize="9.5" fontWeight="600" fontFamily="Inter, system-ui, sans-serif">{Math.round(pitch)}Hz</text>
             </g>
           )}
 
-          {isActive && anatomicalLandmarks.map((landmark) => {
-            const isLandmarkActive =
-              (landmark.name === 'Crown' && (currentRegister === 'Whistle' || currentRegister === 'Head')) ||
-              (landmark.name === 'Frontal Sinus' && (currentRegister === 'Head' || currentRegister === 'Mix-Head')) ||
-              (landmark.name === 'Nasal Cavity' && (currentRegister === 'Head' || currentRegister === 'Mixed' || currentRegister === 'Mix-Head')) ||
-              (landmark.name === 'Soft Palate' && (currentRegister === 'Mixed' || currentRegister === 'Mix-Head')) ||
-              (landmark.name === 'Pharynx' && (currentRegister === 'Mixed' || currentRegister === 'Chest-Mix')) ||
-              (landmark.name === 'Epiglottis' && (currentRegister === 'Mixed' || currentRegister === 'Chest-Mix')) ||
-              (landmark.name === 'Larynx' && currentRegister !== 'Whistle') ||
-              (landmark.name === 'Vocal Folds' && (currentRegister === 'Vocal Fry' || currentRegister === 'Chest' || currentRegister === 'Chest-Mix')) ||
-              (landmark.name === 'Trachea' && (currentRegister === 'Chest' || currentRegister === 'Vocal Fry')) ||
-              (landmark.name === 'Bronchi' && (currentRegister === 'Chest' || currentRegister === 'Vocal Fry')) ||
-              (landmark.name === 'Lungs' && currentRegister === 'Chest');
+          {isActive && anatomicalLandmarks.map((lm) => {
+            const active =
+              (lm.name === 'Crown' && (currentRegister === 'Whistle' || currentRegister === 'Head')) ||
+              (lm.name === 'Frontal Sinus' && (currentRegister === 'Head' || currentRegister === 'Mix-Head')) ||
+              (lm.name === 'Nasal Cavity' && (currentRegister === 'Head' || currentRegister === 'Mixed' || currentRegister === 'Mix-Head')) ||
+              (lm.name === 'Soft Palate' && (currentRegister === 'Mixed' || currentRegister === 'Mix-Head')) ||
+              (lm.name === 'Pharynx' && (currentRegister === 'Mixed' || currentRegister === 'Chest-Mix')) ||
+              (lm.name === 'Epiglottis' && (currentRegister === 'Mixed' || currentRegister === 'Chest-Mix')) ||
+              (lm.name === 'Larynx' && currentRegister !== 'Whistle') ||
+              (lm.name === 'Vocal Folds' && (currentRegister === 'Vocal Fry' || currentRegister === 'Chest' || currentRegister === 'Chest-Mix')) ||
+              (lm.name === 'Trachea' && (currentRegister === 'Chest' || currentRegister === 'Vocal Fry')) ||
+              (lm.name === 'Bronchi' && (currentRegister === 'Chest' || currentRegister === 'Vocal Fry')) ||
+              (lm.name === 'Lungs' && currentRegister === 'Chest');
+            if (!active) return null;
 
-            if (!isLandmarkActive) return null;
-
-            const labelSide = landmark.x >= 200 ? 'right' : 'left';
-            const labelX = labelSide === 'right' ? 46 : -46;
-
+            const dx = lm.side === 'right' ? 50 : -50;
             return (
-              <g key={landmark.name} filter="url(#softglow)">
-                <circle
-                  cx={landmark.x}
-                  cy={landmark.y}
-                  r="3"
-                  fill={activeColor}
-                  opacity="0.9"
-                />
-                <circle
-                  cx={landmark.x}
-                  cy={landmark.y}
-                  r="6"
-                  fill="none"
-                  stroke={activeColor}
-                  strokeWidth="0.8"
-                  opacity="0.35"
-                  className="animate-breathe"
-                />
-                <line
-                  x1={landmark.x}
-                  y1={landmark.y}
-                  x2={landmark.x + labelX * 0.6}
-                  y2={landmark.y}
-                  stroke={activeColor}
-                  strokeWidth="0.5"
-                  opacity="0.4"
-                />
-                <text
-                  x={landmark.x + labelX}
-                  y={landmark.y + 3.5}
-                  textAnchor={labelSide === 'right' ? 'start' : 'end'}
-                  fill={activeColor}
-                  fontSize="8.5"
-                  fontWeight="500"
-                  fontFamily="Inter, system-ui, sans-serif"
-                  opacity="0.85"
-                >
-                  {landmark.name}
-                </text>
+              <g key={lm.name} filter="url(#softglow)">
+                <circle cx={lm.x} cy={lm.y} r="3" fill={activeColor} opacity="0.9" />
+                <circle cx={lm.x} cy={lm.y} r="6" fill="none" stroke={activeColor} strokeWidth="0.7" opacity="0.3" className="animate-breathe" />
+                <line x1={lm.x} y1={lm.y} x2={lm.x + dx * 0.55} y2={lm.y} stroke={activeColor} strokeWidth="0.5" opacity="0.35" />
+                <text x={lm.x + dx} y={lm.y + 3.5} textAnchor={lm.side === 'right' ? 'start' : 'end'} fill={activeColor} fontSize="8" fontWeight="500" fontFamily="Inter, system-ui, sans-serif" opacity="0.8">{lm.name}</text>
               </g>
             );
           })}
@@ -443,38 +293,16 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
               const midY = (zone.yStart + zone.yEnd) / 2;
               return (
                 <g key={zone.id + '-label'}>
-                  <line
-                    x1="42"
-                    y1={midY}
-                    x2="55"
-                    y2={midY}
-                    stroke={isZoneActive ? zone.color : 'rgba(232,234,237,0.12)'}
-                    strokeWidth="0.8"
-                  />
-                  <circle
-                    cx="38"
-                    cy={midY}
-                    r="2.5"
-                    fill={isZoneActive ? zone.color : 'rgba(232,234,237,0.1)'}
-                  />
-                  <text
-                    x="33"
-                    y={midY + 3}
-                    textAnchor="end"
-                    fill={isZoneActive ? zone.color : '#9CA3AF'}
-                    fontSize="8.5"
-                    fontWeight={isZoneActive ? '600' : '400'}
-                    fontFamily="Inter, system-ui, sans-serif"
-                  >
-                    {zone.label}
-                  </text>
+                  <line x1="38" y1={midY} x2="50" y2={midY} stroke={isZoneActive ? zone.color : 'rgba(232,234,237,0.1)'} strokeWidth="0.7" />
+                  <circle cx="34" cy={midY} r="2.5" fill={isZoneActive ? zone.color : 'rgba(232,234,237,0.08)'} />
+                  <text x="28" y={midY + 3} textAnchor="end" fill={isZoneActive ? zone.color : '#9CA3AF'} fontSize="8" fontWeight={isZoneActive ? '600' : '400'} fontFamily="Inter, system-ui, sans-serif">{zone.label}</text>
                 </g>
               );
           })}
 
           {!isActive && (
-            <g opacity="0.15">
-              <line x1="200" y1="55" x2="200" y2="400" stroke="rgba(139,249,245,1)" strokeWidth="0.3" strokeDasharray="4,6" />
+            <g opacity="0.1">
+              <line x1="200" y1="38" x2="200" y2="430" stroke="rgba(139,249,245,1)" strokeWidth="0.3" strokeDasharray="4,8" />
             </g>
           )}
         </svg>
@@ -489,17 +317,8 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
             { name: 'Head Voice', color: '#4ECDC4', desc: 'Sinuses & cranium' },
             { name: 'Whistle', color: '#A855F7', desc: 'Crown resonance' },
           ].map(item => (
-            <div
-              key={item.name}
-              className="flex items-center space-x-2.5 p-2 rounded-lg"
-              style={{ background: 'rgba(255,255,255,0.04)' }}
-              role="listitem"
-            >
-              <div
-                className="w-3 h-3 rounded-full flex-shrink-0"
-                style={{ backgroundColor: item.color, boxShadow: `0 0 6px ${item.color}40` }}
-                aria-hidden="true"
-              />
+            <div key={item.name} className="flex items-center space-x-2.5 p-2 rounded-lg" style={{ background: 'rgba(255,255,255,0.04)' }} role="listitem">
+              <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color, boxShadow: `0 0 6px ${item.color}40` }} aria-hidden="true" />
               <div>
                 <div className="text-[var(--brand-text)] font-medium text-xs">{item.name}</div>
                 <div className="text-[var(--brand-text-secondary)] text-[10px]">{item.desc}</div>
@@ -507,18 +326,11 @@ export function VocalAnatomy({ currentRegister = 'Chest', pitch = 0, isActive = 
             </div>
           ))}
         </div>
-
         {isActive && (
           <div className="mt-3 pt-3" style={{ borderTop: '1px solid rgba(255,255,255,0.06)' }}>
             <div className="flex items-center justify-center space-x-2" role="status" aria-live="polite">
-              <div
-                className="w-2 h-2 rounded-full animate-pulse-slow"
-                style={{ backgroundColor: activeColor, boxShadow: `0 0 8px ${activeColor}60` }}
-                aria-hidden="true"
-              />
-              <span className="text-xs font-medium" style={{ color: activeColor }}>
-                Detecting: {currentRegister}
-              </span>
+              <div className="w-2 h-2 rounded-full animate-pulse-slow" style={{ backgroundColor: activeColor, boxShadow: `0 0 8px ${activeColor}60` }} aria-hidden="true" />
+              <span className="text-xs font-medium" style={{ color: activeColor }}>Detecting: {currentRegister}</span>
             </div>
           </div>
         )}
