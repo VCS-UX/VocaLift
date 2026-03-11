@@ -48,15 +48,15 @@ export default function Dashboard() {
   });
 
   const { data: floorProgress = [] } = useQuery<FloorProgress[]>({
-    queryKey: [`/api/users/${userId}/floor-progress`],
+    queryKey: ['/api/floors', userId],
   });
 
   const { data: userProgress = [] } = useQuery<UserProgress[]>({
-    queryKey: [`/api/users/${userId}/progress`],
+    queryKey: ['/api/progress', userId],
   });
 
   const { data: achievements = [] } = useQuery<Achievement[]>({
-    queryKey: [`/api/users/${userId}/achievements`],
+    queryKey: ['/api/achievements', userId],
   });
 
   const { data: streak } = useQuery({
@@ -77,7 +77,7 @@ export default function Dashboard() {
   });
 
   const { data: recentSessions = [] } = useQuery({
-    queryKey: [`/api/sessions/${userId}/recent`],
+    queryKey: ['/api/sessions', userId],
   });
 
   const currentFloor = user?.currentFloor || 1;
