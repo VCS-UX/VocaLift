@@ -181,8 +181,11 @@ The application architecture supports both development and production environmen
 - **Typography**: Inter font family with tight tracking, 800-weight display headings
 - **Glassmorphism**: Refined `.glass`, `.glass-subtle`, `.glass-strong` with specular top-edge highlights
 - **Premium Animations**: Spring curves, float, breathe, shimmer, pulse-ring, scale-in, slide-up (all disabled under prefers-reduced-motion)
-- **Navigation**: Floating pill-shaped bottom bar with specular top highlight, haptic press feedback, breathing logo glow
-- **Component System**: card-elevated with hover lift, glow-cyan/pink/orange/purple utility classes, gradient text utilities
+- **Navigation**: Floating pill-shaped bottom bar with specular top highlight, haptic press feedback, breathing logo glow, PRO badge link to pricing
+- **Component System**: card-elevated, card-premium, card-glow, stat-card with colored accent bars, glow utilities, gradient text utilities
+- **Global Ambient System**: App.tsx wraps all routes with floating gradient mesh + 3 animated ambient orbs (cyan, purple, pink) visible on every page
+- **Section Dividers**: Gradient cyan horizontal lines between sections
+- **Title Glow**: All page titles have drop-shadow glow effect for depth
 - **All Pages Redesigned**: Home, Dashboard, Courses, Community, Group, Pricing - all using new design system with full WCAG AAA compliance
 
 ### Discord Integration (January 22, 2025 - Merged with Community)

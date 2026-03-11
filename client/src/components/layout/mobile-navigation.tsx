@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Home, BarChart3, BookOpen, User, Mic, Settings, Users, Bot } from "lucide-react";
+import { Home, BarChart3, BookOpen, User, Mic, Settings, Users, Bot, Sparkles } from "lucide-react";
 
 interface NavigationItem {
   id: string;
@@ -59,39 +59,47 @@ export default function MobileNavigation() {
         <div
           className="absolute inset-0"
           style={{
-            background: "linear-gradient(to bottom, rgba(10, 10, 15, 0.9) 0%, rgba(10, 10, 15, 0.6) 70%, transparent 100%)",
-            backdropFilter: "blur(12px)",
-            WebkitBackdropFilter: "blur(12px)",
+            background: "linear-gradient(to bottom, rgba(10, 10, 15, 0.92) 0%, rgba(10, 10, 15, 0.7) 60%, transparent 100%)",
+            backdropFilter: "saturate(180%) blur(24px)",
+            WebkitBackdropFilter: "saturate(180%) blur(24px)",
+          }}
+        />
+        <div
+          className="absolute bottom-0 left-0 right-0 h-[1px]"
+          style={{
+            background: "linear-gradient(90deg, transparent, rgba(139, 249, 245, 0.12), rgba(168, 85, 247, 0.08), transparent)",
           }}
         />
         <div className="status-bar-height" />
         <div className="mobile-container py-3 relative z-10">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="relative w-9 h-9 flex items-center justify-center">
+              <div className="relative w-10 h-10 flex items-center justify-center">
                 <div
-                  className="absolute inset-0 rounded-full animate-breathe"
+                  className="absolute inset-0 rounded-xl animate-breathe"
                   style={{
-                    background: "radial-gradient(circle, rgba(139, 249, 245, 0.25) 0%, transparent 70%)",
+                    background: "radial-gradient(circle, rgba(139, 249, 245, 0.3) 0%, transparent 70%)",
                   }}
                 />
                 <div
-                  className="w-9 h-9 rounded-full flex items-center justify-center relative z-10"
+                  className="w-10 h-10 rounded-xl flex items-center justify-center relative z-10"
                   style={{
-                    background: "linear-gradient(135deg, rgba(139, 249, 245, 0.15), rgba(168, 85, 247, 0.15))",
-                    border: "1px solid rgba(139, 249, 245, 0.2)",
+                    background: "linear-gradient(135deg, rgba(139, 249, 245, 0.18), rgba(168, 85, 247, 0.18))",
+                    border: "1px solid rgba(139, 249, 245, 0.25)",
+                    boxShadow: "0 0 20px rgba(139, 249, 245, 0.12), inset 0 1px 0 rgba(255,255,255,0.1)",
                   }}
                 >
-                  <Mic className="w-4 h-4 text-[#8BF9F5]" />
+                  <Mic className="w-5 h-5 text-[#8BF9F5]" style={{ filter: 'drop-shadow(0 0 6px rgba(139, 249, 245, 0.5))' }} />
                 </div>
               </div>
               <span
-                className="text-lg font-bold tracking-tight"
+                className="text-xl font-extrabold tracking-tight"
                 style={{
-                  background: "linear-gradient(135deg, #E8EAED 30%, rgba(139, 249, 245, 0.8) 100%)",
+                  background: "linear-gradient(135deg, #E8EAED 20%, #8BF9F5 80%)",
                   WebkitBackgroundClip: "text",
                   WebkitTextFillColor: "transparent",
                   backgroundClip: "text",
+                  filter: 'drop-shadow(0 0 12px rgba(139, 249, 245, 0.15))',
                 }}
               >
                 VocaLift
@@ -99,12 +107,25 @@ export default function MobileNavigation() {
             </div>
             <div className="flex items-center space-x-2">
               <Link
+                href="/pricing"
+                aria-label="Pricing"
+                className="px-3 py-1.5 rounded-xl flex items-center gap-1.5 transition-all duration-300 text-xs font-semibold focus-visible:outline-3 focus-visible:outline-[#8BF9F5] focus-visible:outline-offset-2"
+                style={{
+                  background: "linear-gradient(135deg, rgba(139, 249, 245, 0.1), rgba(168, 85, 247, 0.08))",
+                  border: "1px solid rgba(139, 249, 245, 0.15)",
+                  color: "#8BF9F5",
+                }}
+              >
+                <Sparkles className="w-3 h-3" />
+                <span>PRO</span>
+              </Link>
+              <Link
                 href="/admin"
                 aria-label="Settings"
-                className="w-8 h-8 rounded-full flex items-center justify-center transition-all duration-300 focus-visible:outline-3 focus-visible:outline-[#8BF9F5] focus-visible:outline-offset-2"
+                className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-300 focus-visible:outline-3 focus-visible:outline-[#8BF9F5] focus-visible:outline-offset-2"
                 style={{
-                  background: "rgba(255, 255, 255, 0.04)",
-                  border: "1px solid rgba(255, 255, 255, 0.06)",
+                  background: "rgba(255, 255, 255, 0.06)",
+                  border: "1px solid rgba(255, 255, 255, 0.1)",
                 }}
               >
                 <Settings className="w-4 h-4 text-[#9CA3AF]" />
@@ -119,13 +140,13 @@ export default function MobileNavigation() {
           <div
             className="pointer-events-auto relative overflow-hidden"
             style={{
-              background: "rgba(17, 17, 24, 0.75)",
-              backdropFilter: "saturate(180%) blur(40px)",
-              WebkitBackdropFilter: "saturate(180%) blur(40px)",
-              border: "1px solid rgba(255, 255, 255, 0.08)",
-              borderTopColor: "rgba(255, 255, 255, 0.18)",
+              background: "rgba(17, 17, 24, 0.82)",
+              backdropFilter: "saturate(200%) blur(40px)",
+              WebkitBackdropFilter: "saturate(200%) blur(40px)",
+              border: "1px solid rgba(255, 255, 255, 0.1)",
+              borderTopColor: "rgba(139, 249, 245, 0.15)",
               borderRadius: "28px",
-              boxShadow: "0 8px 32px rgba(0, 0, 0, 0.4), 0 0 0 0.5px rgba(255, 255, 255, 0.05) inset, inset 0 1px 0 0 rgba(255, 255, 255, 0.1)",
+              boxShadow: "0 8px 40px rgba(0, 0, 0, 0.5), 0 0 30px rgba(139, 249, 245, 0.04), inset 0 1px 0 0 rgba(255, 255, 255, 0.12)",
             }}
           >
             <div className="flex justify-around items-center px-2 py-2" role="list">

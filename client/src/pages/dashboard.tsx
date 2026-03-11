@@ -94,7 +94,7 @@ export default function Dashboard() {
       
       <div className="relative z-10 mobile-container py-8 space-y-8">
         <div className="animate-slide-up">
-          <h1 className="title-xl text-gradient mb-2">Dashboard</h1>
+          <h1 className="title-xl text-gradient mb-2" style={{ filter: 'drop-shadow(0 0 20px rgba(139, 249, 245, 0.2))' }}>Dashboard</h1>
           <p className="body-md" style={{ color: 'var(--brand-text-secondary)' }}>
             Track your progress and analyze your performance
           </p>
@@ -163,10 +163,20 @@ export default function Dashboard() {
         <div className="animate-slide-up" style={{ animationDelay: '0.2s' }}>
           {activeTab === "progress" && (
             <div role="tabpanel" id="tabpanel-progress" aria-labelledby="tab-progress" className="space-y-6">
-              <div className="glass rounded-2xl p-6">
+              <div
+                className="rounded-2xl p-6"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  backdropFilter: 'saturate(180%) blur(24px)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderTopColor: 'rgba(255, 255, 255, 0.18)',
+                  borderRadius: '22px',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06)',
+                }}
+              >
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(139, 249, 245, 0.1)' }}>
-                    <Target className="w-5 h-5" style={{ color: 'var(--brand-cyan)' }} />
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(139, 249, 245, 0.12)', border: '1px solid rgba(139, 249, 245, 0.15)', boxShadow: '0 0 15px rgba(139, 249, 245, 0.1)' }}>
+                    <Target className="w-5 h-5" style={{ color: 'var(--brand-cyan)', filter: 'drop-shadow(0 0 4px rgba(139, 249, 245, 0.5))' }} />
                   </div>
                   <div>
                     <h2 className="title-md" style={{ color: 'var(--brand-text)' }}>Elevator Progress</h2>
@@ -258,10 +268,20 @@ export default function Dashboard() {
                 </div>
               </div>
 
-              <div className="glass rounded-2xl p-6">
+              <div
+                className="rounded-2xl p-6"
+                style={{
+                  background: 'rgba(255, 255, 255, 0.04)',
+                  backdropFilter: 'saturate(180%) blur(24px)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderTopColor: 'rgba(255, 255, 255, 0.18)',
+                  borderRadius: '22px',
+                  boxShadow: '0 8px 32px rgba(0,0,0,0.3), inset 0 1px 0 rgba(255,255,255,0.06)',
+                }}
+              >
                 <div className="flex items-center gap-3 mb-5">
-                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255, 162, 102, 0.1)' }}>
-                    <Activity className="w-5 h-5" style={{ color: 'var(--brand-orange)' }} />
+                  <div className="w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: 'rgba(255, 162, 102, 0.12)', border: '1px solid rgba(255, 162, 102, 0.15)', boxShadow: '0 0 15px rgba(255, 162, 102, 0.1)' }}>
+                    <Activity className="w-5 h-5" style={{ color: 'var(--brand-orange)', filter: 'drop-shadow(0 0 4px rgba(255, 162, 102, 0.5))' }} />
                   </div>
                   <h2 className="title-md" style={{ color: 'var(--brand-text)' }}>Recent Sessions</h2>
                 </div>
@@ -476,26 +496,39 @@ function StatCard({ label, value, icon, color, sub, progress }: {
   progress?: number;
 }) {
   return (
-    <div className="stat-card group transition-all duration-300 hover:translate-y-[-2px]">
-      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, borderRadius: '0 3px 3px 0', background: color }} />
+    <div
+      className="group relative overflow-hidden transition-all duration-300 hover:translate-y-[-2px]"
+      style={{
+        background: 'var(--surface-2)',
+        border: '1px solid rgba(255, 255, 255, 0.1)',
+        borderTopColor: 'rgba(255, 255, 255, 0.16)',
+        borderRadius: '20px',
+        padding: '18px',
+        boxShadow: `0 4px 20px rgba(0,0,0,0.25), 0 0 20px ${color}08`,
+      }}
+    >
+      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, borderRadius: '0 3px 3px 0', background: color, boxShadow: `0 0 12px ${color}40` }} />
       <div
-        className="absolute inset-0 opacity-[0.05] pointer-events-none transition-opacity duration-300 group-hover:opacity-[0.1]"
-        style={{ background: `radial-gradient(circle at 80% 20%, ${color}, transparent 70%)` }}
+        className="absolute inset-0 opacity-[0.08] pointer-events-none transition-opacity duration-300 group-hover:opacity-[0.15]"
+        style={{ background: `radial-gradient(circle at 80% 20%, ${color}, transparent 60%)` }}
       />
       <div className="relative z-10">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-medium" style={{ color: 'var(--brand-text-secondary)' }}>{label}</span>
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}18`, color, border: `1px solid ${color}20` }}>
+          <div
+            className="w-9 h-9 rounded-xl flex items-center justify-center"
+            style={{ background: `${color}15`, color, border: `1px solid ${color}25`, boxShadow: `0 0 12px ${color}15` }}
+          >
             {icon}
           </div>
         </div>
-        <div className="text-xl font-bold" style={{ color: 'var(--brand-text)' }}>{value}</div>
+        <div className="text-2xl font-bold" style={{ color: 'var(--brand-text)' }}>{value}</div>
         {progress !== undefined && (
-          <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${progress}%`, background: color, boxShadow: `0 0 8px ${color}40` }} />
+          <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.08)' }}>
+            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${progress}%`, background: `linear-gradient(90deg, ${color}, ${color}CC)`, boxShadow: `0 0 12px ${color}50` }} />
           </div>
         )}
-        <p className="text-xs mt-1.5" style={{ color: 'var(--brand-text-secondary)' }}>{sub}</p>
+        <p className="text-xs mt-1.5 font-medium" style={{ color: 'var(--brand-text-secondary)' }}>{sub}</p>
       </div>
     </div>
   );

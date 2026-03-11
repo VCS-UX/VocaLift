@@ -17,9 +17,36 @@ import NotFound from "@/pages/not-found";
 
 function Router() {
   return (
-    <div className="min-h-screen" style={{ background: 'var(--surface-0)' }}>
+    <div className="min-h-screen relative" style={{ background: 'var(--surface-0)' }}>
+      <div className="fixed inset-0 pointer-events-none z-0">
+        <div className="gradient-mesh absolute inset-0" />
+        <div
+          className="absolute top-[-15%] left-[-10%] w-[500px] h-[500px] rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(139, 249, 245, 0.12) 0%, transparent 65%)',
+            filter: 'blur(80px)',
+            animation: 'ambient-drift-1 18s ease-in-out infinite',
+          }}
+        />
+        <div
+          className="absolute bottom-[-10%] right-[-10%] w-[450px] h-[450px] rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 65%)',
+            filter: 'blur(80px)',
+            animation: 'ambient-drift-2 22s ease-in-out infinite',
+          }}
+        />
+        <div
+          className="absolute top-[40%] right-[20%] w-[300px] h-[300px] rounded-full"
+          style={{
+            background: 'radial-gradient(circle, rgba(239, 71, 111, 0.07) 0%, transparent 65%)',
+            filter: 'blur(60px)',
+            animation: 'ambient-drift-1 25s ease-in-out infinite reverse',
+          }}
+        />
+      </div>
       <MobileNavigation />
-      <main className="pt-20 pb-24">
+      <main className="pt-20 pb-24 relative z-10">
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/dashboard" component={Dashboard} />

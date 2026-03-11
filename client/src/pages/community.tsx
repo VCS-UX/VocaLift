@@ -275,7 +275,7 @@ export default function Community() {
     <div className="min-h-screen pb-32">
       <div className="mobile-container pt-8 animate-slide-up">
         <div className="mb-2">
-          <h1 className="title-xl text-gradient mb-3">Community</h1>
+          <h1 className="title-xl text-gradient mb-3" style={{ filter: 'drop-shadow(0 0 20px rgba(139, 249, 245, 0.2))' }}>Community</h1>
           <p className="body-md text-[var(--brand-text-secondary)] mb-4">
             Connect with fellow singers and challenge yourself
           </p>

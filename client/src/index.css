@@ -70,10 +70,10 @@
 
   .gradient-mesh {
     background:
-      radial-gradient(ellipse at 15% 0%, rgba(139, 249, 245, 0.18) 0px, transparent 55%),
-      radial-gradient(ellipse at 85% 0%, rgba(239, 71, 111, 0.14) 0px, transparent 55%),
-      radial-gradient(ellipse at 50% 100%, rgba(168, 85, 247, 0.12) 0px, transparent 55%),
-      radial-gradient(ellipse at 85% 100%, rgba(255, 162, 102, 0.08) 0px, transparent 55%);
+      radial-gradient(ellipse at 15% 0%, rgba(139, 249, 245, 0.14) 0px, transparent 55%),
+      radial-gradient(ellipse at 85% 0%, rgba(239, 71, 111, 0.1) 0px, transparent 55%),
+      radial-gradient(ellipse at 50% 100%, rgba(168, 85, 247, 0.1) 0px, transparent 55%),
+      radial-gradient(ellipse at 85% 100%, rgba(255, 162, 102, 0.06) 0px, transparent 55%);
   }
 
   .gradient-mesh-subtle {

@@ -61,7 +61,7 @@ export default function Courses() {
       <div className="gradient-mesh fixed inset-0 pointer-events-none" />
       <div className="relative z-10 mobile-container py-8">
         <div className="mobile-section">
-          <h1 className="title-xl text-gradient mb-2">Courses</h1>
+          <h1 className="title-xl text-gradient mb-2" style={{ filter: 'drop-shadow(0 0 20px rgba(139, 249, 245, 0.2))' }}>Courses</h1>
           <p className="body-md" style={{ color: 'var(--brand-text-secondary)' }}>
             {courseCount} course{courseCount !== 1 ? 's' : ''} available · Master your voice with Nick Cooper
           </p>
