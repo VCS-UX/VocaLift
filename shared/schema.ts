@@ -218,6 +218,7 @@ export const groups = pgTable("groups", {
   isActive: boolean("is_active").default(true),
   rules: text("rules"),
   tags: text("tags").array(),
+  inviteCode: text("invite_code"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

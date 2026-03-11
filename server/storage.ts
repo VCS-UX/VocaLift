@@ -87,6 +87,8 @@ export interface IStorage {
   // Community - Groups
   getGroups(): Promise<Group[]>;
   getGroup(id: number): Promise<Group | undefined>;
+  getGroupByInviteCode(code: string): Promise<Group | undefined>;
+  generateInviteCode(groupId: number): Promise<string>;
   createGroup(group: InsertGroup): Promise<Group>;
   joinGroup(groupId: number, userId: number): Promise<GroupMember>;
   leaveGroup(groupId: number, userId: number): Promise<void>;
@@ -654,6 +656,20 @@ export class MemStorage implements IStorage {
   
   async getGroup(id: number): Promise<Group | undefined> {
     return this.groups.get(id);
+  }
+
+  async getGroupByInviteCode(code: string): Promise<Group | undefined> {
+    return Array.from(this.groups.values()).find(g => g.inviteCode === code);
+  }
+
+  async generateInviteCode(groupId: number): Promise<string> {
+    const group = this.groups.get(groupId);
+    if (group?.inviteCode) return group.inviteCode;
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    let code = '';
+    for (let i = 0; i < 8; i++) code += chars.charAt(Math.floor(Math.random() * chars.length));
+    if (group) group.inviteCode = code;
+    return code;
   }
   
   async createGroup(insertGroup: InsertGroup): Promise<Group> {
@@ -1344,6 +1360,25 @@ export class DatabaseStorage implements IStorage {
   async getGroup(id: number): Promise<Group | undefined> {
     const [group] = await db.select().from(groups).where(eq(groups.id, id));
     return group || undefined;
+  }
+
+  async getGroupByInviteCode(code: string): Promise<Group | undefined> {
+    const [group] = await db.select().from(groups).where(eq(groups.inviteCode, code));
+    return group || undefined;
+  }
+
+  async generateInviteCode(groupId: number): Promise<string> {
+    const existing = await this.getGroup(groupId);
+    if (existing?.inviteCode) return existing.inviteCode;
+
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    let code = '';
+    for (let i = 0; i < 8; i++) {
+      code += chars.charAt(Math.floor(Math.random() * chars.length));
+    }
+
+    await db.update(groups).set({ inviteCode: code }).where(eq(groups.id, groupId));
+    return code;
   }
   
   async createGroup(insertGroup: InsertGroup): Promise<Group> {

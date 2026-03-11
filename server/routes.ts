@@ -303,6 +303,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const groups = await storage.getUserGroups(userId);
     res.json(groups);
   });
+
+  app.post("/api/groups/:id/invite", async (req, res) => {
+    const groupId = parseInt(req.params.id);
+    try {
+      const group = await storage.getGroup(groupId);
+      if (!group) {
+        return res.status(404).json({ message: "Group not found" });
+      }
+      const code = await storage.generateInviteCode(groupId);
+      res.json({ code, groupId, groupName: group.name });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to generate invite link" });
+    }
+  });
+
+  app.get("/api/invite/:code", async (req, res) => {
+    const code = req.params.code;
+    try {
+      const group = await storage.getGroupByInviteCode(code);
+      if (!group) {
+        return res.status(404).json({ message: "Invalid invite link" });
+      }
+      res.json(group);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to look up invite" });
+    }
+  });
+
+  app.post("/api/invite/:code/accept", async (req, res) => {
+    const code = req.params.code;
+    const { userId } = req.body;
+    try {
+      const group = await storage.getGroupByInviteCode(code);
+      if (!group) {
+        return res.status(404).json({ message: "Invalid invite link" });
+      }
+      const existing = await storage.getGroupMember(group.id, userId);
+      if (existing) {
+        return res.json({ alreadyMember: true, groupId: group.id });
+      }
+      const member = await storage.joinGroup(group.id, userId);
+      res.json({ joined: true, groupId: group.id, member });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to accept invite" });
+    }
+  });
   
   // Community - Posts routes
   app.get("/api/posts", async (req, res) => {
