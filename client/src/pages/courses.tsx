@@ -93,9 +93,16 @@ export default function Courses() {
                         <Button 
                           size="sm" 
                           className="bg-gradient-to-r from-[hsl(195,100%,50%)] to-[hsl(258,84%,68%)] hover:from-[hsl(195,100%,50%)]/80 hover:to-[hsl(258,84%,68%)]/80 text-[#F3F6F6]"
-                          onClick={() => toggleCourseExpansion(course.id)}
+                          onClick={() => {
+                            if (expandedCourse === course.id && lessons && lessons.length > 0) {
+                              const firstLesson = lessons.reduce((min, l) => l.orderIndex < min.orderIndex ? l : min, lessons[0]);
+                              window.location.href = `/lesson/${firstLesson.id}`;
+                            } else {
+                              toggleCourseExpansion(course.id);
+                            }
+                          }}
                         >
-                          Start Course
+                          {expandedCourse === course.id ? 'Go to First Lesson' : 'Start Course'}
                         </Button>
                       </div>
                     ) : (
