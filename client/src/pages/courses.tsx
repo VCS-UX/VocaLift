@@ -57,8 +57,9 @@ export default function Courses() {
   const courseCount = courses?.length || 0;
 
   return (
-    <main className="min-h-screen pb-32" aria-label="Courses page">
-      <div className="mobile-container py-8">
+    <main className="min-h-screen pb-32 page-ambient" aria-label="Courses page">
+      <div className="gradient-mesh fixed inset-0 pointer-events-none" />
+      <div className="relative z-10 mobile-container py-8">
         <div className="mobile-section">
           <h1 className="title-xl text-gradient mb-2">Courses</h1>
           <p className="body-md" style={{ color: 'var(--brand-text-secondary)' }}>
@@ -78,7 +79,9 @@ export default function Courses() {
                 className="relative rounded-[20px] overflow-hidden transition-all duration-500"
                 style={{
                   background: 'var(--surface-1)',
-                  border: '1px solid rgba(255, 255, 255, 0.06)',
+                  border: '1px solid rgba(255, 255, 255, 0.1)',
+                  borderTopColor: 'rgba(255, 255, 255, 0.16)',
+                  boxShadow: '0 4px 20px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.06)',
                   transform: isExpanded ? 'scale(1)' : undefined,
                 }}
               >

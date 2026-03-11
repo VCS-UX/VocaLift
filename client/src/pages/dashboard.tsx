@@ -89,8 +89,8 @@ export default function Dashboard() {
   const totalCount = achievements.length;
 
   return (
-    <main className="min-h-screen pb-32">
-      <div className="gradient-mesh fixed inset-0 pointer-events-none opacity-60" />
+    <main className="min-h-screen pb-32 page-ambient">
+      <div className="gradient-mesh fixed inset-0 pointer-events-none" />
       
       <div className="relative z-10 mobile-container py-8 space-y-8">
         <div className="animate-slide-up">
@@ -476,24 +476,23 @@ function StatCard({ label, value, icon, color, sub, progress }: {
   progress?: number;
 }) {
   return (
-    <div className="glass rounded-2xl p-4 relative overflow-hidden group transition-all duration-300 hover:translate-y-[-2px]"
-      style={{ border: '1px solid rgba(255,255,255,0.06)' }}
-    >
+    <div className="stat-card group transition-all duration-300 hover:translate-y-[-2px]">
+      <div style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 3, borderRadius: '0 3px 3px 0', background: color }} />
       <div
-        className="absolute inset-0 opacity-[0.03] pointer-events-none transition-opacity duration-300 group-hover:opacity-[0.06]"
+        className="absolute inset-0 opacity-[0.05] pointer-events-none transition-opacity duration-300 group-hover:opacity-[0.1]"
         style={{ background: `radial-gradient(circle at 80% 20%, ${color}, transparent 70%)` }}
       />
       <div className="relative z-10">
         <div className="flex items-center justify-between mb-3">
           <span className="text-xs font-medium" style={{ color: 'var(--brand-text-secondary)' }}>{label}</span>
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}15`, color }}>
+          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${color}18`, color, border: `1px solid ${color}20` }}>
             {icon}
           </div>
         </div>
         <div className="text-xl font-bold" style={{ color: 'var(--brand-text)' }}>{value}</div>
         {progress !== undefined && (
-          <div className="mt-2 h-1 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
-            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${progress}%`, background: color }} />
+          <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(255,255,255,0.06)' }}>
+            <div className="h-full rounded-full transition-all duration-700" style={{ width: `${progress}%`, background: color, boxShadow: `0 0 8px ${color}40` }} />
           </div>
         )}
         <p className="text-xs mt-1.5" style={{ color: 'var(--brand-text-secondary)' }}>{sub}</p>
