@@ -318,26 +318,29 @@ export default function Home() {
           </div>
         </div>
 
+        <section className="px-6 pb-6 animate-slide-up" aria-label="Resonance map">
+          <div className="glass-subtle p-4">
+            <div className="flex items-center justify-between mb-3">
+              <h3 className="title-md text-sm" style={{ color: 'var(--brand-text)' }}>
+                {isRecording ? 'Live Resonance Map' : 'Vocal Resonance Map'}
+              </h3>
+              {isRecording && (
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full" style={{ background: 'rgba(239, 71, 111, 0.12)' }}>
+                  <div className="w-1.5 h-1.5 rounded-full bg-[#EF476F] animate-pulse" aria-hidden="true" />
+                  <span className="text-[10px] font-semibold" style={{ color: '#EF476F' }}>LIVE</span>
+                </div>
+              )}
+            </div>
+            <VocalAnatomy
+              currentRegister={isRecording && audioData ? audioData.register : 'Chest'}
+              pitch={isRecording && audioData ? audioData.pitch : 0}
+              isActive={isRecording}
+            />
+          </div>
+        </section>
+
         {isRecording && audioData && (
           <div className="px-6 pb-6 space-y-4 animate-slide-up">
-            <div className="glass-subtle p-4">
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="title-md text-sm" style={{ color: 'var(--brand-text)' }}>Live Resonance Map</h3>
-                <Button
-                  onClick={() => setLocation('/vocal-anatomy')}
-                  aria-label="Open full vocal anatomy guide"
-                  className="btn-secondary text-xs py-1 px-3 h-auto"
-                >
-                  Full Guide
-                </Button>
-              </div>
-              <VocalAnatomy
-                currentRegister={audioData.register}
-                pitch={audioData.pitch}
-                isActive={isRecording}
-              />
-            </div>
-
             <div className="glass-subtle p-4">
               <div className="flex items-center justify-between mb-3">
                 <h3 className="title-md text-sm" style={{ color: 'var(--brand-text)' }}>Vocal Resonance</h3>
