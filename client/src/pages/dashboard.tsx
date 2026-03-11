@@ -215,7 +215,7 @@ export default function Dashboard() {
                               border: isCurrent
                                 ? `1px solid ${floorColor}40`
                                 : '1px solid rgba(255,255,255,0.04)',
-                              opacity: isUnlocked ? 1 : 0.5,
+                              opacity: 1,
                             }}
                           >
                             <div className="flex items-center justify-between">
@@ -268,13 +268,14 @@ export default function Dashboard() {
                 <ScrollArea className="h-[320px]">
                   <div className="space-y-2">
                     {(recentSessions as any[]).map((session: any, i: number) => (
-                      <div
+                      <button
                         key={session.id}
-                        className="flex items-center justify-between p-3.5 rounded-xl transition-all duration-300 group cursor-pointer"
+                        className="w-full flex items-center justify-between p-3.5 rounded-xl transition-all duration-300 group cursor-pointer text-left"
                         style={{
                           background: 'var(--surface-2)',
                           border: '1px solid rgba(255,255,255,0.04)',
                         }}
+                        aria-label={`Practice session: ${session.title || 'Practice Session'}, ${session.accuracyScore}% accuracy`}
                       >
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: 'rgba(139, 249, 245, 0.08)' }}>
@@ -309,7 +310,7 @@ export default function Dashboard() {
                           </span>
                           <ChevronRight className="w-4 h-4 opacity-0 group-hover:opacity-60 transition-opacity" style={{ color: 'var(--brand-text-secondary)' }} />
                         </div>
-                      </div>
+                      </button>
                     ))}
                     {(recentSessions as any[]).length === 0 && (
                       <div className="text-center py-12">

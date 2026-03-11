@@ -225,13 +225,15 @@ export default function Courses() {
 
                         <div className="space-y-1">
                           {lessons?.map((lesson, idx) => (
-                            <div
+                            <button
                               key={lesson.id}
-                              className="relative flex items-center gap-3 p-3 rounded-xl transition-all duration-300 group cursor-pointer"
+                              className="relative w-full flex items-center gap-3 p-3 rounded-xl transition-all duration-300 group cursor-pointer text-left"
                               style={{
                                 background: 'transparent',
+                                border: 'none',
                               }}
                               onClick={() => window.location.href = `/lesson/${lesson.id}`}
+                              aria-label={`Lesson ${lesson.orderIndex}: ${lesson.title}`}
                               onMouseEnter={(e) => {
                                 e.currentTarget.style.background = 'rgba(255, 255, 255, 0.04)';
                               }}
@@ -263,7 +265,7 @@ export default function Courses() {
                               >
                                 <Play className="w-3.5 h-3.5" style={{ color: 'var(--brand-cyan)' }} />
                               </div>
-                            </div>
+                            </button>
                           ))}
                         </div>
                       </div>

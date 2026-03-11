@@ -162,7 +162,7 @@ export default function MobileNavigation() {
                     <div
                       className="relative z-10 mb-1"
                       style={{
-                        color: active ? "#8BF9F5" : "#9CA3AF",
+                        color: active ? "#8BF9F5" : "#C9CDD4",
                         transition: "all 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
                         filter: active ? "drop-shadow(0 0 8px rgba(139, 249, 245, 0.4))" : "none",
                         transform: active ? "translateY(-1px)" : "translateY(0)",
@@ -174,7 +174,7 @@ export default function MobileNavigation() {
                     <span
                       className="text-[11px] relative z-10"
                       style={{
-                        color: active ? "#8BF9F5" : "#9CA3AF",
+                        color: active ? "#8BF9F5" : "#C9CDD4",
                         fontWeight: active ? 600 : 500,
                         transition: "all 0.4s cubic-bezier(0.22, 1, 0.36, 1)",
                         letterSpacing: active ? "0.01em" : "0",
